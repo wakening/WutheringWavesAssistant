@@ -371,12 +371,16 @@ class OcrResult:
         regex_str = [regex_str] if isinstance(regex_str, str) else regex_str
         patterns = [_cached_compile_regex(i, flags) for i in regex_str]
         for text_box in self.results:
+            contains = set()  # 待匹配正则有重复时，防止重复添加
             for index, pattern in enumerate(patterns):
                 if roi and not roi.contains_bbox(text_box):
                     continue
                 match = pattern.search(text_box.text)
                 if not match:
                     continue
+                if regex_str[index] in contains:
+                    continue
+                contains.add(regex_str[index])
                 if with_index:
                     found_boxes.append((index, text_box))
                 else:

@@ -155,7 +155,9 @@ class DailyRuntimeConfig:
         self.marigoldWoods: bool = self._cfg.forgeryChallenge == I18nText.MarigoldWoods
 
     def __init_simulationChallenge(self):
-        pass
+        self.resonancePotion: bool = self._cfg.simulationChallenge == I18nText.ResonancePotion
+        self.energyCore: bool = self._cfg.simulationChallenge == I18nText.EnergyCore
+        self.shellCredit: bool = self._cfg.simulationChallenge == I18nText.ShellCredit
 
     def __init_bossChallenge(self):
         self.enemyCalamityEffigy: bool = self._cfg.bossChallenge == I18nText.EnemyCalamityEffigy
@@ -250,6 +252,8 @@ class GameRuntimeConfig:
 
     def __init__(self, cfg: GameConfig):
         self._cfg: GameConfig = cfg
+
+        self.cloudGamingMode: bool = bool(cfg.cloudGamingMode)
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self.__dict__})"
@@ -357,8 +361,8 @@ class ControlsRuntimeConfig:
 
         self._mapping = {
             "W": self.moveForward,
-            "A": self.moveBackward,
-            "S": self.moveLeft,
+            "S": self.moveBackward,
+            "A": self.moveLeft,
             "D": self.moveRight,
             "E": self.resonanceSkill,
             "Q": self.echoSkill,

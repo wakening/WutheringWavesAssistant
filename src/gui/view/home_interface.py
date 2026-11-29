@@ -55,7 +55,7 @@ class BannerWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setFixedHeight(80)
+        self.setFixedHeight(75)
 
         self.mainLayout = QHBoxLayout(self)
 
@@ -296,40 +296,40 @@ class BasicSettingWidget(QWidget):
 
         self.titleLabel = QLabel(self.tr("General Settings"), self)
 
-        self.langList = [
-            ("简体中文", Language.ZH, True),
-            ("English", Language.EN, True),
-            ("繁體中文", Language.ZH_TW, False),
-            ("日本語", Language.JA, False),
-            ("한국어", Language.KO, False),
-            ("Español", Language.ES, False),
-            ("Français", Language.FR, False),
-            ("Deutsch", Language.DE, False),
-            ("ภาษาไทย", Language.TH, False),
-        ]
-        self.langComboBox = ComboBox(self)
-        for text, data, enable in self.langList:
-            self.langComboBox.addItem(text, userData=data.value)
-            self.langComboBox.setItemEnabled(self.langComboBox.count() - 1, enable)
-        self.langComboBox.setCurrentIndex(0)
+        # self.langList = [
+        #     ("简体中文", Language.ZH, True),
+        #     ("English", Language.EN, True),
+        #     ("繁體中文", Language.ZH_TW, False),
+        #     ("日本語", Language.JA, False),
+        #     ("한국어", Language.KO, False),
+        #     ("Español", Language.ES, False),
+        #     ("Français", Language.FR, False),
+        #     ("Deutsch", Language.DE, False),
+        #     ("ภาษาไทย", Language.TH, False),
+        # ]
+        # self.langComboBox = ComboBox(self)
+        # for text, data, enable in self.langList:
+        #     self.langComboBox.addItem(text, userData=data.value)
+        #     self.langComboBox.setItemEnabled(self.langComboBox.count() - 1, enable)
+        # self.langComboBox.setCurrentIndex(0)
 
-        self.resourceQualityComboBox = ComboBox(self)
-        self.resourceQualityComboBox.addItem(self.tr("UHD"), userData="UHD")
-        self.resourceQualityComboBox.addItem(self.tr("HD (Default)"), userData="HD")
-        self.resourceQualityComboBox.addItem(self.tr("SD"), userData="SD")
-        self.resourceQualityComboBox.setCurrentIndex(1)
+        # self.resourceQualityComboBox = ComboBox(self)
+        # self.resourceQualityComboBox.addItem(self.tr("UHD"), userData="UHD")
+        # self.resourceQualityComboBox.addItem(self.tr("HD (Default)"), userData="HD")
+        # self.resourceQualityComboBox.addItem(self.tr("SD"), userData="SD")
+        # self.resourceQualityComboBox.setCurrentIndex(1)
 
-        self.deviceComboBox = ComboBox(self)
-        self.deviceComboBox.addItem(self.tr("Auto"), userData="Auto")
-        self.deviceComboBox.addItem("GPU", userData="Auto")
-        self.deviceComboBox.setItemEnabled(self.deviceComboBox.count() - 1, False)
-        self.deviceComboBox.addItem("CPU", userData="CPU")
-        self.deviceComboBox.setCurrentIndex(0)
+        # self.deviceComboBox = ComboBox(self)
+        # self.deviceComboBox.addItem(self.tr("Auto"), userData="Auto")
+        # self.deviceComboBox.addItem("GPU", userData="Auto")
+        # self.deviceComboBox.setItemEnabled(self.deviceComboBox.count() - 1, False)
+        # self.deviceComboBox.addItem("CPU", userData="CPU")
+        # self.deviceComboBox.setCurrentIndex(0)
 
         self.formLayout = QFormLayout()
-        self.formLayout.addRow(self.tr("In-Game Text:"), self.langComboBox)
-        self.formLayout.addRow(self.tr("Resource Quality:"), self.resourceQualityComboBox)
-        self.formLayout.addRow(self.tr("Device:"), self.deviceComboBox)
+        # self.formLayout.addRow(self.tr("In-Game Text:"), self.langComboBox)
+        # self.formLayout.addRow(self.tr("Resource Quality:"), self.resourceQualityComboBox)
+        # self.formLayout.addRow(self.tr("Device:"), self.deviceComboBox)
 
         # 订阅消息总线，实时写入当前任务消息
         self.messageEdit = TextEdit(self)
@@ -356,19 +356,19 @@ class BasicSettingWidget(QWidget):
         # self.mainLayout.setAlignment(Qt.AlignLeft | Qt.AlignTop)
 
     def __connectSignalToSlot(self):
-        self.langComboBox.currentIndexChanged.connect(self.__onLangComboBoxChanged)
-        self.resourceQualityComboBox.currentIndexChanged.connect(self.__onResourceQualityChanged)
-        self.deviceComboBox.currentIndexChanged.connect(self.__onDeviceComboBoxChanged)
+        # self.langComboBox.currentIndexChanged.connect(self.__onLangComboBoxChanged)
+        # self.resourceQualityComboBox.currentIndexChanged.connect(self.__onResourceQualityChanged)
+        # self.deviceComboBox.currentIndexChanged.connect(self.__onDeviceComboBoxChanged)
         signalBus.homeMessageSignal.connect(self.__onMessageChanged)
 
-    def __onLangComboBoxChanged(self, index):
-        paramConfig.set(paramConfig.gameLanguage, self.langComboBox.currentData())
+    # def __onLangComboBoxChanged(self, index):
+    #     paramConfig.set(paramConfig.gameLanguage, self.langComboBox.currentData())
 
-    def __onResourceQualityChanged(self, index):
-        paramConfig.set(paramConfig.resourceQuality, self.resourceQualityComboBox.currentData())
+    # def __onResourceQualityChanged(self, index):
+    #     paramConfig.set(paramConfig.resourceQuality, self.resourceQualityComboBox.currentData())
 
-    def __onDeviceComboBoxChanged(self, index):
-        paramConfig.set(paramConfig.device, self.deviceComboBox.currentData())
+    # def __onDeviceComboBoxChanged(self, index):
+    #     paramConfig.set(paramConfig.device, self.deviceComboBox.currentData())
 
     def __onMessageChanged(self, msg):
         scrollbar = self.messageEdit.verticalScrollBar()
@@ -378,21 +378,22 @@ class BasicSettingWidget(QWidget):
             scrollbar.setValue(scrollbar.maximum())
 
     def __loadConfig(self):
-        if gameLanguage := paramConfig.get(paramConfig.gameLanguage):
-            index = self.langComboBox.findData(gameLanguage)
-            if index >= 0:
-                self.langComboBox.setCurrentIndex(index)
+        # if gameLanguage := paramConfig.get(paramConfig.gameLanguage):
+        #     index = self.langComboBox.findData(gameLanguage)
+        #     if index >= 0:
+        #         self.langComboBox.setCurrentIndex(index)
 
-        if resourceQuality := paramConfig.get(paramConfig.resourceQuality):
-            index = self.resourceQualityComboBox.findData(resourceQuality)
-            if index >= 0:
-                self.resourceQualityComboBox.setCurrentIndex(index)
+        # if resourceQuality := paramConfig.get(paramConfig.resourceQuality):
+        #     index = self.resourceQualityComboBox.findData(resourceQuality)
+        #     if index >= 0:
+        #         self.resourceQualityComboBox.setCurrentIndex(index)
 
-        device = paramConfig.get(paramConfig.device)
-        index = 0
-        if device and device == "CPU":
-            index = self.deviceComboBox.findData(paramConfig.get(paramConfig.device))
-        self.deviceComboBox.setCurrentIndex(index)
+        # device = paramConfig.get(paramConfig.device)
+        # index = 0
+        # if device and device == "CPU":
+        #     index = self.deviceComboBox.findData(paramConfig.get(paramConfig.device))
+        # self.deviceComboBox.setCurrentIndex(index)
+        pass
 
 
 class ContentWidget(QWidget):
@@ -697,10 +698,10 @@ class HomeV2Interface(ScrollArea):
         self.middleLayout.setContentsMargins(6, 0, 0, 0)
 
         self.mainLayout.addLayout(self.topLayout)
-        self.mainLayout.addSpacing(10)
+        # self.mainLayout.addSpacing(10)
         self.mainLayout.addLayout(self.middleLayout, 1)
         self.mainLayout.addWidget(self.bottomWidget)
-        self.mainLayout.setContentsMargins(36, 18, 16, 8)
+        self.mainLayout.setContentsMargins(36, 12, 16, 8)
         self.mainLayout.setSpacing(0)
 
     def __connectSignalToSlot(self):

@@ -9,7 +9,8 @@ from qfluentwidgets import (SettingCardGroup, SwitchSettingCard, FolderListSetti
                             setTheme, setThemeColor, RangeSettingCard, isDarkTheme, Dialog, MessageBox,
                             ExpandSettingCard, FluentIconBase, FluentIcon as FIF, InfoBar, RadioButton, qconfig,
                             TableWidget, ListWidget, PushButton, FluentStyleSheet, PrimaryPushButton,
-                            ExpandGroupSettingCard, ConfigItem)
+                            ExpandGroupSettingCard, ConfigItem, SettingCard, SwitchButton, IndicatorPosition, ComboBox,
+                            OptionsConfigItem)
 from PySide6.QtCore import Qt, Signal, QUrl, QStandardPaths
 from PySide6.QtGui import QDesktopServices, QIcon, QKeySequence
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QButtonGroup, QTableWidgetItem, QListWidgetItem,
@@ -403,6 +404,169 @@ class GamePathSettingCard(ExpandGroupSettingCard):
         self.gamePathChanged.emit(value)
 
 
+class MySwitchSettingCard(SettingCard):
+    """ Setting card with switch button """
+
+    checkedChanged = Signal(bool)
+
+    def __init__(self, icon: Union[str, QIcon, FluentIconBase], title, content=None,
+                 configItem: ConfigItem = None, parent=None):
+        """
+        Parameters
+        ----------
+        icon: str | QIcon | FluentIconBase
+            the icon to be drawn
+
+        title: str
+            the title of card
+
+        content: str
+            the content of card
+
+        configItem: ConfigItem
+            configuration item operated by the card
+
+        parent: QWidget
+            parent widget
+        """
+        super().__init__(icon, title, content, parent)
+        self.configItem = configItem
+        self.switchButton = SwitchButton(
+            self.tr('Off'), self, IndicatorPosition.RIGHT)
+
+        if configItem:
+            self.setValue(paramConfig.get(configItem))
+            configItem.valueChanged.connect(self.setValue)
+
+        # add switch button to layout
+        self.hBoxLayout.addWidget(self.switchButton, 0, Qt.AlignRight)
+        self.hBoxLayout.addSpacing(16)
+
+        self.switchButton.checkedChanged.connect(self.__onCheckedChanged)
+
+    def __onCheckedChanged(self, isChecked: bool):
+        """ switch button checked state changed slot """
+        self.setValue(isChecked)
+        self.checkedChanged.emit(isChecked)
+
+    def setValue(self, isChecked: bool):
+        if self.configItem:
+            paramConfig.set(self.configItem, isChecked)
+
+        self.switchButton.setChecked(isChecked)
+        self.switchButton.setText(
+            self.tr('On') if isChecked else self.tr('Off'))
+
+    def setChecked(self, isChecked: bool):
+        self.setValue(isChecked)
+
+    def isChecked(self):
+        return self.switchButton.isChecked()
+
+
+class MyComboBoxSettingCard(SettingCard):
+    """ Setting card with a combo box """
+
+    def __init__(self, configItem: OptionsConfigItem, icon: Union[str, QIcon, FluentIconBase], title, content=None, texts=None, parent=None):
+        """
+        Parameters
+        ----------
+        configItem: OptionsConfigItem
+            configuration item operated by the card
+
+        icon: str | QIcon | FluentIconBase
+            the icon to be drawn
+
+        title: str
+            the title of card
+
+        content: str
+            the content of card
+
+        texts: List[str]
+            the text of items
+
+        parent: QWidget
+            parent widget
+        """
+        super().__init__(icon, title, content, parent)
+        self.configItem = configItem
+        self.comboBox = ComboBox(self)
+        self.hBoxLayout.addWidget(self.comboBox, 0, Qt.AlignRight)
+        self.hBoxLayout.addSpacing(16)
+
+        self.optionToText = {o: t for o, t in zip(configItem.options, texts)}
+        for text, option in zip(texts, configItem.options):
+            self.comboBox.addItem(text, userData=option)
+
+        self.comboBox.setCurrentText(self.optionToText[paramConfig.get(configItem)])
+        self.comboBox.currentIndexChanged.connect(self._onCurrentIndexChanged)
+        configItem.valueChanged.connect(self.setValue)
+
+    def _onCurrentIndexChanged(self, index: int):
+
+        paramConfig.set(self.configItem, self.comboBox.itemData(index))
+
+    def setValue(self, value):
+        if value not in self.optionToText:
+            return
+
+        self.comboBox.setCurrentText(self.optionToText[value])
+        paramConfig.set(self.configItem, value)
+
+
+class MyEnabledComboBoxSettingCard(SettingCard):
+    """ Setting card with a combo box """
+
+    def __init__(self, configItem: OptionsConfigItem, icon: Union[str, QIcon, FluentIconBase], title, content=None, texts=None, parent=None):
+        """
+        Parameters
+        ----------
+        configItem: OptionsConfigItem
+            configuration item operated by the card
+
+        icon: str | QIcon | FluentIconBase
+            the icon to be drawn
+
+        title: str
+            the title of card
+
+        content: str
+            the content of card
+
+        texts: List[Tuple[str, bool]]
+            the text of items
+
+        parent: QWidget
+            parent widget
+        """
+        super().__init__(icon, title, content, parent)
+        self.configItem = configItem
+        self.comboBox = ComboBox(self)
+        self.hBoxLayout.addWidget(self.comboBox, 0, Qt.AlignRight)
+        self.hBoxLayout.addSpacing(16)
+
+        self.optionToText = {o: t for o, t in zip(configItem.options, [i[0] for i in texts])}
+        for text, option in zip(texts, configItem.options):
+            self.comboBox.addItem(text[0], userData=option)
+            self.comboBox.setItemEnabled(self.comboBox.count() - 1, text[1])
+
+        self.comboBox.setCurrentText(self.optionToText[paramConfig.get(configItem)])
+        self.comboBox.currentIndexChanged.connect(self._onCurrentIndexChanged)
+        configItem.valueChanged.connect(self.setValue)
+
+    def _onCurrentIndexChanged(self, index: int):
+
+        paramConfig.set(self.configItem, self.comboBox.itemData(index))
+
+    def setValue(self, value):
+        if value not in self.optionToText:
+            return
+
+        self.comboBox.setCurrentText(self.optionToText[value])
+        paramConfig.set(self.configItem, value)
+
+
 class SettingInterface(ScrollArea):
     """ Setting interface """
 
@@ -430,6 +594,50 @@ class SettingInterface(ScrollArea):
             self.tr("Installation Directory"),
             self.tr("If you play multiple games, configure this accordingly"),
             parent=self.gameSettingGroup
+        )
+        self.gameLanguage = MyEnabledComboBoxSettingCard(
+            paramConfig.gameLanguage,
+            FIF.LANGUAGE,
+            self.tr("In-Game Text"),
+            self.tr("Please use the same Text as in-game"),
+            texts=[
+                ("简体中文", True),
+                ("English", True),
+                ("繁體中文", False),
+                ("日本語", False),
+                ("한국어", False),
+                ("Español", False),
+                ("Français", False),
+                ("Deutsch", False),
+                ("ภาษาไทย", False),
+            ],
+            parent=self.gameSettingGroup
+        )
+        self.resourceQuality = MyComboBoxSettingCard(
+            paramConfig.resourceQuality,
+            FIF.ZIP_FOLDER,
+            self.tr("Resource Quality"),
+            self.tr("Please use the same Resource Quality as in-game"),
+            texts=[self.tr("HD (default)"), self.tr("UHD"), self.tr("SD")],
+            parent=self.gameSettingGroup
+        )
+        # self.cloudGamingModeCard = MySwitchSettingCard(
+        #     FIF.CLOUD,
+        #     self.tr("Cloud Gaming Mode"),
+        #     self.tr("Enter the open world in the browser, then start the task"),
+        #     paramConfig.cloudGamingMode,
+        #     self.gameSettingGroup
+        # )
+
+        # game setting
+        self.taskSettingGroup = SettingCardGroup(self.tr("Task"), self.scrollWidget)
+        self.deviceCard = MyComboBoxSettingCard(
+            paramConfig.device,
+            FIF.DEVELOPER_TOOLS,
+            self.tr("Device"),
+            self.tr("No changes without expertise; adjust only if VRAM is insufficient"),
+            texts=[self.tr("Auto (default)"), "CPU"],
+            parent=self.taskSettingGroup
         )
 
         # personalization
@@ -566,6 +774,11 @@ class SettingInterface(ScrollArea):
 
         self.gameSettingGroup.addSettingCard(self.gameKeybindingsCard)
         self.gameSettingGroup.addSettingCard(self.gamePathCard)
+        self.gameSettingGroup.addSettingCard(self.gameLanguage)
+        self.gameSettingGroup.addSettingCard(self.resourceQuality)
+        # self.gameSettingGroup.addSettingCard(self.cloudGamingModeCard)
+
+        self.taskSettingGroup.addSettingCard(self.deviceCard)
 
         self.updateSoftwareGroup.addSettingCard(self.updateOnStartUpCard)
 
@@ -577,6 +790,7 @@ class SettingInterface(ScrollArea):
         self.expandLayout.setSpacing(15)
         self.expandLayout.setContentsMargins(36, 10, 36, 0)
         self.expandLayout.addWidget(self.gameSettingGroup)
+        self.expandLayout.addWidget(self.taskSettingGroup)
         self.expandLayout.addWidget(self.personalGroup)
         self.expandLayout.addWidget(self.updateSoftwareGroup)
         self.expandLayout.addWidget(self.aboutGroup)

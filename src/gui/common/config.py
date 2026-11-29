@@ -15,6 +15,7 @@ from qfluentwidgets import (qconfig, QConfig, ConfigItem, OptionsConfigItem, Boo
                             FolderListValidator, Theme, FolderValidator, ConfigSerializer, EnumSerializer,
                             exceptionHandler, ConfigValidator)
 from src import __version__
+from src.core.i18n import Language as GameLanguage
 from src.gui.common.boss import BossNameEnum
 from src.gui.common.globals import globalSignal
 
@@ -175,6 +176,8 @@ class ParamConfig(QConfig):
     weeklyChallengeOpen = ConfigItem("Daily", "WeeklyChallengeOpen", False, BoolValidator())
     tacetSuppression = ConfigItem("Daily", "TacetSuppression", None)
     tacetSuppressionOpen = ConfigItem("Daily", "TacetSuppressionOpen", False, BoolValidator())
+    simulationChallenge = ConfigItem("Daily", "SimulationChallenge", None)
+    simulationChallengeOpen = ConfigItem("Daily", "SimulationChallengeOpen", False, BoolValidator())
     forgeryChallenge = ConfigItem("Daily", "ForgeryChallenge", None)
     forgeryChallengeOpen = ConfigItem("Daily", "ForgeryChallengeOpen", False, BoolValidator())
     bossChallenge = ConfigItem("Daily", "BossChallenge", None)
@@ -200,10 +203,23 @@ class ParamConfig(QConfig):
     exploreAutoDialogue = ConfigItem("Explore", "AutoDialogue", False, BoolValidator())
 
     # Game
-    gameLanguage = ConfigItem("Game", "GameLanguage", None)
-    resourceQuality = ConfigItem("Game", "ResourceQuality", None, OptionsValidator([None, "UHD", "HD", "SD"]))
+    gameLanguage = OptionsConfigItem("Game", "GameLanguage", None, OptionsValidator([
+        GameLanguage.ZH.value,
+        GameLanguage.EN.value,
+        GameLanguage.ZH_TW.value,
+        GameLanguage.JA.value,
+        GameLanguage.KO.value,
+        GameLanguage.ES.value,
+        GameLanguage.FR.value,
+        GameLanguage.DE.value,
+        GameLanguage.TH.value,
+    ]))
+    resourceQuality = OptionsConfigItem("Game", "ResourceQuality", None, OptionsValidator(["HD", "UHD", "SD"]))
     gamePath = ConfigItem("Game", "GamePath", "Auto", GameFolderValidator())
-    device = ConfigItem("Game", "Device", None, OptionsValidator([None, "CPU"]))
+    device = OptionsConfigItem("Game", "Device", None, OptionsValidator([None, "CPU"]))
+    # 云鸣潮
+    # cloudGamingMode = OptionsConfigItem("Game", "CloudGamingMode", None, OptionsValidator([None, True]))
+
     # Game Shortcut
     shortcutMoveForward = ConfigItem("Controls", "MoveForward", None)
     shortcutMoveBackward = ConfigItem("Controls", "MoveBackward", None)

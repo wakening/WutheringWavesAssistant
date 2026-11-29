@@ -13,7 +13,7 @@ from src.core.exceptions import StopError
 from src.core.geometry import AnchorBBox, Align, AnchorPoint, PointKind, Point
 from src.core.i18n import I18nText
 from src.core.message import MsgType, MsgTaskStatus, MsgSource
-from src.core.pages import UIOp, GlobalPage
+from src.core.pages import UIOp, GlobalPage, OcrResult
 from src.core.resonator import Resonator, TeamMember
 from src.core.resource import Icon, Resource
 from src.core.task import TaskFSM, TaskStatus, TaskFSMGroup, LatchTaskFSM
@@ -56,31 +56,35 @@ class TaskLocal:
         self.marigoldWoodsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MarigoldWoods, count=6)
 
         ### ------- Guidebook MaterialCollection SimulationChallenge -------
+        self.resonancePotionFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.ResonancePotion, count=6)
+        self.energyCoreFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnergyCore, count=6)
+        self.shellCreditFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.ShellCredit, count=6)
 
         ### ------- Guidebook MaterialCollection BossChallenge -------
-        self.enemyCalamityEffigyFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCalamityEffigy)
-        self.enemyMyriadSnareRustfireChassisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMyriadSnareRustfireChassis)
-        self.enemyNightmareAdamSmasherFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyNightmareAdamSmasher)
-        self.enemyNamelessExplorerFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyNamelessExplorer)
-        self.enemyHyvatiaFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyHyvatia)
-        self.enemyReactorHuskFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyReactorHusk)
-        self.enemyLadyOfTheSeaFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLadyOfTheSea)
-        self.enemyTheFalseSovereignFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyTheFalseSovereign)
-        self.enemyFenricoFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFenrico)
-        self.enemyLionessOfGloryFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLionessOfGlory)
-        self.enemyDragonOfDirgeFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyDragonOfDirge)
-        self.enemyLoreleiFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLorelei)
-        self.enemySentryConstructFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemySentryConstruct)
-        self.enemyFallacyOfNoReturnFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFallacyOfNoReturn)
-        self.enemyCrownlessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCrownless)
-        self.enemyFeilianBeringalFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFeilianBeringal)
-        self.enemyTempestMephisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyTempestMephis)
-        self.enemyThunderingMephisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyThunderingMephis)
-        self.enemyMourningAixFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMourningAix)
-        self.enemyMechAbominationFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMechAbomination)
-        self.enemyImpermanenceHeronFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyImpermanenceHeron)
-        self.enemyInfernoRiderFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyInfernoRider)
-        self.enemyLampylumenMyriadFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLampylumenMyriad)
+        # 连战掉落的声骸可能挡住领取奖励，增加离开重试次数，减少副本内重新挑战次数
+        self.enemyCalamityEffigyFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCalamityEffigy, count=6)
+        self.enemyMyriadSnareRustfireChassisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMyriadSnareRustfireChassis, count=6)
+        self.enemyNightmareAdamSmasherFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyNightmareAdamSmasher, count=6)
+        self.enemyNamelessExplorerFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyNamelessExplorer, count=6)
+        self.enemyHyvatiaFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyHyvatia, count=6)
+        self.enemyReactorHuskFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyReactorHusk, count=6)
+        self.enemyLadyOfTheSeaFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLadyOfTheSea, count=6)
+        self.enemyTheFalseSovereignFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyTheFalseSovereign, count=6)
+        self.enemyFenricoFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFenrico, count=6)
+        self.enemyLionessOfGloryFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLionessOfGlory, count=6)
+        self.enemyDragonOfDirgeFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyDragonOfDirge, count=6)
+        self.enemyLoreleiFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLorelei, count=6)
+        self.enemySentryConstructFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemySentryConstruct, count=6)
+        self.enemyFallacyOfNoReturnFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFallacyOfNoReturn, count=6)
+        self.enemyCrownlessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCrownless, count=6)
+        self.enemyFeilianBeringalFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyFeilianBeringal, count=6)
+        self.enemyTempestMephisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyTempestMephis, count=6)
+        self.enemyThunderingMephisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyThunderingMephis, count=6)
+        self.enemyMourningAixFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMourningAix, count=6)
+        self.enemyMechAbominationFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMechAbomination, count=6)
+        self.enemyImpermanenceHeronFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyImpermanenceHeron, count=6)
+        self.enemyInfernoRiderFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyInfernoRider, count=6)
+        self.enemyLampylumenMyriadFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLampylumenMyriad, count=6)
 
         ### ------- Guidebook MaterialCollection TacetSuppression -------
         self.tacetFieldHeartOfStillnessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldHeartOfStillness)
@@ -106,17 +110,17 @@ class TaskLocal:
         self.tacetFieldDimForestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldDimForest)
 
         ### ------- Guidebook MaterialCollection WeeklyChallenge -------
-        self.ordinanceOfTheInevitableFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.OrdinanceOfTheInevitable)
-        self.courtOfShackledSoulsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.CourtOfShackledSouls)
-        self.seedOfIllusoryOriginFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SeedOfIllusoryOrigin)
-        self.gateOfTheLostStarFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.GateOfTheLostStar)
-        self.cinderniteApocalypseFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.CinderniteApocalypse)
-        self.theWheelOfBrokenFateFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TheWheelOfBrokenFate)
-        self.beyondTheCrimsonCurtainFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.BeyondTheCrimsonCurtain)
-        self.theFatedConfrontationFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TheFatedConfrontation)
-        self.statueOfTheCrownlessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.StatueOfTheCrownless)
-        self.chaoticJunctureFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.ChaoticJuncture)
-        self.bellOfArchaicChantsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.BellOfArchaicChants)
+        self.ordinanceOfTheInevitableFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.OrdinanceOfTheInevitable, count=6)
+        self.courtOfShackledSoulsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.CourtOfShackledSouls, count=6)
+        self.seedOfIllusoryOriginFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SeedOfIllusoryOrigin, count=6)
+        self.gateOfTheLostStarFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.GateOfTheLostStar, count=6)
+        self.cinderniteApocalypseFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.CinderniteApocalypse, count=6)
+        self.theWheelOfBrokenFateFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TheWheelOfBrokenFate, count=6)
+        self.beyondTheCrimsonCurtainFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.BeyondTheCrimsonCurtain, count=6)
+        self.theFatedConfrontationFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TheFatedConfrontation, count=6)
+        self.statueOfTheCrownlessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.StatueOfTheCrownless, count=6)
+        self.chaoticJunctureFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.ChaoticJuncture, count=6)
+        self.bellOfArchaicChantsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.BellOfArchaicChants, count=6)
 
         ### ------- Guidebook MaterialCollection NightmarePurification -------
         self.honamiCityNightmareNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.HonamiCityNightmareNest)
@@ -160,8 +164,12 @@ class TaskLocal:
             self.marigoldWoodsFSM,
             name=I18nText.ForgeryChallenge
         )
-        self.simulationChallengeFSM: TaskFSMGroup = TaskFSMGroup(name=I18nText.SimulationChallenge)
-
+        self.simulationChallengeFSM: TaskFSMGroup = TaskFSMGroup(
+            self.resonancePotionFSM,
+            self.energyCoreFSM,
+            self.shellCreditFSM,
+            name=I18nText.SimulationChallenge
+        )
         self.bossChallengeFSM: TaskFSMGroup = TaskFSMGroup(
             self.enemyCalamityEffigyFSM,
             self.enemyMyriadSnareRustfireChassisFSM,
@@ -188,7 +196,6 @@ class TaskLocal:
             self.enemyLampylumenMyriadFSM,
             name=I18nText.BossChallenge
         )
-
         self.tacetSuppressionFSM: TaskFSMGroup = TaskFSMGroup(
             self.tacetFieldHeartOfStillnessFSM,
             self.tacetFieldHeartOfFlamesFSM,
@@ -1204,7 +1211,315 @@ def doForgeryChallenge(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
 
 @node(NodeName.doSimulationChallenge)
 def doSimulationChallenge(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
-    raise NotImplementedError
+    if local.simulationChallengeFSM.is_terminal:
+        return True
+
+    ui = UIOp(ctx)
+    roiex = RoiEx(ctx)
+    ui.activate().sleep(0.1)
+
+    # fsm的name = 副本id
+    for fsm in local.simulationChallengeFSM.children:
+        # 检查当前副本状态
+        if fsm.status.is_terminal:
+            continue
+        if not fsm.start():
+            break
+        dungeon = Dungeon.SimulationChallenge.get(fsm.name)
+        if not dungeon:
+            logger.warning(f"Dungeon '{ctx.tr(fsm.name).raw}' not configured")
+            break
+        dungeon_name = ctx.tr(dungeon.id)
+        cost = dungeon.waveplate or 40
+        logger.info(f"{dungeon_name.raw}")
+
+        def _fail():
+            ui.esc().sleep(1.2)
+            if fsm.is_terminal:
+                return True
+            if fsm.count == 0:
+                fsm.fail()
+                return True
+            return False
+
+        try:
+            # 点击模拟领域
+            if not ui.wait().until(
+                    lambda: ui.snapshot().click_text(ctx.tr(I18nText.SimulationChallenge), roiex.guidebook_menu,
+                                                     pk=PointKind.RANDOM, times=2, interval=0.2)
+                            and ui.search(ctx.tr(I18nText.FilterToViewRewardsForEachPhase), roiex.guidebook_content)):
+                return _fail()
+
+            # 检查体力
+            cur_waveplate, waveplate_crystal = query_waveplate_guidebook(ctx)
+            if cur_waveplate is None or waveplate_crystal is None:
+                return _fail()
+            # 体力不足
+            if cur_waveplate < cost:
+                fsm.complete()
+                return True
+
+            # 今日剩余双倍奖励次数: 3/3
+            # 无实际作用，仅用于页面上设置双倍次数未用完时，发送桌面通知
+            result = ui.search(ctx.tr(I18nText.DoubleDropChancesToday))
+            if result and local.doubleDropForgeryChallengeFSM.status == TaskStatus.NOT_REQUIRED:
+                logger.warning("there are double drop chances today")
+            elif local.doubleDropForgeryChallengeFSM.is_active:
+                if local.doubleDropForgeryChallengeFSM.status == TaskStatus.PENDING:
+                    local.doubleDropForgeryChallengeFSM.start()
+                if result:
+                    remain, max_remain = match_remaining_attempts(result)
+                    if remain is None or not max_remain:
+                        local.doubleDropForgeryChallengeFSM.fail()
+                    elif remain == 0:
+                        local.doubleDropForgeryChallengeFSM.complete()
+                else:
+                    local.doubleDropForgeryChallengeFSM.complete()
+
+            dungeon_desc = ctx.tr(dungeon.desc)
+            challenge_itext = ctx.tr(I18nText.Challenge)
+
+            # 滑动寻找入口
+            is_start_challenge = False
+            slider_points = Slider.points(ui.grap())
+            for i, p in enumerate(slider_points):
+                if i > 0:
+                    logger.debug(f"Scroll point: {p}")
+                    ui.click_point(p, times=2, interval=0.2)
+                    ui.sleep(0.2).snapshot()
+                else:
+                    ui.snapshot()
+
+                if not ui.search(dungeon_name, roiex.guidebook_content):
+                    continue
+
+                group_pattern = [dungeon_name, challenge_itext, dungeon_desc]
+                text_list = ui.search(group_pattern, roiex.guidebook_content)
+                if not text_list:
+                    continue
+                logger.debug(f"text_list: {text_list}")
+                text_list.sort(key=lambda x: (x.y1 + x.y2) // 2)
+                logger.debug(f"sorted text_list: {text_list}")
+
+                def _find_adjacent(seq, pattern, is_end: bool) -> list | None:
+                    nonlocal dungeon
+                    # m = len(pattern)
+                    m = 3
+                    for i in range(len(seq) - m + 1):
+                        matched = True
+                        for k in range(m):
+                            # 到底了，最后一条可能显示不完全，忽略
+                            if dungeon.id == I18nText.ShellCredit and k >= m - 1 and is_end:
+                                break
+                            if not OcrResult([seq[i + k]]).search(pattern[k]):
+                                matched = False
+                                break
+                        if matched:
+                            # return i, i + m - 1, seq[i:i + m]
+                            return [seq[i + 1]]  # 取直接挑战
+                    return None
+
+                challenge_text = _find_adjacent(text_list, group_pattern, i >= len(slider_points) - 1)
+                logger.debug(f"Challenge text: {challenge_text}")
+                if not challenge_text:
+                    continue
+
+                # 点击直接挑战
+                ui.sleep(0.2)
+                for _ in range(2):
+                    # 若ui太卡，点快了没跳转，再试一次
+                    ui.click_bbox(challenge_text, delay=0.3, times=2, interval=0.1)
+                    if ui.sleep(1).wait(3).until(
+                            lambda: not ui.snapshot().search(ctx.tr(I18nText.SimulationChallenge), roiex.guidebook_menu)):
+                        break
+
+                # 点击单人挑战
+                if not ui.sleep(0.3).wait().until(
+                        lambda: ui.snapshot().search(ctx.tr(I18nText.EnableNavigation))
+                                or ui.search(ctx.tr(I18nText.Match))
+                                and ui.click_text(ctx.tr(I18nText.SoloChallenge), delay=0.4)):
+                    return _fail()
+
+                # 副本未解锁
+                if ui.search(ctx.tr(I18nText.EnableNavigation)):
+                    logger.warning(f"Unlock dungeon: {dungeon_name.raw}")
+                    fsm.fail()
+                    return _fail()
+
+                is_start_challenge = True
+                break
+
+            # 没找到副本
+            if not is_start_challenge:
+                logger.warning(f"Dungeon not found: {dungeon_name.raw}")
+                return _fail()
+
+            # 点击开始挑战
+            if not ui.sleep(0.3).wait().until(
+                    lambda: ui.snapshot().click_text(ctx.tr(I18nText.StartChallenge), delay=0.3, times=2,
+                                                     interval=0.3)):
+                return _fail()
+
+            quest_roi = ctx.scaler.as_bbox(AnchorBBox(
+                AnchorPoint(0, 0, Align.Left | Align.Top), AnchorPoint(400, 720, Align.Left | Align.Bottom)))
+
+            # 循环刷
+            max_challenge = 12
+            for i in range(max_challenge):
+                if i == max_challenge - 1:
+                    return _fail()
+
+                # 确认已进入副本
+                if not ui.sleep(3 if i > 0 else 0.1).wait(25, 0.5).until(
+                        lambda: ui.is_on_homepage()
+                                and ui.snapshot().search(ctx.tr(I18nText.StartChallenge), quest_roi)):
+                    return _fail()
+
+                # 重置视角
+                if dungeon.camera_reset:
+                    ui.sleep(0.2).camera_reset().sleep(0.6)
+                # 开始挑战
+                if not move_and_scan_dialogue(ctx, ctx.tr(I18nText.StartChallenge), 15):
+                    return _fail()
+                ui.pick_up(2, 0.2).sleep(0.3)
+
+                # 打
+                combat_system = CombatSystem(ctx.control_service, ctx.img_service)
+                combat_system.set_resonators(local.members, is_print=False)
+                combat_system.is_async = True
+                combat_system.check_boss_hp = False
+                combat_system.auto_pickup = False
+
+                timeout = 300 + 60  # 副本限时300秒
+                no_text_count = 3
+                no_text_max = no_text_count
+                deadline = time.monotonic() + timeout
+
+                while ui.is_set() or time.monotonic() < deadline:
+                    if no_text_count < 0:
+                        break
+                    combat_system.start(3.5)
+                    ui.sleep(1.5)
+                    ui.snapshot()
+                    if ui.is_on_homepage():
+                        # 挑战成功
+                        if ui.search(ctx.tr(I18nText.SimulationChallengeComplete)):
+                            break
+                        # 挑战失败
+                        if ui.search(ctx.tr(I18nText.SimulationChallengeFailed)):
+                            return _fail()
+                        # 限时击败敌人
+                        if ui.search(ctx.tr(I18nText.DefeatTheEnemiesWithinTimeLimit)):
+                            logger.debug("战斗中")
+                            no_text_count = no_text_max
+                            continue
+                        else:
+                            logger.debug(f"Text not found: {ctx.tr(I18nText.DefeatTheEnemiesWithinTimeLimit).raw}")
+                        no_text_count -= 1
+
+                    if page_key := GlobalPage(ctx).action(ui=ui):
+                        if page_key == GlobalPage.InternetDisconnecting:
+                            combat_system.stop(join=True)
+                            return False
+
+                combat_system.stop(join=True)
+
+                ui.sleep(0.6).snapshot()
+
+                # 在重新挑战页，关闭连续挑战
+                def _close_blitz_mode(_ui):
+                    # if not _ui.search(ctx.tr(I18nText.SimulationRestart)):
+                    #     return False
+                    # # 关闭连续挑战
+                    # if blitz_mode := _ui.search(ctx.tr(I18nText.BlitzMode)):
+                    #     # 判断文字颜色，有白色代表打开了
+                    #     if is_white_text(_ui.img, blitz_mode[0]):
+                    #         _ui.sleep(0.2).click_bbox(blitz_mode).sleep(0.2)
+                    return True
+
+                # 检查复苏弹窗
+                if ui.search(ctx.tr(I18nText.SelectARevivalItem)):
+                    ui.esc().sleep(0.5)
+                elif ui.search(ctx.tr(I18nText.SimulationClaim)):
+                    logger.info("Challenge Complete")
+                    logger.debug(f"Found text: {ctx.tr(I18nText.SimulationClaim)}")
+                    ui.sleep(0.3)
+                else:
+                    combat_system.exit_special_state(Morph.Prefer)
+                    ui.sleep(0.3)
+                    logger.info("Challenge Complete")
+
+                    # 寻找领取奖励交互点
+                    if not object_detection(ctx, search_reward=True, timeout=25):
+                        ui.esc()
+                        if ui.sleep(0.3).wait().until(
+                                lambda: ui.snapshot()
+                                        and _close_blitz_mode(ui)
+                                        and ui.click_text(ctx.tr(I18nText.SimulationRestart), delay=0.3, times=2, interval=0.3)):
+                            continue
+                        return _fail()
+
+                    # 领取奖励
+                    if not ui.pick_up(2, 0.2).sleep(0.3).wait().until(
+                            lambda: ui.snapshot().search(ctx.tr(I18nText.SimulationClaim))):
+                        return _fail()
+
+                # 获取体力值
+                cur_waveplate, waveplate_crystal = query_waveplate_claim_rewards(ctx)
+
+                if cur_waveplate is None or waveplate_crystal is None:
+                    return _fail()
+                if cur_waveplate < cost:
+                    fsm.complete()
+                    return True
+                # 根据体力选择双倍单倍
+                if cur_waveplate >= cost * 2:
+                    claim = I18nText.SimulationClaimX2
+                    cur_waveplate -= cost * 2
+                else:
+                    claim = I18nText.SimulationClaim
+                    cur_waveplate -= cost
+                if not ui.click_text(ctx.tr(claim), delay=0.4):
+                    return _fail()
+
+                # 此处仅打印日志用，打印剩余次数
+                match_remaining_attempts(ui.search(ctx.tr(I18nText.DoubleDropChancesToday)))
+
+                # 根据体力选择重新挑战还是离开
+                if ui.sleep(0.3).wait().until(
+                        lambda: ui.snapshot().search(ctx.tr([I18nText.SimulationExit, I18nText.SimulationRestart]))):
+                    # TODO 开启挑战
+                    if cur_waveplate >= cost:
+                        _close_blitz_mode(ui)
+                        # if ui.click_text(ctx.tr(I18nText.SimulationRestart), delay=0.3, times=2, interval=0.3):
+                        #     continue
+                        # else:
+                        #     return _fail()
+                        ui.click_text(ctx.tr(I18nText.SimulationExit), delay=0.3, times=2, interval=0.3)
+                        return _fail()
+                    else:
+                        ui.click_text(ctx.tr(I18nText.SimulationExit), delay=0.3, times=2, interval=0.3)
+                else:
+                    if cur_waveplate >= cost:
+                        return _fail()
+                fsm.complete()
+                return True
+
+            if not fsm.is_terminal:
+                fsm.fail()
+        except (KeyboardInterrupt, StopError) as e:
+            raise e
+        except Exception as e:
+            logger.exception(e)
+
+    # 未知异常兜底，标记失败
+    for fsm in local.simulationChallengeFSM.children:
+        if fsm.status == TaskStatus.PENDING:
+            fsm.start()
+            fsm.fail()
+        elif fsm.status in [TaskStatus.IN_PROGRESS, TaskStatus.WAITING]:
+            fsm.fail()
+    return False
 
 
 @node(NodeName.doBossChallenge)
@@ -1307,7 +1622,7 @@ def doBossChallenge(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
                 return _fail()
 
             # 循环刷
-            max_challenge = 9
+            max_challenge = 6
             for i in range(max_challenge):
                 if i == max_challenge - 1:
                     return _fail()
@@ -1875,7 +2190,7 @@ def doWeeklyChallenge(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
                 return _fail()
 
             # 循环刷
-            max_challenge = 9
+            max_challenge = 6
             for i in range(max_challenge):
                 if i == max_challenge - 1:
                     return _fail()
@@ -2851,6 +3166,9 @@ class DailyWorkflow(AbstractWorkflow):
         self.local.marigoldWoodsFSM.set_enabled(cfg.marigoldWoods)
 
         ### ------- Guidebook MaterialCollection SimulationChallenge -------
+        self.local.resonancePotionFSM.set_enabled(cfg.resonancePotion)
+        self.local.energyCoreFSM.set_enabled(cfg.energyCore)
+        self.local.shellCreditFSM.set_enabled(cfg.shellCredit)
 
         ### ------- Guidebook MaterialCollection BossChallenge -------
         self.local.enemyCalamityEffigyFSM.set_enabled(cfg.enemyCalamityEffigy)

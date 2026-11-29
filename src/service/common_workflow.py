@@ -774,15 +774,15 @@ def object_detection(
         half_window_width = window_bbox.width() // 2
 
         if det.x1 * 0.75 > half_window_width:  # 目标中在角色右侧
-            logger.info("发现目标 向右移动")
+            logger.debug("发现目标 向右移动")
             ctx.control_service.right(0.1)
             ui.sleep(0.05)
         elif echo_x2 * 1.1 < half_window_width:  # 目标中在角色左侧
-            logger.info("发现目标 向左移动")
+            logger.debug("发现目标 向左移动")
             ctx.control_service.left(0.1)
             ui.sleep(0.05)
         else:
-            logger.info("发现目标 向前移动")
+            logger.debug("发现目标 向前移动")
             # self._control_service.up(0.1)
             # ui.sleep(0.01)
             for _ in range(5):

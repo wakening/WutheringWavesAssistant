@@ -18,4 +18,3 @@ if __name__ == "__main__":
     logger.debug(os.environ)
     application.run()
     logger.info("https://github.com/wakening/WutheringWavesAssistant")
-    logger.info("结束")

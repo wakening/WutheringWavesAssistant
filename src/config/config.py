@@ -118,6 +118,7 @@ class GameConfig(ConfigBase):
     resourceQuality: str | None = None
     gamePath: str | None = None
     device: str | None = None
+    cloudGamingMode: bool | None = None
 
 
 class SoarToTheBeatConfig(ConfigBase):

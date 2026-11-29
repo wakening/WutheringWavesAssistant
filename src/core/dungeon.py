@@ -51,12 +51,18 @@ class ForgeryChallengeMeta(DungeonMeta):
 
 
 @dataclass(frozen=True)
+class SimulationChallengeMeta(DungeonMeta):
+    desc: str
+
+
+@dataclass(frozen=True)
 class TacetDiscordNestMeta(DungeonMeta):
     routes: List[MoveStep]
 
 
 class Dungeon:
     ForgeryChallenge: dict[str, ForgeryChallengeMeta] = {}
+    SimulationChallenge: dict[str, SimulationChallengeMeta] = {}
     BossChallenge: dict[str, DungeonMeta] = {}
     TacetSuppression: dict[str, DungeonMeta] = {}
     WeeklyChallenge: dict[str, DungeonMeta] = {}
@@ -345,6 +351,52 @@ class DungeonForgeryChallenge:
         rewards=[I18nText.Phlogiston],
         camera_reset=False,
         weapon=I18nText.Pistols,
+    )
+
+
+class DungeonSimulationChallenge:
+    # ------- SimulationChallenge -------
+
+    ResonancePotion = SimulationChallengeMeta(
+        id=I18nText.ResonancePotion,
+        localized_name=I18nTr.l10n(I18nText.ResonancePotion),
+        menu=I18nText.SimulationChallenge,
+        register=[Dungeon.SimulationChallenge],
+        icon=DungeonIcon.Icon1,
+        region=None,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[],
+        camera_reset=False,
+        desc=I18nText.ResonatorExp,
+    )
+
+    EnergyCore = SimulationChallengeMeta(
+        id=I18nText.EnergyCore,
+        localized_name=I18nTr.l10n(I18nText.EnergyCore),
+        menu=I18nText.SimulationChallenge,
+        register=[Dungeon.SimulationChallenge],
+        icon=DungeonIcon.Icon1,
+        region=None,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[],
+        camera_reset=False,
+        desc=I18nText.WeaponExp,
+    )
+
+    ShellCredit = SimulationChallengeMeta(
+        id=I18nText.ShellCredit,
+        localized_name=I18nTr.l10n(I18nText.ShellCredit),
+        menu=I18nText.SimulationChallenge,
+        register=[Dungeon.SimulationChallenge],
+        icon=DungeonIcon.Icon1,
+        region=None,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[],
+        camera_reset=False,
+        desc=I18nText.ShellCredit,
     )
 
 

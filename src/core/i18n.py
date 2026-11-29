@@ -459,6 +459,19 @@ class I18nText:
     Challenge = "Challenge"
     DefeatTheEnemies = "DefeatTheEnemies"
 
+    ### ------- Guidebook MaterialCollection SimulationChallenge -------
+    ResonancePotion = "ResonancePotion"
+    EnergyCore = "EnergyCore"
+    ShellCredit = "ShellCredit"
+    ResonatorExp = "ResonatorExp"
+    WeaponExp = "WeaponExp"
+    SimulationChallengeComplete = "SimulationChallengeComplete"
+    SimulationChallengeFailed = "SimulationChallengeFailed"
+    SimulationClaim = "SimulationClaim"
+    SimulationClaimX2 = "SimulationClaimX2"
+    SimulationRestart = "SimulationRestart"
+    SimulationExit = "SimulationExit"
+
     ### ------- Guidebook MaterialCollection ForgeryChallenge -------
     WingfallChasm = "WingfallChasm"
     SilentChasm = "SilentChasm"
@@ -2220,6 +2233,59 @@ I18N_TEXT = {
     I18nText.DefeatTheEnemies: {
         Language.ZH: RegexStr(r"^.{0,2}击败敌人$", raw="击败敌人"),
         Language.EN: RegexStr(flex_ws(r"^.{0,2}Defeat the (enemies|enemy)$"), raw="Defeat the enemies"),
+    },
+
+    ### ------- Guidebook MaterialCollection SimulationChallenge -------
+    I18nText.ResonancePotion: {
+        Language.ZH: RegexStr(r"^共鸣促剂$", raw="共鸣促剂"),
+        Language.ZH_TW: RegexStr(r"^共鳴促劑$", raw="共鳴促劑"),
+        Language.EN: RegexStr(flex_ws(r"^Resonance Potion$"), raw=r"Resonance Potion"),
+    },
+    I18nText.EnergyCore: {
+        Language.ZH: RegexStr(r"^能源核心$", raw="能源核心"),
+        Language.ZH_TW: RegexStr(r"^能源核心$", raw="能源核心"),
+        Language.EN: RegexStr(flex_ws(r"^Energy Core$"), raw=r"Energy Core"),
+    },
+    I18nText.ShellCredit: {
+        Language.ZH: RegexStr(r"^贝币$", raw="贝币"),
+        Language.ZH_TW: RegexStr(r"^貝幣$", raw="貝幣"),
+        Language.EN: RegexStr(flex_ws(r"^Shell Credit$"), raw=r"Shell Credit"),
+    },
+    # 副本描述
+    I18nText.ResonatorExp: {
+        Language.ZH: RegexStr(r"^共鸣者经验$", raw="共鸣者经验"),
+        Language.ZH_TW: RegexStr(r"^共鳴者經驗$", raw="共鳴者經驗"),
+        Language.EN: RegexStr(flex_ws(r"^Resonator EXP$"), raw=r"Resonator EXP"),
+    },
+    I18nText.WeaponExp: {
+        Language.ZH: RegexStr(r"^武器经验$", raw="武器经验"),
+        Language.ZH_TW: RegexStr(r"^武器經驗$", raw="武器經驗"),
+        Language.EN: RegexStr(flex_ws(r"^Weapon EXP$"), raw=r"Weapon EXP"),
+    },
+    # 副本内文本
+    I18nText.SimulationChallengeComplete: {
+        Language.ZH: RegexStr(r"^挑战成功$", raw="挑战成功"),
+        Language.EN: RegexStr(flex_ws(r"^Challenge Complete$"), raw=r"Challenge Complete"),
+    },
+    I18nText.SimulationChallengeFailed: {
+        Language.ZH: RegexStr(r"^挑战失败$", raw="挑战失败"),
+        Language.EN: RegexStr(flex_ws(r"^Challenge Failed$"), raw=r"Challenge Failed"),
+    },
+    I18nText.SimulationClaim: {
+        Language.ZH: RegexStr(r"^单倍领取$", raw="单倍领取"),
+        Language.EN: RegexStr(flex_ws(r"^Claim$"), raw=r"Claim"),
+    },
+    I18nText.SimulationClaimX2: {
+        Language.ZH: RegexStr(r"^双倍领取$", raw="双倍领取"),
+        Language.EN: RegexStr(flex_ws(r"^Claim.?2$"), raw="Claim*2"),
+    },
+    I18nText.SimulationRestart: {
+        Language.ZH: RegexStr(r"^重新挑战$", raw="重新挑战"),
+        Language.EN: RegexStr(flex_ws(r"^Restart$"), raw="Restart"),
+    },
+    I18nText.SimulationExit: {
+        Language.ZH: RegexStr(r"^退出副本$", raw="退出副本"),
+        Language.EN: RegexStr(flex_ws(r"^Exit$"), raw="Exit"),
     },
 
     ### ------- Guidebook MaterialCollection ForgeryChallenge -------
