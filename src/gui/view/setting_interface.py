@@ -631,12 +631,16 @@ class SettingInterface(ScrollArea):
 
         # game setting
         self.taskSettingGroup = SettingCardGroup(self.tr("Task"), self.scrollWidget)
-        self.deviceCard = MyComboBoxSettingCard(
+        self.deviceCard = MyEnabledComboBoxSettingCard(
             paramConfig.device,
             FIF.DEVELOPER_TOOLS,
             self.tr("Device"),
             self.tr("No changes without expertise; adjust only if VRAM is insufficient"),
-            texts=[self.tr("Auto (default)"), "CPU"],
+            texts=[
+                (self.tr("Auto (default)"), True),
+                ("GPU", False),
+                ("CPU", True),
+            ],
             parent=self.taskSettingGroup
         )
 

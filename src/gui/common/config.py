@@ -216,7 +216,7 @@ class ParamConfig(QConfig):
     ]))
     resourceQuality = OptionsConfigItem("Game", "ResourceQuality", None, OptionsValidator(["HD", "UHD", "SD"]))
     gamePath = ConfigItem("Game", "GamePath", "Auto", GameFolderValidator())
-    device = OptionsConfigItem("Game", "Device", None, OptionsValidator([None, "CPU"]))
+    device = OptionsConfigItem("Game", "Device", None, OptionsValidator([None, "GPU", "CPU"]))
     # 云鸣潮
     # cloudGamingMode = OptionsConfigItem("Game", "CloudGamingMode", None, OptionsValidator([None, True]))
 
