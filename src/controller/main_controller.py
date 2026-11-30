@@ -287,7 +287,8 @@ class TaskMonitor:
                 creationflags=subprocess.DETACHED_PROCESS
             )
             self._sleep(20)
-            for i in range(10):
+            deadline = time.monotonic() + 4 * 60
+            while time.monotonic() < deadline:
                 try:
                     hwnd = hwnd_util.get_hwnd(self.game_path, force=True)
                     if hwnd:

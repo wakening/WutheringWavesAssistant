@@ -564,7 +564,7 @@ class PrepareTask:
             )
 
             self._sleep(20)
-            deadline = time.monotonic() + 3 * 60
+            deadline = time.monotonic() + 4 * 60
             while time.monotonic() < deadline:
                 try:
                     hwnd = hwnd_util.get_hwnd(self.spec.game_path, force=True)
