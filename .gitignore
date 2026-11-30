@@ -173,6 +173,7 @@ cython_debug/
 .ruff_cache
 
 # Project
+.git/
 git/
 py313/
 py312/
