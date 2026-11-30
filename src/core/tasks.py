@@ -564,7 +564,8 @@ class PrepareTask:
             )
 
             self._sleep(20)
-            for i in range(10):
+            deadline = time.monotonic() + 3 * 60
+            while time.monotonic() < deadline:
                 try:
                     hwnd = hwnd_util.get_hwnd(self.spec.game_path, force=True)
                     if hwnd:
@@ -572,13 +573,17 @@ class PrepareTask:
                         self._sleep(10)
                         return True
                 except KeyboardInterrupt:
-                    logger.warning("KeyboardInterrupt")
                     raise
                 except StopError:
                     raise
                 except Exception as e2:
                     logger.exception(e2)
                 self._sleep(5)
+        except KeyboardInterrupt:
+            logger.warning("KeyboardInterrupt")
+            raise
+        except StopError:
+            raise
         except Exception as e:
             logger.exception(e)
         return False
