@@ -104,6 +104,7 @@ class DailyConfig(ConfigBase):
     pioneerPodcast: str | None = None
     pioneerPodcastOpen: bool | None = None
     startGame: bool | None = None
+    muteGame: bool | None = None
 
 
 class ExploreConfig(ConfigBase):

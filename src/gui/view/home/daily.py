@@ -1714,6 +1714,10 @@ class DailyWidget(ScrollArea):
         self.startGameCheckBox.installEventFilter(ToolTipFilter(self.startGameCheckBox))
         self.startGameCheckBox.setToolTip(self.tr("The game path can be adjusted in the settings"))
 
+        self.muteGameCheckBox = CheckBox(self.tr("Mute Game"), self.container)
+        self.muteGameCheckBox.installEventFilter(ToolTipFilter(self.muteGameCheckBox))
+        self.muteGameCheckBox.setToolTip(self.tr("Mute the game while running the task"))
+
         # 培养目标
         self.focusWeeklyChallenge = QLabel(self.container)
         self.focusTacetSuppression = QLabel(self.container)
@@ -1802,6 +1806,7 @@ class DailyWidget(ScrollArea):
         self.activityCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.mailCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.startGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.muteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         # self.focusWeeklyChallenge.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
 
@@ -1903,10 +1908,12 @@ class DailyWidget(ScrollArea):
 
         row += 1
         self.gridLayout.addWidget(self.startGameCheckBox, row, 1)
-        self.gridLayout.addLayout(self.contentBottomLayout, row, 2)
 
-        # row += 1
-        # self.gridLayout.addLayout(self.contentBottomLayout, row, 2)
+        row += 1
+        self.gridLayout.addWidget(self.muteGameCheckBox, row, 1)
+
+        row += 1
+        self.gridLayout.addLayout(self.contentBottomLayout, row, 2)
 
         # # 参数：row=0（从第0行开始）, column=2（第3列）, rowSpan=3（跨3行）, columnSpan=1（占1列）
         # self.gridLayout.addLayout(self.focusResonatorLayout, 0, 3, row, 1)
@@ -1945,6 +1952,8 @@ class DailyWidget(ScrollArea):
             lambda checked: paramConfig.set(paramConfig.pioneerPodcastOpen, checked))
         self.startGameCheckBox.toggled.connect(
             lambda checked: paramConfig.set(paramConfig.startGame, checked))
+        self.muteGameCheckBox.toggled.connect(
+            lambda checked: paramConfig.set(paramConfig.muteGame, checked))
 
         self.weeklyChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.weeklyChallenge, self.weeklyChallengeComboBox.currentData()))
@@ -1985,6 +1994,7 @@ class DailyWidget(ScrollArea):
         self.mailCheckBox.setChecked(paramConfig.get(paramConfig.mailOpen))
         self.pioneerPodcastCheckBox.setChecked(paramConfig.get(paramConfig.pioneerPodcastOpen))
         self.startGameCheckBox.setChecked(paramConfig.get(paramConfig.startGame))
+        self.muteGameCheckBox.setChecked(paramConfig.get(paramConfig.muteGame))
 
         self.weeklyChallengeComboBox.setCurrentIndex(
             self.weeklyChallengeComboBox.findData(paramConfig.get(paramConfig.weeklyChallenge)))
@@ -2061,6 +2071,7 @@ class DailyWidget(ScrollArea):
         self.pioneerPodcastCheckBox.setChecked(False)
 
         self.startGameCheckBox.setChecked(True)
+        self.muteGameCheckBox.setChecked(True)
 
     def __onCheckboxGroupChanged(self, cb, idx, checked):
         # logger.info(f"onCheckboxGroupChanged: {cb.text()} {checked}")

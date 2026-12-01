@@ -456,9 +456,9 @@
         <location filename="../../view/home/daily.py" line="1653"/>
         <location filename="../../view/home/daily.py" line="1665"/>
         <location filename="../../view/home/daily.py" line="1675"/>
-        <location filename="../../view/home/daily.py" line="1682"/>
-        <location filename="../../view/home/daily.py" line="1696"/>
-        <location filename="../../view/home/daily.py" line="1728"/>
+        <location filename="../../view/home/daily.py" line="1683"/>
+        <location filename="../../view/home/daily.py" line="1697"/>
+        <location filename="../../view/home/daily.py" line="1733"/>
         <source>Not selected</source>
         <translation>不選擇</translation>
     </message>
@@ -483,12 +483,12 @@
         <translation>模擬領域</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1694"/>
+        <location filename="../../view/home/daily.py" line="1695"/>
         <source>Nightmare Nest:</source>
         <translation>夢魘聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1683"/>
+        <location filename="../../view/home/daily.py" line="1684"/>
         <source>Select all</source>
         <translation>全選</translation>
     </message>
@@ -1739,83 +1739,98 @@
         <translation>討伐強敵</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1680"/>
+        <location filename="../../view/home/daily.py" line="1677"/>
+        <source>{name} - {reward}</source>
+        <translation>{name} - {reward}</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1681"/>
         <source>Tacet Discord Nest:</source>
         <translation>殘象聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1684"/>
+        <location filename="../../view/home/daily.py" line="1685"/>
         <source>Select all of Mengzhou</source>
         <translation>全選 - 夢州</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1686"/>
+        <location filename="../../view/home/daily.py" line="1687"/>
         <source>{name} - {region}</source>
         <translation>{name} - {region}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1689"/>
+        <location filename="../../view/home/daily.py" line="1690"/>
         <source>Select all of Lahai-Roi</source>
         <translation>全選 - 拉海洛</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1700"/>
+        <location filename="../../view/home/daily.py" line="1701"/>
         <source>Activity:</source>
         <translation>活躍行跡:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1702"/>
+        <location filename="../../view/home/daily.py" line="1703"/>
         <source>Daily / Weekly Activity, Phantasma Dreamland</source>
         <translation>日活、週活、幻夢遊園</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1704"/>
+        <location filename="../../view/home/daily.py" line="1705"/>
         <source>Mail:</source>
         <translation>郵件:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1706"/>
-        <location filename="../../view/home/daily.py" line="1710"/>
+        <location filename="../../view/home/daily.py" line="1707"/>
+        <location filename="../../view/home/daily.py" line="1711"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1708"/>
+        <location filename="../../view/home/daily.py" line="1709"/>
         <source>Pioneer Podcast:</source>
         <translation>先約電台:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1712"/>
+        <location filename="../../view/home/daily.py" line="1713"/>
         <source>Start Game</source>
         <translation>啟動遊戲</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1714"/>
+        <location filename="../../view/home/daily.py" line="1715"/>
         <source>The game path can be adjusted in the settings</source>
         <translation>遊戲路徑可在設定中調整</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1726"/>
+        <location filename="../../view/home/daily.py" line="1717"/>
+        <source>Mute Game</source>
+        <translation>遊戲靜音</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1719"/>
+        <source>Mute the game while running the task</source>
+        <translation>執行任務時將遊戲靜音</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1731"/>
         <source>Resonator: </source>
         <translation>培養目標: </translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2025"/>
+        <location filename="../../view/home/daily.py" line="2036"/>
         <source>Reset to defaults?</source>
         <translation>重設為預設值？</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2026"/>
+        <location filename="../../view/home/daily.py" line="2037"/>
         <source>This will reset all settings to their defaults.</source>
         <translation>這將會把所有設定重設為預設值。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2114"/>
+        <location filename="../../view/home/daily.py" line="2126"/>
         <source>About:</source>
         <translation>關於:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2115"/>
+        <location filename="../../view/home/daily.py" line="2127"/>
         <source>If you encounter any issues, please report them in our group chat. Before using this feature, we recommend disabling mods and similar modifications to avoid interfering with recognition.</source>
         <translation>如有任何問題，請即時到群組回報。使用前建議先關閉Mod等，以免影響識別效果。</translation>
     </message>
@@ -2045,34 +2060,34 @@
         <translation>設置</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="645"/>
+        <location filename="../../view/setting_interface.py" line="649"/>
         <source>Personalization</source>
         <translation>軟體個人化</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="656"/>
+        <location filename="../../view/setting_interface.py" line="660"/>
         <source>Application theme</source>
         <translation>應用主題</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="657"/>
+        <location filename="../../view/setting_interface.py" line="661"/>
         <source>Change the appearance of your application</source>
         <translation>調整你的應用的外觀</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="659"/>
+        <location filename="../../view/setting_interface.py" line="663"/>
         <source>Light</source>
         <translation>淺色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="659"/>
+        <location filename="../../view/setting_interface.py" line="663"/>
         <source>Dark</source>
         <translation>深色</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="661"/>
-        <location filename="../../view/setting_interface.py" line="683"/>
-        <location filename="../../view/setting_interface.py" line="691"/>
+        <location filename="../../view/setting_interface.py" line="665"/>
+        <location filename="../../view/setting_interface.py" line="687"/>
+        <location filename="../../view/setting_interface.py" line="695"/>
         <source>Use system setting</source>
         <translation>跟隨繫統設置</translation>
     </message>
@@ -2102,57 +2117,57 @@
         <translation>請保持與遊戲內文字語言一致</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="639"/>
+        <location filename="../../view/setting_interface.py" line="640"/>
         <source>Auto (default)</source>
         <translation>預設自動</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="729"/>
+        <location filename="../../view/setting_interface.py" line="733"/>
         <source>Help us improve Wuthering Waves Assistant by providing feedback</source>
         <translation>歡迎提供意見與建議，幫助我們將軟體做得更好。</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="801"/>
+        <location filename="../../view/setting_interface.py" line="805"/>
         <source>Restart Required</source>
         <translation>重啟生效</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="802"/>
+        <location filename="../../view/setting_interface.py" line="806"/>
         <source>This change requires a restart. Restart now?</source>
         <translation>此變更需要重啟軟體後才能生效。是否立即重啟？</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="827"/>
+        <location filename="../../view/setting_interface.py" line="831"/>
         <source>Failed to check for updates</source>
         <translation>檢查更新失敗</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="830"/>
+        <location filename="../../view/setting_interface.py" line="834"/>
         <source>You&apos;re up to date</source>
         <translation>已是最新版本</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="833"/>
+        <location filename="../../view/setting_interface.py" line="837"/>
         <source> * New version available {version}</source>
         <translation> *有新版本 {version}</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="678"/>
+        <location filename="../../view/setting_interface.py" line="682"/>
         <source>Interface zoom</source>
         <translation>界麵縮放</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="679"/>
+        <location filename="../../view/setting_interface.py" line="683"/>
         <source>Change the size of widgets and fonts</source>
         <translation>調整小部件和字體的大小</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="689"/>
+        <location filename="../../view/setting_interface.py" line="693"/>
         <source>Language</source>
         <translation>軟體語言</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="690"/>
+        <location filename="../../view/setting_interface.py" line="694"/>
         <source>Set your preferred language for UI</source>
         <translation>選擇軟件界麵所使用的語言</translation>
     </message>
@@ -2207,64 +2222,64 @@
         <translation>無專業知識請勿修改，僅電腦顯存不足時可嘗試調整</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="697"/>
+        <location filename="../../view/setting_interface.py" line="701"/>
         <source>Close Behavior</source>
         <translation>關閉視窗</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="698"/>
+        <location filename="../../view/setting_interface.py" line="702"/>
         <source>Choose what happens when closing the window</source>
         <translation>選擇關閉視窗時的動作</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="699"/>
+        <location filename="../../view/setting_interface.py" line="703"/>
         <source>Exit Application</source>
         <translation>結束程式</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="699"/>
+        <location filename="../../view/setting_interface.py" line="703"/>
         <source>Minimize to Tray</source>
         <translation>最小化至系統匣</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="705"/>
+        <location filename="../../view/setting_interface.py" line="709"/>
         <source>Software update</source>
         <translation>軟件更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="708"/>
+        <location filename="../../view/setting_interface.py" line="712"/>
         <source>Check for updates when the application starts</source>
         <translation>在應用程序啟動時檢查更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="709"/>
+        <location filename="../../view/setting_interface.py" line="713"/>
         <source>The new version will be more stable and have more features</source>
         <translation>新版本將更加穩定並擁有更多功能（建議啟用此選項）</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="715"/>
-        <location filename="../../view/setting_interface.py" line="735"/>
+        <location filename="../../view/setting_interface.py" line="719"/>
+        <location filename="../../view/setting_interface.py" line="739"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="726"/>
-        <location filename="../../view/setting_interface.py" line="728"/>
+        <location filename="../../view/setting_interface.py" line="730"/>
+        <location filename="../../view/setting_interface.py" line="732"/>
         <source>Provide feedback</source>
         <translation>提供反饋</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="733"/>
+        <location filename="../../view/setting_interface.py" line="737"/>
         <source>Check update</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="736"/>
+        <location filename="../../view/setting_interface.py" line="740"/>
         <source>Copyright</source>
         <translation>版權所有</translation>
     </message>
     <message>
-        <location filename="../../view/setting_interface.py" line="737"/>
+        <location filename="../../view/setting_interface.py" line="741"/>
         <source>Version</source>
         <translation>當前版本</translation>
     </message>

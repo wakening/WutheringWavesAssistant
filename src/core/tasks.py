@@ -21,7 +21,7 @@ from src.core.interface import ImgService, OCRService, ControlService, PageEvent
 from src.core.message import MsgSource, MsgTaskStatus, MsgType
 from src.core.runtime import RuntimeConfig
 from src.core.workflow import TaskSpec, IPCManager, NodeContext
-from src.util import hwnd_util, keymouse_util, file_util
+from src.util import hwnd_util, keymouse_util, file_util, audio_util
 
 logger = logging.getLogger(__name__)
 
@@ -623,6 +623,18 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
             # 刷新游戏窗口句柄
             ctx.window_service.refresh()
+
+            # 静音游戏
+            if ctx.runtime.cfg.daily.muteGame:
+                try:
+                    target_exe = hwnd_util.CLIENT_WIN64_SHIPPING_EXE
+                    audio_util.mute_program(target_exe, mute=True)
+                    if audio_util.is_muted(target_exe):
+                        logger.info(f"Game muted 🔇")
+                    else:
+                        logger.warning(f"Game mute failed")
+                except Exception as e:
+                    logger.exception(e)
 
         # 1. 先获取当前鼠标位置
         original_x, original_y = keymouse_util.get_mouse_position()

@@ -87,6 +87,7 @@ class DailyRuntimeConfig:
         self.pioneerPodcast: bool = bool(cfg.pioneerPodcast)
         self.pioneerPodcastOpen: bool = bool(cfg.pioneerPodcastOpen)
         self.startGame: bool = cfg.startGame is None or bool(cfg.startGame)
+        self.muteGame: bool = cfg.muteGame is None or bool(cfg.muteGame)
 
         self.__init_weeklyChallenge()
         self.__init_tacetSuppression()
