@@ -202,6 +202,12 @@ class ParamConfig(QConfig):
     exploreAutoPickup = ConfigItem("Explore", "AutoPickup", False, BoolValidator())
     exploreSkipStory = ConfigItem("Explore", "SkipStory", False, BoolValidator())
     exploreAutoDialogue = ConfigItem("Explore", "AutoDialogue", False, BoolValidator())
+    exploreAutoCombatShortcut1Open = ConfigItem("Explore", "AutoCombatShortcut1Open", True, BoolValidator())
+    exploreAutoCombatShortcut2Open = ConfigItem("Explore", "AutoCombatShortcut2Open", True, BoolValidator())
+    exploreAutoCombatShortcut3Open = ConfigItem("Explore", "AutoCombatShortcut3Open", True, BoolValidator())
+    exploreAutoCombatShortcut4Open = ConfigItem("Explore", "AutoCombatShortcut4Open", True, BoolValidator())
+    exploreAutoCombatShortcut3 = ConfigItem("Explore", "AutoCombatShortcut3", None)
+    exploreAutoCombatShortcut4 = ConfigItem("Explore", "AutoCombatShortcut4", None)
 
     # Game
     gameLanguage = OptionsConfigItem("Game", "GameLanguage", None, OptionsValidator([

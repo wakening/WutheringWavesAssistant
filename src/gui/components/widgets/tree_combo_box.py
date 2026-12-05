@@ -5,8 +5,9 @@ from typing import Iterable
 import re
 
 from PySide6.QtCore import (
-    QAbstractItemModel, QEasingCurve, QEvent, QIdentityProxyModel, QModelIndex, QPoint, QPointF,
-    QParallelAnimationGroup, QPersistentModelIndex, QPropertyAnimation, QRect, QRectF, Qt, Signal,
+    QAbstractAnimation, QAbstractItemModel, QEasingCurve, QEvent, QIdentityProxyModel, QModelIndex,
+    QPoint, QPointF, QParallelAnimationGroup, QPersistentModelIndex, QPropertyAnimation, QRect,
+    QRectF, Qt, Signal,
 )
 from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter, QPalette, QStandardItem, QStandardItemModel, QTextLayout, QTextOption
 from PySide6.QtWidgets import (
@@ -23,8 +24,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from qfluentwidgets import (
-    TreeItemDelegate,
-    TreeView,
+    # TreeItemDelegate,
+    # TreeView,
     FluentStyleSheet,
     setFont,
     SearchLineEdit,
@@ -38,7 +39,10 @@ from qfluentwidgets import (
 # from ...common.icon import FluentIcon as FIF, isDarkTheme
 # from ...common.style_sheet import FluentStyleSheet
 from .button import SubClip
-# from .tree_view import TreeView, TreeItemDelegate
+from ...common.style_sheet import StyleSheet
+
+
+from .tree_view import TreeView, TreeItemDelegate
 # from .line_edit import SearchLineEdit
 # from .label import BodyLabel
 
@@ -182,7 +186,8 @@ class TreeComboBox(QPushButton):
         self._expandedBeforeSearch = []
         self._currentBeforeSearch = QPersistentModelIndex()
 
-        FluentStyleSheet.COMBO_BOX.apply(self)
+        # FluentStyleSheet.COMBO_BOX.apply(self)
+        StyleSheet.COMBO_BOX.apply(self)
         setFont(self)
         self.setMinimumWidth(220)
         self.setModel(QStandardItemModel(self))
@@ -353,6 +358,8 @@ class TreeComboBox(QPushButton):
                     break
             self._tree.setCurrentIndex(first)
         self._tree.viewport().update()
+        # The visible row count changed, so an already open popup must be resized too.
+        self._repositionPopup()
 
     def currentModelIndex(self) -> QModelIndex:
         return QModelIndex(self._current) if self._current.isValid() else QModelIndex()
@@ -419,7 +426,8 @@ class TreeComboBox(QPushButton):
     def _createPopup(self):
         self._popup = QFrame(self, Qt.WindowType.Popup)
         self._popup.setObjectName("treeComboPopup")
-        FluentStyleSheet.COMBO_BOX.apply(self._popup)
+        # FluentStyleSheet.COMBO_BOX.apply(self._popup)
+        StyleSheet.COMBO_BOX.apply(self._popup)
         self._popup.installEventFilter(self)
         self._popupAnimation = QParallelAnimationGroup(self._popup)
         self._slideAnimation = QPropertyAnimation(self._popup, b"pos", self._popupAnimation)
@@ -443,6 +451,7 @@ class TreeComboBox(QPushButton):
         self._search.textChanged.connect(self.setSearchText)
         layout.addWidget(self._search)
         self._tree = TreeView(self._popup)
+        StyleSheet.TREE_VIEW.apply(self._tree)
         self._tree.setItemDelegate(_SearchTreeDelegate(self._tree))
         self._tree.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
         self._tree.setModel(self._viewModel)
@@ -479,6 +488,25 @@ class TreeComboBox(QPushButton):
             self._tree.setCurrentIndex(self._viewModel.mapFromSource(current))
         self._applySearch()
 
+        rect, opensAbove = self._popupGeometry()
+        endPos = rect.topLeft()
+        startPos = endPos + QPoint(0, 8 if opensAbove else -8)
+        self._popupAnimation.stop()
+        self._popup.setGeometry(rect)
+        self._popup.move(startPos)
+        self._popup.setWindowOpacity(0)
+        self._popup.show()
+        # Give the native popup window focus so the owner becomes inactive.
+        self._popup.activateWindow()
+        self._slideAnimation.setStartValue(startPos)
+        self._slideAnimation.setEndValue(endPos)
+        self._opacityAnimation.setStartValue(0)
+        self._opacityAnimation.setEndValue(1)
+        self._popupAnimation.start()
+        (self._search if self._searchEnabled else self._tree).setFocus()
+
+    def _popupGeometry(self) -> tuple[QRect, bool]:
+        """Geometry of the popup for the currently filtered rows, and its direction."""
         margins = self._popup.layout().contentsMargins()
         chromeHeight = margins.top() + margins.bottom() + 2 * self._popup.frameWidth()
         searchHeight = self._search.height() + self._popup.layout().spacing() if self._searchEnabled else 0
@@ -498,21 +526,28 @@ class TreeComboBox(QPushButton):
         y = above.y() - popupHeight if opensAbove else below.y()
         y = max(screenTop, min(y, screenBottom - popupHeight + 1))
         x = max(available.left(), min(below.x(), available.right() - popupWidth + 1))
-        endPos = QPoint(x, y)
-        startPos = endPos + QPoint(0, 8 if opensAbove else -8)
-        self._popupAnimation.stop()
-        self._popup.setGeometry(x, y, popupWidth, popupHeight)
-        self._popup.move(startPos)
-        self._popup.setWindowOpacity(0)
-        self._popup.show()
-        # Give the native popup window focus so the owner becomes inactive.
-        self._popup.activateWindow()
-        self._slideAnimation.setStartValue(startPos)
-        self._slideAnimation.setEndValue(endPos)
-        self._opacityAnimation.setStartValue(0)
-        self._opacityAnimation.setEndValue(1)
-        self._popupAnimation.start()
-        (self._search if self._searchEnabled else self._tree).setFocus()
+        return QRect(x, y, popupWidth, popupHeight), opensAbove
+
+    def _repositionPopup(self):
+        """Keep the open popup sized to the currently filtered rows.
+
+        ``showPopup`` is not called again when the search text changes, so without this
+        the popup keeps the height computed for the previous filter state (e.g. the
+        single-row "no matching items" height after the search is cleared).
+        """
+        if self._popup is None or not self._popup.isVisible():
+            return
+        # A running open animation would fight over the popup position.
+        if (self._popupAnimation is not None
+                and self._popupAnimation.state() == QAbstractAnimation.State.Running):
+            self._popupAnimation.stop()
+            self._popup.setWindowOpacity(1)
+        # Settle the now-hidden/shown children before measuring, otherwise the old
+        # layout minimum can clamp the new height.
+        self._popup.layout().activate()
+        rect, _ = self._popupGeometry()
+        if self._popup.geometry() != rect:
+            self._popup.setGeometry(rect)
 
     def _visibleRowsHeight(self) -> int:
         count = 0

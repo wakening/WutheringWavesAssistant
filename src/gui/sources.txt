@@ -10,3 +10,4 @@ src/gui/view/home/echo.py
 src/gui/view/home/events.py
 src/gui/view/home/explore.py
 src/gui/components/widgets/_shortcut_picker_dialog.py
+src/gui/components/widgets/tree_combo_box.py

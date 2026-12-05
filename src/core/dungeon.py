@@ -598,19 +598,6 @@ class DungeonBossChallenge:
         camera_reset=False,
     )
 
-    EnemyThunderingMephis = DungeonMeta(
-        id=I18nText.EnemyThunderingMephis,
-        localized_name=I18nTr.l10n(I18nText.EnemyThunderingMephis),
-        menu=I18nText.BossChallenge,
-        register=[Dungeon.BossChallenge],
-        icon=DungeonIcon.Icon1,
-        region=I18nText.GuidebookJinzhou,
-        waveplate=60,
-        enemy_id=I18nText.EnemyThunderingMephis,
-        rewards=[I18nText.HiddenThunderTacetCore],
-        camera_reset=False,
-    )
-
     EnemyTempestMephis = DungeonMeta(
         id=I18nText.EnemyTempestMephis,
         localized_name=I18nTr.l10n(I18nText.EnemyTempestMephis),
@@ -620,6 +607,19 @@ class DungeonBossChallenge:
         region=I18nText.GuidebookJinzhou,
         waveplate=60,
         enemy_id=I18nText.EnemyTempestMephis,
+        rewards=[I18nText.HiddenThunderTacetCore],
+        camera_reset=False,
+    )
+
+    EnemyThunderingMephis = DungeonMeta(
+        id=I18nText.EnemyThunderingMephis,
+        localized_name=I18nTr.l10n(I18nText.EnemyThunderingMephis),
+        menu=I18nText.BossChallenge,
+        register=[Dungeon.BossChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookJinzhou,
+        waveplate=60,
+        enemy_id=I18nText.EnemyThunderingMephis,
         rewards=[I18nText.ThunderingTacetCore],
         camera_reset=False,
     )

@@ -2,7 +2,7 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication
+from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication, QModelIndex
 from PySide6.QtGui import QIcon, QColor, QIntValidator
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QFrame, QVBoxLayout, QButtonGroup, QHBoxLayout,
                                QPushButton, QApplication, QSizePolicy, QFormLayout, QCheckBox, QGridLayout,
@@ -25,6 +25,7 @@ from src.gui.common.globals import globalParam, globalSignal
 from src.gui.common.style_sheet import StyleSheet
 from src.gui.common.task import TaskId, BaseTask, ValidationResult
 from src.gui.components.widgets.combo_box import MultiSelectionComboBox
+from src.gui.components.widgets.tree_combo_box import TreeComboBox
 
 logger = logging.getLogger(__name__)
 
@@ -112,24 +113,35 @@ class ElidedMultiSelectionComboBox(MultiSelectionComboBox):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        # 关键：让布局忽略按钮的 sizeHint，宽度完全由外部布局决定。
-        # 这样 setText 再长也不会把按钮撑开；动态宽度由父布局控制。
-        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        # Expanding：宽度由外部布局决定并占满可用空间，但尺寸提示是常量，
+        # 显示文本永远不会反过来改变宽度（Expanding 换成 Preferred 就是固定 180 宽）。
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setMinimumWidth(160)
+
+    # 关键：把尺寸提示钉死，setText 再怎么变都不会让布局重新算宽度
+    def sizeHint(self):
+        return QSize(180, super().sizeHint().height())
+
+    def minimumSizeHint(self):
+        return QSize(120, super().minimumSizeHint().height())
+
+    def _elided(self, text):
+        # 右侧箭头画在 width()-22 处、宽 10，留 50 左右空间即可
+        return self.fontMetrics().elidedText(text, Qt.ElideRight, max(0, self.width() - 50))
 
     def _updateDisplayText(self):
-        """文本模式下按当前宽度做省略显示"""
-        if not self._selectedIndices:
+        """文本模式下按当前宽度做省略显示（占位符同样省略，避免空选时溢出）"""
+        if self._selectedIndices:
+            self._updateTextState(False)
+            full = ", ".join(self.selectedTexts())
+        else:
             self._updateTextState(True)
-            self.setText(self._placeholderText or "")
-            return
+            full = self._placeholderText or ""
 
-        self._updateTextState(False)
-        full = ", ".join(self.selectedTexts())
-
-        fm = self.fontMetrics()
-        # 右侧箭头画在 width()-22 处、宽 10，留 30 左右空间即可
-        avail = max(0, self.width() - 50)
-        self.setText(fm.elidedText(full, Qt.ElideRight, avail))
+        text = self._elided(full)
+        # 文本没变就别 setText：QPushButton.setText 即使内容相同也会 updateGeometry()
+        if text != self.text():
+            self.setText(text)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -634,36 +646,36 @@ class DailyWidget(ScrollArea):
                 enable=True,
             ),
             QBossChallenge(
-                id=I18nText.EnemyFeilianBeringal,
-                name=self.tr("Feilian Beringal"),
-                region=self.jinzhou,
-                reward=self.tr("Hidden Thunder Tacet Core"),
-                enable=True,
-            ),
-            QBossChallenge(
                 id=I18nText.EnemyTempestMephis,
                 name=self.tr("Tempest Mephis"),
                 region=self.jinzhou,
-                reward=self.tr("Thundering Tacet Core"),
+                reward=self.tr("Hidden Thunder Tacet Core"),
                 enable=True,
             ),
             QBossChallenge(
                 id=I18nText.EnemyThunderingMephis,
                 name=self.tr("Thundering Mephis"),
                 region=self.jinzhou,
+                reward=self.tr("Thundering Tacet Core"),
+                enable=True,
+            ),
+            QBossChallenge(
+                id=I18nText.EnemyInfernoRider,
+                name=self.tr("Inferno Rider"),
+                region=self.jinzhou,
                 reward=self.tr("Rage Tacet Core"),
                 enable=True,
             ),
             QBossChallenge(
-                id=I18nText.EnemyMourningAix,
-                name=self.tr("Mourning Aix"),
+                id=I18nText.EnemyFeilianBeringal,
+                name=self.tr("Feilian Beringal"),
                 region=self.jinzhou,
                 reward=self.tr("Roaring Rock Fist"),
                 enable=True,
             ),
             QBossChallenge(
-                id=I18nText.EnemyMechAbomination,
-                name=self.tr("Mech Abomination"),
+                id=I18nText.EnemyMourningAix,
+                name=self.tr("Mourning Aix"),
                 region=self.jinzhou,
                 reward=self.tr("Elegy Tacet Core"),
                 enable=True,
@@ -676,15 +688,15 @@ class DailyWidget(ScrollArea):
                 enable=True,
             ),
             QBossChallenge(
-                id=I18nText.EnemyInfernoRider,
-                name=self.tr("Inferno Rider"),
+                id=I18nText.EnemyLampylumenMyriad,
+                name=self.tr("Lampylumen Myriad"),
                 region=self.jinzhou,
                 reward=self.tr("Sound-Keeping Tacet Core"),
                 enable=True,
             ),
             QBossChallenge(
-                id=I18nText.EnemyLampylumenMyriad,
-                name=self.tr("Lampylumen Myriad"),
+                id=I18nText.EnemyMechAbomination,
+                name=self.tr("Mech Abomination"),
                 region=self.jinzhou,
                 reward=self.tr("Group Abomination Tacet Core"),
                 enable=True,
@@ -1729,8 +1741,19 @@ class DailyWidget(ScrollArea):
 
         self.focusResonatorLayout = QHBoxLayout()
         self.focusResonatorTitle = QLabel(self.tr("Resonator: "), self.container)
-        self.focusResonatorComboBox = ComboBox(self.container)
-        self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
+        # self.focusResonatorComboBox = ComboBox(self.container)
+        self.focusResonatorComboBox = TreeComboBox(self.container)
+        self.focusResonatorNodes: dict[str, QModelIndex] = {}
+
+        def _addItem(_text, _icon, _userData, _key):
+            _modelIndex = self.focusResonatorComboBox.addItem(_text, userData=_userData, icon=_icon)
+            self.focusResonatorNodes[_key] = _modelIndex
+
+        # self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
+        # _addItem(self.tr("Not selected"), None, None, "Not selected")
+        defaultModelIndex = self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.focusResonatorNodes["Not selected"] = defaultModelIndex
+
         iam = Resonator.id_avatar_mappings()
         for item in self.resonatorList:
             if not item.enable:
@@ -1738,8 +1761,10 @@ class DailyWidget(ScrollArea):
             avatar = None
             if avatars := iam.get(item.id):
                 avatar = QIcon(str(Resource.Unpacked.IconRoleHead150 / avatars[0]))
-            self.focusResonatorComboBox.addItem(item.name, avatar, userData=item.id)
-        self.focusResonatorComboBox.setCurrentIndex(0)
+            # self.focusResonatorComboBox.addItem(item.name, icon=avatar, userData=item.id)
+            _addItem(item.name, avatar, item.id, item.id)
+        # self.focusResonatorComboBox.setCurrentIndex(0)
+        self.focusResonatorComboBox.setCurrentModelIndex(defaultModelIndex)
 
         self.buttonGroup = [
             self.tacetSuppressionCheckBox,
@@ -1796,6 +1821,16 @@ class DailyWidget(ScrollArea):
         self.container.setObjectName('view')
         StyleSheet.PARAM_INTERFACE.apply(self)
 
+        self.weeklyChallengeComboBox.setMaximumWidth(400)
+        self.tacetSuppressionComboBox.setMaximumWidth(400)
+        self.simulationChallengeComboBox.setMaximumWidth(400)
+        self.forgeryChallengeComboBox.setMaximumWidth(400)
+        self.bossChallengeComboBox.setMaximumWidth(400)
+        self.nightmarePurificationComboBox.setMaximumWidth(400)
+        self.tacetDiscordNestComboBox.setMaximumWidth(400)
+        self.activityComboBox.setMaximumWidth(400)
+        self.mailComboBox.setMaximumWidth(400)
+
         self.weeklyChallengeCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.tacetSuppressionCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.simulationChallengeCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
@@ -1807,6 +1842,10 @@ class DailyWidget(ScrollArea):
         self.mailCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.startGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.muteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+
+        self.focusResonatorComboBox.setMinimumWidth(50)
+        self.focusResonatorComboBox.setMaximumWidth(150)
+        # self.focusResonatorComboBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         # self.focusWeeklyChallenge.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
 
@@ -1821,12 +1860,12 @@ class DailyWidget(ScrollArea):
         self.contentBottomLayout.addStretch()
         self.contentBottomLayout.setSpacing(15)
         # self.contentBottomLayout.setContentsMargins(110, 0, 0, 0)
-        self.contentBottomLayout.setContentsMargins(0, 0, 0, 0)
+        self.contentBottomLayout.setContentsMargins(0, 12, 0, 12)
 
-        self.focusResonatorLayout.addWidget(self.focusResonatorTitle, 14)
-        self.focusResonatorLayout.addStretch(1)
-        self.focusResonatorLayout.addWidget(self.focusResonatorComboBox, 24)
-        self.focusResonatorLayout.addStretch(1)
+        self.focusResonatorLayout.addWidget(self.focusResonatorTitle)
+        self.focusResonatorLayout.addSpacing(6)
+        self.focusResonatorLayout.addWidget(self.focusResonatorComboBox, 1)
+        self.focusResonatorLayout.addStretch()
         self.focusResonatorLayout.setContentsMargins(0, 0, 0, 0)
 
         # grid
@@ -1913,7 +1952,7 @@ class DailyWidget(ScrollArea):
         self.gridLayout.addWidget(self.muteGameCheckBox, row, 1)
 
         row += 1
-        self.gridLayout.addLayout(self.contentBottomLayout, row, 2)
+        self.gridLayout.addLayout(self.contentBottomLayout, row, 0, 1, 2)
 
         # # 参数：row=0（从第0行开始）, column=2（第3列）, rowSpan=3（跨3行）, columnSpan=1（占1列）
         # self.gridLayout.addLayout(self.focusResonatorLayout, 0, 3, row, 1)
@@ -1932,7 +1971,7 @@ class DailyWidget(ScrollArea):
         self.mainLayout.addLayout(self.gridLayout)
         self.mainLayout.addStretch()
         # self.mainLayout.setContentsMargins(0, 0, 0, 0)
-        self.mainLayout.setContentsMargins(20, 0, 15, 0)
+        self.mainLayout.setContentsMargins(36, 0, 15, 30)
         # self.mainLayout.setAlignment(Qt.AlignTop)
 
     def __connectSignalToSlot(self):
@@ -1978,7 +2017,7 @@ class DailyWidget(ScrollArea):
         self.resetButton.clicked.connect(self.__onResetButtonClicked)
         self.aboutButton.clicked.connect(self.__showAboutFlyout)
 
-        self.focusResonatorComboBox.currentIndexChanged.connect(self.__onFocusResonatorIndexChanged)
+        self.focusResonatorComboBox.currentModelIndexChanged.connect(self.__onFocusResonatorIndexChanged)
 
         globalSignal.doubleDropSignal.connect(self.__onDoubleDrop)
 
@@ -2026,9 +2065,13 @@ class DailyWidget(ScrollArea):
         self.pioneerPodcastComboBox.setCurrentIndex(
             self.pioneerPodcastComboBox.findData(paramConfig.get(paramConfig.pioneerPodcast)))
 
-        index = self.focusResonatorComboBox.findData(paramConfig.get(paramConfig.focusResonator))
-        if index >= 0:
-            self.focusResonatorComboBox.setCurrentIndex(index)
+        # index = self.focusResonatorComboBox.findData(paramConfig.get(paramConfig.focusResonator))
+        # if index >= 0:
+        #     self.focusResonatorComboBox.setCurrentIndex(index)
+        index = self.focusResonatorNodes.get(paramConfig.get(paramConfig.focusResonator))
+        if index:
+            self.focusResonatorComboBox.setCurrentModelIndex(index)
+
 
     def __onResetButtonClicked(self):
         # 弹窗确认
@@ -2115,8 +2158,11 @@ class DailyWidget(ScrollArea):
         self.focusTacetDiscordNest.clear()
         self.focusNightmarePurification.clear()
 
-    def __onFocusResonatorIndexChanged(self, index: int):
-        resonator_id = self.focusResonatorComboBox.itemData(index)
+    def __onFocusResonatorIndexChanged(self, index: QModelIndex):
+        if not index.isValid():
+            return
+        # resonator_id = self.focusResonatorComboBox.itemData(index)
+        resonator_id = index.data(Qt.ItemDataRole.UserRole)
         paramConfig.set(paramConfig.focusResonator, resonator_id)
         self.__updateFocusResonatorInfo(resonator_id)
 

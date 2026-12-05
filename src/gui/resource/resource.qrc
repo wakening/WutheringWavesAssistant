@@ -136,6 +136,7 @@
 <!--        <file>images/Shoko4.jpg</file>-->
 
         <file>qss/dark/combo_box.qss</file>
+        <file>qss/dark/tree_view.qss</file>
         <file>qss/dark/gallery_interface.qss</file>
         <file>qss/dark/home_interface.qss</file>
         <file>qss/dark/icon_interface.qss</file>
@@ -149,6 +150,7 @@
         <file>qss/dark/param_interface.qss</file>
 
         <file>qss/light/combo_box.qss</file>
+        <file>qss/light/tree_view.qss</file>
         <file>qss/light/gallery_interface.qss</file>
         <file>qss/light/home_interface.qss</file>
         <file>qss/light/icon_interface.qss</file>

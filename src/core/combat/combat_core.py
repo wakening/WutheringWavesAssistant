@@ -127,6 +127,10 @@ class ResonatorNameEnum(Enum):
     # v3.8
     lily = "莉莉"
 
+    # v4.0
+    anna = "安娜"
+    lucielle = "露希尔"
+
     # 缓存
     __value_map = None
 

@@ -55,7 +55,7 @@ class BannerWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setFixedHeight(75)
+        self.setFixedHeight(85)
 
         self.mainLayout = QHBoxLayout(self)
 
@@ -336,6 +336,8 @@ class BasicSettingWidget(QWidget):
         self.messageEdit.setReadOnly(True)
 
         self.__initWidget()
+
+        self.titleLabel.setText('')
 
     def __initWidget(self):
         self.setObjectName('view')
@@ -698,10 +700,10 @@ class HomeV2Interface(ScrollArea):
         self.middleLayout.setContentsMargins(6, 0, 0, 0)
 
         self.mainLayout.addLayout(self.topLayout)
-        # self.mainLayout.addSpacing(10)
+        self.mainLayout.addSpacing(10)
         self.mainLayout.addLayout(self.middleLayout, 1)
         self.mainLayout.addWidget(self.bottomWidget)
-        self.mainLayout.setContentsMargins(36, 12, 16, 8)
+        self.mainLayout.setContentsMargins(36, 18, 16, 8)
         self.mainLayout.setSpacing(0)
 
     def __connectSignalToSlot(self):

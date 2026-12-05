@@ -5,9 +5,12 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
 import numpy as np
 import win32con
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence
 
 from src.core.color import ColorRule, Color, RuleMode
 from src.core.combat.combat_system import CombatSystem
@@ -40,7 +43,7 @@ MOD_DEFS = {
 
 
 class KeyListener:
-    def __init__(self, *, event, interval=0.001):
+    def __init__(self, *, event, interval=0.001, reserved_keys=(), reserved_sequences=()):
         self.interval = interval
         self.event = event
         self._running = False
@@ -59,6 +62,39 @@ class KeyListener:
         self._mod_keys = {}            # vk -> mod 位
 
         self._lock = threading.Lock()
+
+        # 保留键：register_sequence 不允许绑定到这些 VK（内部 register/register_combo 不受限）
+        self._reserved_vks = set()
+        self.reserve_keys(*reserved_keys)
+        self.reserve_sequences(*reserved_sequences)
+
+    # ---------------- 保留键 ----------------
+    def reserve_keys(self, *vks):
+        """保留这些 VK，之后 register_sequence 绑定到它们会被跳过并返回 False。
+
+        按 VK 保留，因此会同时拦住该键的所有修饰键组合（如保留 Esc 后 "Ctrl+Esc" 也会被跳过）。
+        只影响配置驱动的 register_sequence；内部的 register/register_combo 不受限制。
+        """
+        self._reserved_vks.update(int(vk) for vk in vks)
+
+    def reserve_sequences(self, *sequences):
+        """按 PortableText 字符串保留按键（如 "Esc"、"Ctrl+S"），解析失败的会被忽略。"""
+        for sequence in sequences:
+            binding = KeyMapper.to_binding(sequence)
+            if binding is None:
+                logger.warning(f"Reserved shortcut not supported, skipped: {sequence!r}")
+                continue
+            self._reserved_vks.add(binding.vk)
+
+    def is_reserved(self, vk_or_sequence):
+        """判断 VK 或 PortableText 字符串是否已被保留。"""
+        if isinstance(vk_or_sequence, str):
+            binding = KeyMapper.to_binding(vk_or_sequence)
+            return binding is not None and binding.vk in self._reserved_vks
+        return int(vk_or_sequence) in self._reserved_vks
+
+    def reserved_vks(self):
+        return frozenset(self._reserved_vks)
 
     # ---------------- 单键注册 ----------------
     def register(self, vk, callback):
@@ -99,6 +135,28 @@ class KeyListener:
             self._combo_keys.add(main_vk)
             self._last_state.setdefault(main_vk, False)
 
+    # ---------------- 热键字符串注册 ----------------
+    def register_sequence(self, sequence, callback):
+        """注册一个 PortableText 热键（如 "5"、"Ctrl+A"、"F3"）。
+
+        解析失败（不支持的键）只记日志并返回 False，不影响其他绑定。
+        callback(vk, True) 只在按下时调用一次；空修饰键的绑定要求真的没有按修饰键。
+        """
+        binding = KeyMapper.to_binding(sequence)
+        if binding is None:
+            logger.warning(f"Unsupported shortcut: {sequence!r}")
+            return False
+        if binding.vk in self._reserved_vks:
+            logger.info(f"Shortcut reserved, skipped: {sequence!r}")
+            return False
+
+        # 所有修饰键都纳入轮询：否则只绑定 "5" 时，按着 Ctrl 再按 5 也会被当成 "5"
+        self._register_mods_by_name(list(MOD_DEFS))
+        vk = binding.vk
+        self.register_combo(list(binding.mods), vk, lambda: callback(vk, True))
+        logger.debug(f"Shortcut bound: {sequence!r} -> vk={vk:#x}, mods={binding.mods}")
+        return True
+
     # ---------------- 统一分发（主循环调用） ----------------
     def _dispatch(self, vk, down):
         # 1) 修饰键
@@ -119,7 +177,7 @@ class KeyListener:
                     try:
                         cb()
                     except Exception as e:
-                        print(f"[combo callback error] {e}")
+                        logger.exception(f"[combo callback error] {e}")
             else:
                 with self._lock:
                     self._combo_fired_vks.discard(vk)
@@ -131,7 +189,7 @@ class KeyListener:
             try:
                 user_cb(vk, down)
             except Exception as e:
-                print(f"[user callback error] vk={vk:#x}: {e}")
+                logger.exception(f"[user callback error] vk={vk:#x}: {e}")
 
     # ---------------- 生命周期 ----------------
     def start(self):
@@ -173,6 +231,115 @@ class KeyListener:
             time.sleep(self.interval)
 
 
+@dataclass(frozen=True)
+class Binding:
+    """一个热键：主键 VK + 修饰键名称（"ctrl"/"shift"/"alt"/"win"）。"""
+    vk: int
+    mods: tuple[str, ...] = ()
+
+
+class KeyMapper:
+    """QKeySequence PortableText 与 Windows VK 转换"""
+
+    _MOD_NAMES = (
+        (Qt.KeyboardModifier.ControlModifier, "ctrl"),
+        (Qt.KeyboardModifier.ShiftModifier, "shift"),
+        (Qt.KeyboardModifier.AltModifier, "alt"),
+        (Qt.KeyboardModifier.MetaModifier, "win"),  # Qt 的 Meta 即 Win 键
+    )
+
+    # 非 ASCII 键（Qt key 值与 VK 不一致的）需要显式映射
+    _SPECIAL = {
+        Qt.Key_Space: 0x20,
+        Qt.Key_Tab: 0x09,
+        Qt.Key_Return: 0x0D,
+        Qt.Key_Enter: 0x0D,
+        Qt.Key_Escape: 0x1B,
+        Qt.Key_Backspace: 0x08,
+        Qt.Key_Left: 0x25,
+        Qt.Key_Up: 0x26,
+        Qt.Key_Right: 0x27,
+        Qt.Key_Down: 0x28,
+        Qt.Key_Home: 0x24,
+        Qt.Key_End: 0x23,
+        Qt.Key_Insert: 0x2D,
+        Qt.Key_Delete: 0x2E,
+        Qt.Key_PageUp: 0x21,
+        Qt.Key_PageDown: 0x22,
+        Qt.Key_Print: 0x2C,
+        Qt.Key_QuoteLeft: 0xC0,
+        Qt.Key_Minus: 0xBD,
+        Qt.Key_Equal: 0xBB,
+        Qt.Key_BracketLeft: 0xDB,
+        Qt.Key_BracketRight: 0xDD,
+        Qt.Key_Backslash: 0xDC,
+        Qt.Key_Semicolon: 0xBA,
+        Qt.Key_Apostrophe: 0xDE,
+        Qt.Key_Comma: 0xBC,
+        Qt.Key_Period: 0xBE,
+        Qt.Key_Slash: 0xBF,
+    }
+
+    @classmethod
+    def to_binding(cls, value: str) -> Binding | None:
+        """把 PortableText 字符串解析成 (主键 VK, 修饰键名)。解析不了返回 None。"""
+        if not value:
+            return None
+
+        sequence = QKeySequence.fromString(
+            value,
+            QKeySequence.SequenceFormat.PortableText
+        )
+
+        if sequence.isEmpty() or sequence.count() != 1:
+            return None
+
+        combination = sequence[0]
+        key = combination.key()
+        modifiers = combination.keyboardModifiers()
+
+        if modifiers & Qt.KeyboardModifier.KeypadModifier:
+            # 小键盘 0-9 -> VK_NUMPAD0..9；其余小键盘键不支持
+            if Qt.Key_0 <= key <= Qt.Key_9:
+                vk = 0x60 + (int(key) - int(Qt.Key_0))
+            else:
+                return None
+        elif Qt.Key_A <= key <= Qt.Key_Z or Qt.Key_0 <= key <= Qt.Key_9:
+            vk = int(key)  # 字母 / 主键盘数字：Qt key 值即 VK
+        elif Qt.Key_F1 <= key <= Qt.Key_F24:
+            vk = 0x70 + (int(key) - int(Qt.Key_F1))  # F1..F24 -> 0x70..0x87
+        else:
+            vk = cls._SPECIAL.get(key)
+
+        if vk is None:
+            return None
+
+        mods = tuple(name for flag, name in cls._MOD_NAMES if modifiers & flag)
+        return Binding(vk, mods)
+
+    @classmethod
+    def to_vk(cls, value: str) -> list[int] | None:
+        """兼容旧接口：返回 [主键 VK]；不支持时返回 None。"""
+        binding = cls.to_binding(value)
+        return None if binding is None else [binding.vk]
+
+    @classmethod
+    def to_qt(cls, value: str) -> str:
+        """规范化为 QKeySequence PortableText 字符串。"""
+        sequence = QKeySequence.fromString(
+            value,
+            QKeySequence.SequenceFormat.PortableText
+        )
+        return sequence.toString(
+            QKeySequence.SequenceFormat.PortableText
+        )
+
+    @staticmethod
+    def demo():
+        for key in ("A", "5", "`", "F3", "Ctrl+A", "Ctrl+Shift+F2", "Num+5", "PgUp"):
+            print(key, "->", KeyMapper.to_binding(key))
+
+
 class ExploreWorkflow(AbstractWorkflow):
 
     def __init__(self, ctx: NodeContext):
@@ -187,7 +354,6 @@ class ExploreWorkflow(AbstractWorkflow):
         self.pickup_texts = [
             I18nText.PickAbsorb,
             I18nText.PickPickUp,
-            # I18nText.PickActivate,
             I18nText.PickLotusSeeds,
             I18nText.PickClimbingFig,
             I18nText.PickIris,
@@ -331,12 +497,26 @@ class ExploreWorkflow(AbstractWorkflow):
 
         # 自动战斗任务
         listener = None
-        if cfg.autoCombat:
-            listener = KeyListener(event=self.ctx.runtime.stop_event, interval=0.005)
-            listener.register(win32con.VK_XBUTTON1, lambda vk, pressed: self._on_click(vk, pressed, "XButton1"))
-            listener.register(win32con.VK_XBUTTON2, lambda vk, pressed: self._on_click(vk, pressed, "XButton2"))
-            listener.register(ord("5"), lambda vk, pressed: self._on_click(vk, pressed, "5"))
-            listener.register(0xC0, lambda vk, pressed: self._on_click(vk, pressed, "`~"))
+        shortcut_opens = [
+            cfg.autoCombatShortcut1Open,
+            cfg.autoCombatShortcut2Open,
+            cfg.autoCombatShortcut3Open,
+            cfg.autoCombatShortcut4Open,
+        ]
+        if cfg.autoCombat and any(i is True for i in shortcut_opens):
+            listener = KeyListener(event=self.ctx.runtime.stop_event, interval=0.005, reserved_sequences=("Esc",))
+            if cfg.autoCombatShortcut1Open:
+                listener.register(win32con.VK_XBUTTON1, lambda vk, pressed: self._on_click(vk, pressed, "XButton1"))
+            if cfg.autoCombatShortcut2Open:
+                listener.register(win32con.VK_XBUTTON2, lambda vk, pressed: self._on_click(vk, pressed, "XButton2"))
+            if cfg.autoCombatShortcut3Open:
+                listener.register_sequence(
+                    cfg.autoCombatShortcut3,
+                    lambda vk, pressed: self._on_click(vk, pressed, cfg.autoCombatShortcut3))
+            if cfg.autoCombatShortcut4Open:
+                listener.register_sequence(
+                    cfg.autoCombatShortcut4,
+                    lambda vk, pressed: self._on_click(vk, pressed, cfg.autoCombatShortcut4))
             listener.register(win32con.VK_ESCAPE, self._on_press)
 
             # listener.register_combo(["ctrl"], ord("C"), self._on_click_ctrl_c)

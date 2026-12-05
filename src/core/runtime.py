@@ -4,8 +4,15 @@ from enum import Enum
 from functools import cached_property
 from pathlib import Path
 
-from src.config.config import (Config, BossConfig, DailyConfig, GameConfig, SoarToTheBeatConfig, ExploreConfig,
-                               ControlsConfig)
+from src.config.config import (
+    Config,
+    BossConfig,
+    DailyConfig,
+    GameConfig,
+    SoarToTheBeatConfig,
+    ExploreConfig,
+    ControlsConfig
+)
 from src.core.enemy import EnemyGroup
 from src.core.i18n import I18nText, Language
 from src.util import winreg_util
@@ -225,9 +232,21 @@ class ExploreRuntimeConfig:
         self.autoPickup: bool = bool(cfg.autoPickup)
         self.skipStory: bool = bool(cfg.skipStory)
         self.autoDialogue: bool = bool(cfg.autoDialogue)
+        self.autoCombatShortcut1Open: bool = cfg.autoCombatShortcut1Open is None or bool(cfg.autoCombatShortcut1Open)
+        self.autoCombatShortcut2Open: bool = cfg.autoCombatShortcut2Open is None or bool(cfg.autoCombatShortcut2Open)
+        self.autoCombatShortcut3Open: bool = cfg.autoCombatShortcut3Open is None or bool(cfg.autoCombatShortcut3Open)
+        self.autoCombatShortcut4Open: bool = cfg.autoCombatShortcut4Open is None or bool(cfg.autoCombatShortcut4Open)
+        self.autoCombatShortcut3: str = self._shortcut(cfg.autoCombatShortcut3, "5")
+        self.autoCombatShortcut4: str = self._shortcut(cfg.autoCombatShortcut4, "`")
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self.__dict__})"
+
+
+    def _shortcut(self, value: str | None, default):
+        if not value:
+            return default
+        return value.strip()
 
 
 class Device(str, Enum):

@@ -180,6 +180,8 @@ class I18nText:
     Suoming = "Suoming"
     Hsin = "Hsin"
     Lily = "Lily"
+    Anna = "Anna"
+    Lucielle = "Lucielle"
 
     # ------- Combat -------
     BreachTimeRemaining = "BreachTimeRemaining"
@@ -1151,6 +1153,14 @@ I18N_TEXT = {
     I18nText.Lily: {
         Language.ZH: RegexStr(r"^莉莉$", raw="莉莉"),
         Language.EN: RegexStr(flex_ws(r"^Lily$"), raw="Lily"),
+    },
+    I18nText.Anna: {
+        Language.ZH: RegexStr(r"^安[娜那]$", raw="安娜"),
+        Language.EN: RegexStr(flex_ws(r"^Anna$"), raw="Anna"),
+    },
+    I18nText.Lucielle: {
+        Language.ZH: RegexStr(r"^露希尔$", raw="露希尔"),
+        Language.EN: RegexStr(flex_ws(r"^Lucielle$"), raw="Lucielle"),
     },
 
     # ------- Combat -------

@@ -112,6 +112,12 @@ class ExploreConfig(ConfigBase):
     autoPickup: bool | None = None
     skipStory: bool | None = None
     autoDialogue: bool | None = None
+    autoCombatShortcut1Open: bool | None = None
+    autoCombatShortcut2Open: bool | None = None
+    autoCombatShortcut3Open: bool | None = None
+    autoCombatShortcut4Open: bool | None = None
+    autoCombatShortcut3: str | None = None
+    autoCombatShortcut4: str | None = None
 
 
 class GameConfig(ConfigBase):

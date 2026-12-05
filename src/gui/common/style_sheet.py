@@ -9,6 +9,7 @@ class StyleSheet(StyleSheetBase, Enum):
 
     # pro相关组件的样式
     COMBO_BOX = "combo_box"
+    TREE_VIEW = "tree_view"
 
     # 项目自定义组件样式
     LINK_CARD = "link_card"

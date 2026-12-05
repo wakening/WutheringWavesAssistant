@@ -667,9 +667,16 @@ class Resonator(Enum):
     Qingxiao = create_tmp_resonator(I18nText.Qingxiao)
     Jingran = create_tmp_resonator(I18nText.Jingran)
 
-    # v3.x
+    # v3.7
     Hsin = create_tmp_resonator(I18nText.Hsin)
     Suoming = create_tmp_resonator(I18nText.Suoming)
+
+    # v3.8
+    Lily = create_tmp_resonator(I18nText.Lily)
+
+    # v4.x
+    Anna = create_tmp_resonator(I18nText.Anna)
+    Lucielle = create_tmp_resonator(I18nText.Lucielle)
 
     __value_map = None
 
@@ -745,7 +752,9 @@ class Resonator(Enum):
             I18nText.Jingran,
             I18nText.Hsin,
             I18nText.Suoming,
-            # I18nText.Lily,
+            I18nText.Lily,
+            I18nText.Anna,
+            I18nText.Lucielle,
         ]
 
     @staticmethod
@@ -824,6 +833,8 @@ class Resonator(Enum):
             "T_IconRoleHead150_75_UI.png": I18nText.Hsin,
             "T_IconRoleHead150_76_UI.png": I18nText.Suoming,
             "T_IconRoleHead150_77_UI.png": I18nText.Lily,
+            # "T_IconRoleHead150_77_UI.png": I18nText.Anna,
+            # "T_IconRoleHead150_77_UI.png": I18nText.Lucielle,
         }
 
     @staticmethod
