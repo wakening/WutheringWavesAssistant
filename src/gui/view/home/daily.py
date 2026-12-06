@@ -2114,7 +2114,7 @@ class DailyWidget(ScrollArea):
         self.pioneerPodcastCheckBox.setChecked(False)
 
         self.startGameCheckBox.setChecked(True)
-        self.muteGameCheckBox.setChecked(True)
+        self.muteGameCheckBox.setChecked(False)
 
     def __onCheckboxGroupChanged(self, cb, idx, checked):
         # logger.info(f"onCheckboxGroupChanged: {cb.text()} {checked}")
