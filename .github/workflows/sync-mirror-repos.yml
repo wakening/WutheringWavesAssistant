@@ -8,6 +8,7 @@ on:
 
 jobs:
   sync:
+    if: github.repository_owner == 'wakening'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
