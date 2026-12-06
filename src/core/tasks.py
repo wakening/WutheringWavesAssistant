@@ -545,6 +545,7 @@ class PrepareTask:
         self.event = event
         self.spec: TaskSpec = spec
         self.ipc: IPCManager = ipc
+        self.kwargs = kwargs
 
     def start_game(self):
         """ 启动游戏 """
@@ -565,7 +566,7 @@ class PrepareTask:
 
             self._sleep(20)
             deadline = time.monotonic() + 4 * 60
-            while time.monotonic() < deadline:
+            while time.monotonic() < deadline and self.event.is_set():
                 try:
                     hwnd = hwnd_util.get_hwnd(self.spec.game_path, force=True)
                     if hwnd:
@@ -588,6 +589,25 @@ class PrepareTask:
             logger.exception(e)
         return False
 
+    def mute_game(self, timeout: float = 15.0):
+
+        def _mute():
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline and self.event.is_set():
+                try:
+                    target_exe = hwnd_util.CLIENT_WIN64_SHIPPING_EXE
+                    audio_util.mute_program(target_exe, mute=True)
+                    if audio_util.is_muted(target_exe):
+                        logger.info(f"Game muted 🔇")
+                        return
+                except Exception as e:
+                    logger.exception(e)
+                self._sleep(3)
+            logger.warning(f"Game mute failed")
+
+        thread = threading.Thread(target=_mute, kwargs=self.kwargs, name="MuteThread", daemon=True)
+        thread.start()
+
 
     def _sleep(self, sleep_seconds: float) -> None:
         if sleep_seconds <= 0:
@@ -609,9 +629,10 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
         logger.info(f"每日任务开始运行, task_id: {spec.task_id}")
         ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
 
+        pre_task = PrepareTask(event, spec, ipc, **kwargs)
+        # 启动游戏
         if ctx.runtime.cfg.daily.startGame:
-            res = PrepareTask(event, spec, ipc, **kwargs).start_game()
-            if not res:
+            if not pre_task.start_game():
                 logger.warning(f"Failed to start the game")
                 ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.FAILED)
 
@@ -626,15 +647,7 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
         # 静音游戏
         if ctx.runtime.cfg.daily.muteGame:
-            try:
-                target_exe = hwnd_util.CLIENT_WIN64_SHIPPING_EXE
-                audio_util.mute_program(target_exe, mute=True)
-                if audio_util.is_muted(target_exe):
-                    logger.info(f"Game muted 🔇")
-                else:
-                    logger.warning(f"Game mute failed")
-            except Exception as e:
-                logger.exception(e)
+            pre_task.mute_game()
 
         # 1. 先获取当前鼠标位置
         original_x, original_y = keymouse_util.get_mouse_position()
