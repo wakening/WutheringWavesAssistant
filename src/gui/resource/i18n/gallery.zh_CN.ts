@@ -132,12 +132,12 @@
     <message>
         <location filename="../../view/home/echo.py" line="269"/>
         <source>Nightmare: Thundering Mephis</source>
-        <translation>梦魇·云闪之鳞</translation>
+        <translation>梦魇·朔雷之鳞</translation>
     </message>
     <message>
         <location filename="../../view/home/echo.py" line="276"/>
         <source>Nightmare: Tempest Mephis</source>
-        <translation>梦魇·朔雷之鳞</translation>
+        <translation>梦魇·云闪之鳞</translation>
     </message>
     <message>
         <location filename="../../view/home/echo.py" line="283"/>
