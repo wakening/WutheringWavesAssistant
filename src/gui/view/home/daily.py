@@ -1728,7 +1728,11 @@ class DailyWidget(ScrollArea):
 
         self.muteGameCheckBox = CheckBox(self.tr("Mute Game"), self.container)
         self.muteGameCheckBox.installEventFilter(ToolTipFilter(self.muteGameCheckBox))
-        self.muteGameCheckBox.setToolTip(self.tr("Mute the game while running the task"))
+        self.muteGameCheckBox.setToolTip(self.tr("Mute the game when the task start.  Win+Ctrl+V Open the system volume mixer, locate the game icon, and click it to restore sound."))
+
+        self.unmuteGameCheckBox = CheckBox(self.tr("Unmute Game"), self.container)
+        self.unmuteGameCheckBox.installEventFilter(ToolTipFilter(self.unmuteGameCheckBox))
+        self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end"))
 
         # 培养目标
         self.focusWeeklyChallenge = QLabel(self.container)
@@ -1842,6 +1846,7 @@ class DailyWidget(ScrollArea):
         self.mailCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.startGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.muteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.unmuteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         self.focusResonatorComboBox.setMinimumWidth(50)
         self.focusResonatorComboBox.setMaximumWidth(150)
@@ -1952,6 +1957,9 @@ class DailyWidget(ScrollArea):
         self.gridLayout.addWidget(self.muteGameCheckBox, row, 1)
 
         row += 1
+        self.gridLayout.addWidget(self.unmuteGameCheckBox, row, 1)
+
+        row += 1
         self.gridLayout.addLayout(self.contentBottomLayout, row, 0, 1, 2)
 
         # # 参数：row=0（从第0行开始）, column=2（第3列）, rowSpan=3（跨3行）, columnSpan=1（占1列）
@@ -1993,6 +2001,8 @@ class DailyWidget(ScrollArea):
             lambda checked: paramConfig.set(paramConfig.startGame, checked))
         self.muteGameCheckBox.toggled.connect(
             lambda checked: paramConfig.set(paramConfig.muteGame, checked))
+        self.unmuteGameCheckBox.toggled.connect(
+            lambda checked: paramConfig.set(paramConfig.unmuteGame, checked))
 
         self.weeklyChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.weeklyChallenge, self.weeklyChallengeComboBox.currentData()))
@@ -2034,6 +2044,7 @@ class DailyWidget(ScrollArea):
         self.pioneerPodcastCheckBox.setChecked(paramConfig.get(paramConfig.pioneerPodcastOpen))
         self.startGameCheckBox.setChecked(paramConfig.get(paramConfig.startGame))
         self.muteGameCheckBox.setChecked(paramConfig.get(paramConfig.muteGame))
+        self.unmuteGameCheckBox.setChecked(paramConfig.get(paramConfig.unmuteGame))
 
         self.weeklyChallengeComboBox.setCurrentIndex(
             self.weeklyChallengeComboBox.findData(paramConfig.get(paramConfig.weeklyChallenge)))
@@ -2115,6 +2126,7 @@ class DailyWidget(ScrollArea):
 
         self.startGameCheckBox.setChecked(True)
         self.muteGameCheckBox.setChecked(False)
+        self.unmuteGameCheckBox.setChecked(False)
 
     def __onCheckboxGroupChanged(self, cb, idx, checked):
         # logger.info(f"onCheckboxGroupChanged: {cb.text()} {checked}")

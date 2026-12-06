@@ -194,6 +194,7 @@ class ParamConfig(QConfig):
     pioneerPodcastOpen = ConfigItem("Daily", "PioneerPodcastOpen", False, BoolValidator())
     startGame = ConfigItem("Daily", "StartGame", True, BoolValidator())
     muteGame = ConfigItem("Daily", "MuteGame", False, BoolValidator())
+    unmuteGame = ConfigItem("Daily", "UnmuteGame", False, BoolValidator())
     # 培养目标
     focusResonator = ConfigItem("Daily", "FocusResonator", None)
 

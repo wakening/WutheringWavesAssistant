@@ -589,7 +589,13 @@ class PrepareTask:
             logger.exception(e)
         return False
 
-    def mute_game(self, timeout: float = 15.0):
+    def mute_game(self, *, mute=True, timeout: float = 15.0):
+        if mute:
+            self._mute_game(timeout)
+            return
+        self._unmute_game()
+
+    def _mute_game(self, timeout: float = 15.0):
 
         def _mute():
             deadline = time.monotonic() + timeout
@@ -608,6 +614,16 @@ class PrepareTask:
         thread = threading.Thread(target=_mute, kwargs=self.kwargs, name="MuteThread", daemon=True)
         thread.start()
 
+    def _unmute_game(self):
+        try:
+            target_exe = hwnd_util.CLIENT_WIN64_SHIPPING_EXE
+            audio_util.mute_program(target_exe, mute=False)
+            if not audio_util.is_muted(target_exe):
+                logger.info(f"Game unmuted 🔊")
+                return
+        except Exception as e:
+            logger.exception(e)
+        logger.warning(f"Game unmuted failed")
 
     def _sleep(self, sleep_seconds: float) -> None:
         if sleep_seconds <= 0:
@@ -647,7 +663,7 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
         # 静音游戏
         if ctx.runtime.cfg.daily.muteGame:
-            pre_task.mute_game()
+            pre_task.mute_game(mute=True)
 
         # 1. 先获取当前鼠标位置
         original_x, original_y = keymouse_util.get_mouse_position()
@@ -688,6 +704,13 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
         finally:
             logger.info(f"每日任务结束, task_id: {spec.task_id}")
             release_press_key(ctx)
+
+            try:
+                # 取消游戏静音
+                if ctx.runtime.cfg.daily.unmuteGame:
+                    pre_task.mute_game(mute=False)
+            except Exception:
+                pass
 
     except Exception as e:
         logger.exception(e)
