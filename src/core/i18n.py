@@ -1282,11 +1282,11 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"^Nightmare.*?Impermanence Heron$"), raw="Nightmare: Impermanence Heron"),
     },
     I18nText.EnemyNightmareTempestMephis: {
-        Language.ZH: RegexStr(r"^梦.*?云闪之鳞$", raw="梦魇·云闪之鳞"),
+        Language.ZH: RegexStr(r"^梦.*?雷之鳞$", raw="梦魇·朔雷之鳞"),
         Language.EN: RegexStr(flex_ws(r"^Nightmare.*?TempestMephis$"), raw="Nightmare: Tempest Mephis"),
     },
     I18nText.EnemyNightmareThunderingMephis: {
-        Language.ZH: RegexStr(r"^梦.*?雷之鳞$", raw="梦魇·朔雷之鳞"),
+        Language.ZH: RegexStr(r"^梦.*?云闪之鳞$", raw="梦魇·云闪之鳞"),
         Language.EN: RegexStr(flex_ws(r"^Nightmare.*?Thundering Mephis$"), raw="Nightmare: Thundering Mephis"),
     },
     I18nText.EnemyNightmareCrownless: {
