@@ -78,6 +78,7 @@ class QWeeklyChallenge:
     name: str
     enemy: str
     region: str
+    icons: list[QIcon]
     reward: str
     enable: bool
 
@@ -244,6 +245,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Ordinance of the Inevitable"),
                 enemy=self.tr("Suhsin the Inevitable"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_031_UI.png")],
                 reward=self.tr("Remnant of the Wheel"),
                 enable=True,
             ),
@@ -252,6 +254,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Court of Shackled Souls"),
                 enemy=self.tr("Thousand-Puppet Pavilion"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_028_UI.png")],
                 reward=self.tr("Skyward Glazed Heart"),
                 enable=True,
             ),
@@ -260,6 +263,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Seed of Illusory Origin"),
                 enemy=self.tr("Denia"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_026_UI.png")],
                 reward=self.tr("We Who Question"),
                 enable=True,
             ),
@@ -268,6 +272,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Gate of the Lost Star"),
                 enemy=self.tr("Sigillum"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_025_UI.png")],
                 reward=self.tr("Gold in Memory"),
                 enable=True,
             ),
@@ -276,6 +281,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Cindernite Apocalypse"),
                 enemy=self.tr("Threnodian: Leviathan"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_021_UI.png")],
                 reward=self.tr("Curse of the Abyss"),
                 enable=True,
             ),
@@ -284,6 +290,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("The Wheel of Broken Fate"),
                 enemy=self.tr("Fleurdelys"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_017_UI.png")],
                 reward=self.tr("When Irises Bloom"),
                 enable=True,
             ),
@@ -292,6 +299,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Beyond the Crimson Curtain"),
                 enemy=self.tr("Hecate"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_007_UI.png")],
                 reward=self.tr("The Netherworld's Stare"),
                 enable=True,
             ),
@@ -300,6 +308,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("The Fated Confrontation"),
                 enemy=self.tr("Jué"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_005_UI.png")],
                 reward=self.tr("Sentinel's Dagger"),
                 enable=True,
             ),
@@ -308,6 +317,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Statue of the Crownless"),
                 enemy=self.tr("Dreamless"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_013_UI.png")],
                 reward=self.tr("Dreamless Feather"),
                 enable=True,
             ),
@@ -316,6 +326,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Chaotic Juncture"),
                 enemy=self.tr("Scar"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_014_UI.png")],
                 reward=self.tr("Unending Destruction"),
                 enable=True,
             ),
@@ -324,6 +335,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Bell of Archaic Chants"),
                 enemy=self.tr("Bell-Borne Geochelone"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_003_1_UI.png")],
                 reward=self.tr("Monument Bell"),
                 enable=True,
             ),
@@ -1642,11 +1654,11 @@ class DailyWidget(MyScrollArea):
         self.weeklyChallengeCheckBox = CheckBox(self.tr("Weekly Challenge:"), self.container)
         self.weeklyChallengeCheckBox.installEventFilter(ToolTipFilter(self.weeklyChallengeCheckBox))
         self.weeklyChallengeCheckBox.setToolTip(self.tr("Weekly Challenge"))
-        self.weeklyChallengeComboBox = ComboBox(self.container)
+        self.weeklyChallengeComboBox = IconListComboBox(self.container)
         self.weeklyChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.weeklyChallengeList:
             text = self.tr("{name} - {enemy}").format(name=item.name, enemy=item.enemy)
-            self.weeklyChallengeComboBox.addItem(text, userData=item.id)
+            self.weeklyChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
             self.weeklyChallengeComboBox.setItemEnabled(self.weeklyChallengeComboBox.count() - 1, item.enable)
 
         self.tacetSuppressionCheckBox = CheckBox(self.tr("Echo Materials:"), self.container)
