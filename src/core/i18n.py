@@ -591,6 +591,7 @@ class I18nText:
     TacetFieldDimForest = "TacetFieldDimForest"
 
     TacetField = "TacetField"
+    SealedTube = "SealedTube"
     EchoSet = "EchoSet"
     DefeatTheTdsInTheTacetField = "DefeatTheTdsInTheTacetField"
     TacetFieldChallengeComplete = "TacetFieldChallengeComplete"
@@ -2749,6 +2750,11 @@ I18N_TEXT = {
     I18nText.TacetField: {
         Language.ZH: RegexStr(r"无音区", raw="无音区"),
         Language.EN: RegexStr(flex_ws(r"Tacet Field"), raw=r"Tacet Field"),
+    },
+    I18nText.SealedTube: {
+        Language.ZH: RegexStr(r"^密音筒$", raw="密音筒"),
+        Language.ZH_TW: RegexStr(r"^密音筒$", raw="密音筒"),
+        Language.EN: RegexStr(flex_ws(r"^Sealed Tube$"), raw=r"Sealed Tube"),
     },
     # 下面是进入无音区内的文本
     I18nText.DefeatTheTdsInTheTacetField: {

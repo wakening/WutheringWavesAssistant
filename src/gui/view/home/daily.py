@@ -2,6 +2,7 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
+import numpy as np
 from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication, QModelIndex
 from PySide6.QtGui import QIcon, QColor, QIntValidator
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QFrame, QVBoxLayout, QButtonGroup, QHBoxLayout,
@@ -48,6 +49,7 @@ class QSimulationChallenge:
     id: str
     name: str
     desc: str
+    icon: np.ndarray
     enable: bool
 
 
@@ -332,18 +334,21 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.ResonancePotion,
                 name=self.tr("Resonance Potion"),
                 desc=self.tr("Resonator Experience"),
+                icon=ResourceIcon.resonancePotion(),
                 enable=True,
             ),
             QSimulationChallenge(
                 id=I18nText.EnergyCore,
                 name=self.tr("Energy Core"),
                 desc=self.tr("Weapon EXP"),
+                icon=ResourceIcon.energyCore(),
                 enable=True,
             ),
             QSimulationChallenge(
                 id=I18nText.ShellCredit,
                 name=self.tr("Shell Credit"),
                 desc="",
+                icon=ResourceIcon.shellCredit(),
                 enable=True,
             ),
         ]
@@ -1629,23 +1634,23 @@ class DailyWidget(MyScrollArea):
         self.tacetSuppressionComboBox = IconListComboBox(self.container)
         self.tacetSuppressionComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.tacetSuppressionList:
-            icon = None
+            icons = None
             if item.rewards:
-                icon = [y for x in item.rewards if (y := ResourceIcon.sonataSetQIcon(x)) is not None]
-            # self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", icon=icon, userData=item.id)
-            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", icons=icon, userData=item.id)
+                icons = [y for x in item.rewards if (y := ResourceIcon.np_to_qicon(ResourceIcon.sonataSetIcon(x))) is not None]
+            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", userData=item.id, icons=icons)
             self.tacetSuppressionComboBox.setItemEnabled(self.tacetSuppressionComboBox.count() - 1, item.enable)
 
         self.simulationChallengeCheckBox = CheckBox(self.tr("EXP Materials:"), self.container)
         self.simulationChallengeCheckBox.installEventFilter(ToolTipFilter(self.simulationChallengeCheckBox))
         self.simulationChallengeCheckBox.setToolTip(self.tr("Simulation Challenge"))
-        self.simulationChallengeComboBox = ComboBox(self.container)
+        self.simulationChallengeComboBox = IconListComboBox(self.container)
         self.simulationChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.simulationChallengeList:
             text = item.name
             if item.id != I18nText.ShellCredit:
                 text = self.tr("{name} - {desc}").format(name=item.name, desc=item.desc)
-            self.simulationChallengeComboBox.addItem(text, userData=item.id)
+            icon = ResourceIcon.np_to_qicon(item.icon)
+            self.simulationChallengeComboBox.addItem(text, userData=item.id, icons=icon)
             self.simulationChallengeComboBox.setItemEnabled(self.simulationChallengeComboBox.count() - 1, item.enable)
 
         self.forgeryChallengeCheckBox = CheckBox(self.tr("Weapon and Skill Materials:"), self.container)

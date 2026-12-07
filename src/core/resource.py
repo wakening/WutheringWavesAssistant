@@ -58,7 +58,7 @@ class Resource:
 
     class UIResources:
         ROOT = _ROOT / "assets/UIResources"
-        IconElementAttri = ROOT / "Common/Image/IconElementAttri"  # 合鸣套装图标
+        # IconElementAttri = ROOT / "Common/Image/IconElementAttri"  # 合鸣套装图标
 
 
 class Icon:
@@ -155,18 +155,33 @@ class Icon:
             I18nText.MoltenRift: "T_IconElementAttriFire.png",
             I18nText.FreezingFrost: "T_IconElementAttriIce.png",
         }
-        return {k: img_util.read_img(Resource.UIResources.IconElementAttri / v) for k, v in suit.items()}
+        return {k: img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconElementAttri" / v) for k, v in suit.items()}
 
     @classmethod
     def sonataSetIcon(cls, id: str):
         return cls.__IconElementAttri().get(id)
 
-    @classmethod
-    def sonataSetQIcon(cls, id: str):
-        icon = cls.__IconElementAttri().get(id)
-        if icon is None:
-            return None
-        return cls.np_to_qicon(icon)
+    @staticmethod
+    def resonancePotion():
+        """共鸣促剂"""
+        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconRup80/T_IconRup80_exp_4_UI.png")
+
+    @staticmethod
+    def energyCore():
+        """能源核心"""
+        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconWup80/T_IconWup80_Exp_4_UI.png")
+
+    @staticmethod
+    def sealedTube():
+        """密音筒"""
+        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconA80/T_IconA80_13_UI.png")
+
+    @staticmethod
+    def shellCredit():
+        """贝币"""
+        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconA80/T_IconA80_hsb_UI.png")
+
+    # 通过工具函数
 
     @classmethod
     def np_to_qicon(cls, img: np.ndarray):
