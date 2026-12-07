@@ -39,6 +39,7 @@ class QForgeryChallenge:
     id: str
     name: str
     region: str
+    icons: list[QIcon]
     reward: str
     weapon: str
     enable: bool
@@ -49,7 +50,7 @@ class QSimulationChallenge:
     id: str
     name: str
     desc: str
-    icon: np.ndarray
+    icons: list[QIcon]
     enable: bool
 
 
@@ -334,21 +335,21 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.ResonancePotion,
                 name=self.tr("Resonance Potion"),
                 desc=self.tr("Resonator Experience"),
-                icon=ResourceIcon.resonancePotion(),
+                icons=[ResourceIcon.qicon("Common/Image/IconRup80/T_IconRup80_exp_4_UI.png")],
                 enable=True,
             ),
             QSimulationChallenge(
                 id=I18nText.EnergyCore,
                 name=self.tr("Energy Core"),
                 desc=self.tr("Weapon EXP"),
-                icon=ResourceIcon.energyCore(),
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_Exp_4_UI.png")],
                 enable=True,
             ),
             QSimulationChallenge(
                 id=I18nText.ShellCredit,
                 name=self.tr("Shell Credit"),
                 desc="",
-                icon=ResourceIcon.shellCredit(),
+                icons=[ResourceIcon.qicon("Common/Image/IconA80/T_IconA80_hsb_UI.png")],
                 enable=True,
             ),
         ]
@@ -359,6 +360,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.WingfallChasm,
                 name=self.tr("Wingfall Chasm"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_010_4_UI.png")],
                 reward=self.tr("Polarizer"),
                 weapon=self.sword,
                 enable=True,
@@ -367,6 +369,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.SilentChasm,
                 name=self.tr("Silent Chasm"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_012_4_UI.png")],
                 reward=self.tr("String"),
                 weapon=self.rectifier,
                 enable=True,
@@ -375,6 +378,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.SplitChasm,
                 name=self.tr("Split Chasm"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_011_4_UI.png")],
                 reward=self.tr("Carved Crystal"),
                 weapon=self.broadblade,
                 enable=True,
@@ -383,6 +387,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.ErodedChasm,
                 name=self.tr("Eroded Chasm"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_008_4_UI.png")],
                 reward=self.tr("Waveworn Shard"),
                 weapon=self.gauntlets,
                 enable=True,
@@ -391,6 +396,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.AshenChasm,
                 name=self.tr("Ashen Chasm"),
                 region=self.mengzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_009_4_UI.png")],
                 reward=self.tr("Combustor"),
                 weapon=self.pistols,
                 enable=True,
@@ -399,6 +405,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.FallenSanctum,
                 name=self.tr("Fallen Sanctum"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_010_4_UI.png")],
                 reward=self.tr("Polarizer"),
                 weapon=self.sword,
                 enable=True,
@@ -407,6 +414,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.LessonInSunset,
                 name=self.tr("Lesson in Sunset"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_012_4_UI.png")],
                 reward=self.tr("String"),
                 weapon=self.rectifier,
                 enable=True,
@@ -415,6 +423,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.StrickenSanctum,
                 name=self.tr("Stricken Sanctum"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_011_4_UI.png")],
                 reward=self.tr("Carved Crystal"),
                 weapon=self.broadblade,
                 enable=True,
@@ -423,6 +432,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.LessonInVoid,
                 name=self.tr("Lesson in Void"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_008_4_UI.png")],
                 reward=self.tr("Waveworn Shard"),
                 weapon=self.gauntlets,
                 enable=True,
@@ -431,6 +441,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.LessonInEmbers,
                 name=self.tr("Lesson in Embers"),
                 region=self.lahaiRoi,
+                icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_O_009_4_UI.png")],
                 reward=self.tr("Combustor"),
                 weapon=self.pistols,
                 enable=True,
@@ -439,6 +450,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.GardenOfSalvation,
                 name=self.tr("Garden of Salvation"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_Setpup_004_4_UI.png")],
                 reward=self.tr("Metallic Drip"),
                 weapon=self.sword,
                 enable=True,
@@ -447,6 +459,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.AbyssOfInitiation,
                 name=self.tr("Abyss of Initiation"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_008_UI.png")],
                 reward=self.tr("Helix"),
                 weapon=self.rectifier,
                 enable=True,
@@ -455,6 +468,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.GardenOfAdoration,
                 name=self.tr("Garden of Adoration"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_012_UI.png")],
                 reward=self.tr("Waveworn Residue"),
                 weapon=self.broadblade,
                 enable=True,
@@ -463,6 +477,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.AbyssOfSacrifice,
                 name=self.tr("Abyss of Sacrifice"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_016_UI.png")],
                 reward=self.tr("Cadence"),
                 weapon=self.gauntlets,
                 enable=True,
@@ -471,6 +486,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.AbyssOfConfession,
                 name=self.tr("Abyss of Confession"),
                 region=self.rinascita,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_04_UI.png")],
                 reward=self.tr("Phlogiston"),
                 weapon=self.pistols,
                 enable=True,
@@ -479,6 +495,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.FlamingRemnants,
                 name=self.tr("Flaming Remnants"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_Setpup_004_4_UI.png")],
                 reward=self.tr("Metallic Drip"),
                 weapon=self.sword,
                 enable=True,
@@ -487,6 +504,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.MistyForest,
                 name=self.tr("Misty Forest"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_008_UI.png")],
                 reward=self.tr("Helix"),
                 weapon=self.rectifier,
                 enable=True,
@@ -495,6 +513,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.ErodedRuins,
                 name=self.tr("Eroded Ruins"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_012_UI.png")],
                 reward=self.tr("Waveworn Residue"),
                 weapon=self.broadblade,
                 enable=True,
@@ -503,6 +522,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.MoonlitGroves,
                 name=self.tr("Moonlit Groves"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_016_UI.png")],
                 reward=self.tr("Cadence"),
                 weapon=self.gauntlets,
                 enable=True,
@@ -511,6 +531,7 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.MarigoldWoods,
                 name=self.tr("Marigold Woods"),
                 region=self.jinzhou,
+                icons=[ResourceIcon.qicon("Common/Image/IconWup80/T_IconWup80_04_UI.png")],
                 reward=self.tr("Phlogiston"),
                 weapon=self.pistols,
                 enable=True,
@@ -1649,18 +1670,17 @@ class DailyWidget(MyScrollArea):
             text = item.name
             if item.id != I18nText.ShellCredit:
                 text = self.tr("{name} - {desc}").format(name=item.name, desc=item.desc)
-            icon = ResourceIcon.np_to_qicon(item.icon)
-            self.simulationChallengeComboBox.addItem(text, userData=item.id, icons=icon)
+            self.simulationChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
             self.simulationChallengeComboBox.setItemEnabled(self.simulationChallengeComboBox.count() - 1, item.enable)
 
         self.forgeryChallengeCheckBox = CheckBox(self.tr("Weapon and Skill Materials:"), self.container)
         self.forgeryChallengeCheckBox.installEventFilter(ToolTipFilter(self.forgeryChallengeCheckBox))
         self.forgeryChallengeCheckBox.setToolTip(self.tr("Forgery Challenge"))
-        self.forgeryChallengeComboBox = ComboBox(self.container)
+        self.forgeryChallengeComboBox = IconListComboBox(self.container)
         self.forgeryChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.forgeryChallengeList:
             text = self.tr("{name} - {weapon} - {region}").format(name=item.name, weapon=item.weapon, region=item.region)
-            self.forgeryChallengeComboBox.addItem(text, userData=item.id)
+            self.forgeryChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
             self.forgeryChallengeComboBox.setItemEnabled(self.forgeryChallengeComboBox.count() - 1, item.enable)
 
         self.bossChallengeCheckBox = CheckBox(self.tr("Ascension Materials:"), self.container)

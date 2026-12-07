@@ -161,27 +161,12 @@ class Icon:
     def sonataSetIcon(cls, id: str):
         return cls.__IconElementAttri().get(id)
 
-    @staticmethod
-    def resonancePotion():
-        """共鸣促剂"""
-        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconRup80/T_IconRup80_exp_4_UI.png")
+    # @staticmethod
+    # def sealedTube():
+    #     """密音筒"""
+    #     return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconA80/T_IconA80_13_UI.png")
 
-    @staticmethod
-    def energyCore():
-        """能源核心"""
-        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconWup80/T_IconWup80_Exp_4_UI.png")
-
-    @staticmethod
-    def sealedTube():
-        """密音筒"""
-        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconA80/T_IconA80_13_UI.png")
-
-    @staticmethod
-    def shellCredit():
-        """贝币"""
-        return img_util.read_img(Resource.UIResources.ROOT / "Common/Image/IconA80/T_IconA80_hsb_UI.png")
-
-    # 通过工具函数
+    # 通用工具函数
 
     @classmethod
     def np_to_qicon(cls, img: np.ndarray):
@@ -190,6 +175,11 @@ class Icon:
         h, w = img.shape[:2]
         qimg = QImage(img.data, w, h, img.strides[0], QImage.Format.Format_ARGB32)
         return QIcon(QPixmap.fromImage(qimg))
+
+    @classmethod
+    def qicon(cls, path: str):
+        img = img_util.read_img(Resource.UIResources.ROOT / path)
+        return cls.np_to_qicon(img)
 
 
 if __name__ == '__main__':
