@@ -1239,11 +1239,11 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"^Mourning Aix$"), raw="Mourning Aix"),
     },
     I18nText.EnemyThunderingMephis: {
-        Language.ZH: RegexStr(r"^.?雷之鳞$", raw="朔雷之鳞"),
+        Language.ZH: RegexStr(r"^云闪之鳞$", raw="云闪之鳞"),
         Language.EN: RegexStr(flex_ws(r"^Thundering Mephis$"), raw="Thundering Mephis"),
     },
     I18nText.EnemyTempestMephis: {
-        Language.ZH: RegexStr(r"^云闪之鳞$", raw="云闪之鳞"),
+        Language.ZH: RegexStr(r"^.?雷之鳞$", raw="朔雷之鳞"),
         Language.EN: RegexStr(flex_ws(r"^Tempest Mephis$"), raw="Tempest Mephis"),
     },
     I18nText.EnemyFeilianBeringal: {
