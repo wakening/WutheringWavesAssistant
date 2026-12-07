@@ -1,0 +1,798 @@
+# coding: utf-8
+"""可以自由组合「图标 / 文本」段的下拉框。
+
+qfluentwidgets 自带的 ``ComboBox`` 用 ``QAction`` 表示每一项，而 ``QAction``
+只能携带一个 ``QIcon``，也不能放自定义控件。这里没有去改它的代码，而是继承它，
+只重写「下拉菜单怎么画」和「按钮上怎么画」两处。
+
+每个选项现在可以写成按顺序排列的「段」列表，每一段要么是一个图标，要么是一段文本：
+
+    [图标, "主文本", 图标, "附加文本", 图标, "更多文本"]
+
+* ``str`` 在列表里表示文本；
+* 其余 ``QIcon`` / ``FluentIcon`` 表示图标；图片路径请用 ``QIcon("path")`` 包一下，
+  因为裸字符串会被当作文本；
+* 所有图标使用 ``setIconSize()`` 设置的同一个大小。
+
+用法::
+
+    from src.gui.components.my_check_box import IconListComboBox
+
+    combo = IconListComboBox(parent)
+    combo.setIconSize(QSize(20, 20))          # 单个图标的大小（不是总和）
+    combo.addItem("不选择", userData=None)
+
+    # 旧写法：图标都在文本前面
+    combo.addItem("声骸套装 A", [icon1, icon2], userData="a")
+
+    # 新写法：图标和文本自由穿插
+    combo.addItem(
+        [icon_main, "主文本", icon2, "附加文本", icon3],
+        userData="b",
+    )
+
+``icons`` 参数也接受单个 ``QIcon`` / ``FluentIcon`` / 图片路径字符串，方便兼容旧写法。
+``addItem`` 的第一个参数如果传 list/tuple，会直接当作「段」列表处理。
+
+关于 ``currentText()``：parts 里有多个文本段时，它默认取第一个文本段作为“主文本”；
+需要自定义时可以用 ``addItem(..., text="...")`` 显式指定。
+运行中想整体替换某一行，用 ``setItemParts(index, [...])``。
+"""
+
+from __future__ import annotations
+
+from typing import Sequence, Union
+
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter
+from PySide6.QtWidgets import QPushButton, QWidget
+
+from qfluentwidgets import (
+    ComboBox,
+    FluentIconBase,
+    MenuAnimationType,
+    isDarkTheme,
+    setFont,
+)
+from qfluentwidgets.components.widgets.combo_box import ComboBoxMenu, ComboItem
+
+__all__ = ["IconListComboBox", "IconComboItem"]
+
+# 与 qfluentwidgets 的 ComboBox 样式保持一致：padding: 5px 31px 6px 11px
+_LEFT_PADDING = 11
+_RIGHT_PADDING = 31
+_TOP_PADDING = 5
+_BOTTOM_PADDING = 6
+_BORDER = 1
+
+_ICON_SPACING = 4          # 图标与图标之间
+_TEXT_GAP = 6              # 最后一个图标与文本之间
+_ROW_H_MARGIN = 12         # 下拉行左右留白
+_ROW_V_MARGIN = 5          # 下拉行上下留白
+_MIN_ROW_HEIGHT = 33       # 和 qfluentwidgets 菜单项高度一致
+# qfluentwidgets 的 MenuActionListWidget QSS 里 #comboListWidget::item 有 margin-top: 4px
+_ITEM_MARGIN_TOP = 4
+
+
+def _as_icon(value) -> QIcon:
+    """把 QIcon / FluentIcon / 路径 统一转成 QIcon。"""
+    if isinstance(value, QIcon):
+        return value
+
+    if isinstance(value, FluentIconBase):
+        return value.icon()
+
+    if isinstance(value, str):
+        return QIcon(value)
+
+    # FluentIcon 之类的枚举虽然不一定继承 FluentIconBase，但都有 .icon()
+    icon_method = getattr(value, "icon", None)
+    if callable(icon_method):
+        result = icon_method()
+        return result if isinstance(result, QIcon) else QIcon(result)
+
+    return QIcon(value)
+
+
+def _normalize_icons(icons) -> list[QIcon]:
+    """把单个图标或图标序列统一成 list[QIcon]。"""
+    if icons is None:
+        return []
+
+    if isinstance(icons, (QIcon, str, FluentIconBase)) or callable(
+        getattr(icons, "icon", None)
+    ):
+        icons = [icons]
+
+    result: list[QIcon] = []
+    for icon in icons:
+        if icon is None:
+            continue
+        result.append(_as_icon(icon))
+
+    return result
+
+
+class _RowPart:
+    """行内的一段：要么是一个图标，要么是一段文本。"""
+
+    __slots__ = ("icon", "text")
+
+    def __init__(self, icon: QIcon | None = None, text: str | None = None):
+        self.icon = icon
+        self.text = text
+
+    @property
+    def is_icon(self) -> bool:
+        return self.icon is not None
+
+
+def _normalize_parts(parts) -> list[_RowPart]:
+    """把 [QIcon, "文本", FluentIcon, ...] 统一成 _RowPart 列表。"""
+    result: list[_RowPart] = []
+    for part in parts or []:
+        if part is None:
+            continue
+
+        if isinstance(part, _RowPart):
+            if part.is_icon:
+                result.append(_RowPart(icon=_as_icon(part.icon)))
+            elif part.text:
+                result.append(_RowPart(text=str(part.text)))
+        elif isinstance(part, str):
+            # 在 parts 里，裸字符串永远是文本；图标路径请用 QIcon(path)
+            if part:
+                result.append(_RowPart(text=part))
+        else:
+            result.append(_RowPart(icon=_as_icon(part)))
+
+    return result
+
+
+def _parts_from_icons_text(text, icons) -> list[_RowPart]:
+    """旧写法：图标全部在前，文本在最后。"""
+    parts = [_RowPart(icon=icon) for icon in _normalize_icons(icons)]
+    if text:
+        parts.append(_RowPart(text=str(text)))
+    return parts
+
+
+def _main_text(parts: Sequence[_RowPart]) -> str:
+    """取第一个文本段作为 currentText / itemText。"""
+    for part in parts:
+        if not part.is_icon and part.text:
+            return part.text
+    return ""
+
+
+def _is_part_sequence(value) -> bool:
+    """addItem 的第一个参数是 list/tuple 时，表示直接传 parts。"""
+    return isinstance(value, (list, tuple))
+
+
+def _item_parts(item) -> list[_RowPart]:
+    """兼容不是 IconComboItem 的普通 ComboItem（例如 insertItems 创建的）。"""
+    parts = getattr(item, "parts", None)
+    if parts is not None:
+        return list(parts)
+
+    result: list[_RowPart] = []
+    icon = getattr(item, "icon", None)
+    if isinstance(icon, QIcon) and not icon.isNull():
+        result.append(_RowPart(icon=icon))
+
+    text = getattr(item, "text", "")
+    if text:
+        result.append(_RowPart(text=str(text)))
+
+    return result
+
+
+def _part_gap(previous: _RowPart | None, part: _RowPart) -> int:
+    if previous is None:
+        return 0
+    if previous.is_icon and part.is_icon:
+        return _ICON_SPACING
+    return _TEXT_GAP
+
+
+def _parts_width(parts: Sequence[_RowPart], icon_size: QSize, metrics) -> int:
+    width = 0
+    previous = None
+    for part in parts:
+        width += _part_gap(previous, part)
+        if part.is_icon:
+            width += icon_size.width()
+        else:
+            width += metrics.horizontalAdvance(part.text or "")
+        previous = part
+    return width
+
+
+class IconComboItem(ComboItem):
+    """一个选项：``parts`` 是按顺序排列的图标/文本段。
+
+    ``text`` 是 ``currentText()`` / ``itemText()`` 用的“主文本”。不显式传时，
+    取 parts 里第一个文本段；``icons`` 则收集 parts 里所有的图标。
+    """
+
+    def __init__(
+        self,
+        text: str | None = None,
+        icons: Union[QIcon, Sequence[QIcon], None] = None,
+        userData=None,
+        isEnabled: bool = True,
+        *,
+        parts: Sequence | None = None,
+    ):
+        if parts is None:
+            parts = _parts_from_icons_text(text, icons)
+
+        self.parts = _normalize_parts(parts)
+        self.icons = [part.icon for part in self.parts if part.is_icon]
+
+        if text is None:
+            text = _main_text(self.parts)
+
+        super().__init__(
+            text,
+            self.icons[0] if self.icons else None,
+            userData,
+            isEnabled,
+        )
+
+
+def _paint_icon(
+    painter: QPainter,
+    icon: QIcon,
+    x: float,
+    rect: QRectF,
+    icon_size: QSize,
+):
+    """在 rect 里垂直居中画一个图标，左上角 x 由调用方给。"""
+    pixmap = icon.pixmap(icon_size)
+    if pixmap.isNull():
+        return
+
+    dpr = pixmap.devicePixelRatio() or 1.0
+    width = round(pixmap.width() / dpr)
+    height = round(pixmap.height() / dpr)
+    target = QRectF(
+        x + (icon_size.width() - width) / 2.0,
+        rect.top() + (rect.height() - height) / 2.0,
+        width,
+        height,
+    )
+    painter.drawPixmap(target, pixmap, QRectF(pixmap.rect()))
+
+
+def _paint_text(painter: QPainter, rect: QRectF, text: str, color: QColor):
+    """在 rect 里垂直居中画一行文本。
+
+    不用 Qt 的 ``AlignVCenter``：它是按字体的 ascent+descent 居中，
+    中文没有下伸部时看起来会偏下；这里按 capHeight 对齐，中英文观感一致。
+    """
+    if not text or rect.width() <= 0:
+        return
+
+    metrics = painter.fontMetrics()
+    if metrics.horizontalAdvance(text) > rect.width():
+        text = metrics.elidedText(
+            text, Qt.TextElideMode.ElideRight, int(rect.width())
+        )
+    if not text:
+        return
+
+    baseline = rect.center().y() + metrics.capHeight() / 2.0
+    painter.setPen(color)
+    painter.drawText(QPointF(rect.left(), baseline), text)
+
+
+def _paint_parts(
+    painter: QPainter,
+    parts: Sequence[_RowPart],
+    rect: QRectF,
+    icon_size: QSize,
+    color: QColor,
+):
+    """按顺序画 [图标 / 文本 / 图标 / ...]，放不下时从右往左省略。"""
+    x = rect.left()
+    right = rect.left() + rect.width()
+    previous = None
+
+    for part in parts:
+        gap = _part_gap(previous, part)
+        if x + gap > right:
+            break
+
+        x += gap
+
+        if part.is_icon:
+            if x + icon_size.width() > right:
+                break
+            _paint_icon(painter, part.icon, x, rect, icon_size)
+            x += icon_size.width()
+        else:
+            text = part.text or ""
+            text_width = painter.fontMetrics().horizontalAdvance(text)
+            available = right - x
+            if available <= 0:
+                break
+
+            if text_width <= available:
+                _paint_text(
+                    painter,
+                    QRectF(x, rect.top(), text_width, rect.height()),
+                    text,
+                    color,
+                )
+                x += text_width
+            else:
+                # 这段文本放不下，画省略号后结束（后面的段不再显示）
+                _paint_text(
+                    painter,
+                    QRectF(x, rect.top(), available, rect.height()),
+                    text,
+                    color,
+                )
+                break
+
+        previous = part
+
+
+class _IconTextRow(QWidget):
+    """下拉菜单里的一行：由若干「图标 / 文本」段拼成。
+
+    背景保持透明，hover / 选中高亮仍然由 qfluentwidgets 的菜单 delegate 画。
+    """
+
+    def __init__(self, parts: Sequence[_RowPart], icon_size: QSize, parent=None):
+        super().__init__(parent)
+
+        # 让 ListWidget 能收到鼠标事件（hover / click 都交给菜单处理）
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+
+        self._parts = _normalize_parts(parts)
+        self._icon_size = QSize(icon_size)
+
+        setFont(self, 14)
+
+    def sizeHint(self) -> QSize:
+        metrics = self.fontMetrics()
+        content_width = _parts_width(self._parts, self._icon_size, metrics)
+
+        width = 2 * _ROW_H_MARGIN + content_width
+        height = max(
+            self._icon_size.height(),
+            metrics.height(),
+        ) + 2 * _ROW_V_MARGIN
+
+        return QSize(max(1, width), max(_MIN_ROW_HEIGHT, height))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        if not self.isEnabled():
+            painter.setOpacity(0.36)
+
+        rect = QRectF(
+            _ROW_H_MARGIN,
+            0,
+            max(0, self.width() - 2 * _ROW_H_MARGIN),
+            self.height(),
+        )
+        _paint_parts(
+            painter,
+            self._parts,
+            rect,
+            self._icon_size,
+            Qt.GlobalColor.white if isDarkTheme() else Qt.GlobalColor.black,
+        )
+
+
+class IconListComboBox(ComboBox):
+    """ComboBox 的替代品：每一项由若干「图标 / 文本」段组成。
+
+    除了 ``addItem`` 支持图标列表 / parts 列表以外，其余 API
+    （``currentData`` / ``currentText`` / ``findText`` / ``setItemEnabled`` 等）
+    都保持和 qfluentwidgets 的 ComboBox 一致。
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
+        # 每个图标的显示大小，默认 20x20；可以在添加选项前 / 后修改
+        QPushButton.setIconSize(self, QSize(20, 20))
+
+        # QPushButton 自己的文本不参与绘制，由 paintEvent 统一画图标 + 文本
+        self._display_text = ""
+        self._qt_text = ""
+
+    # ------------------------------------------------------------------ items
+    def addItem(
+        self,
+        text: str | Sequence | None = None,
+        icons: Union[QIcon, Sequence[QIcon], None] = None,
+        userData=None,
+        isEnabled: bool = True,
+        *,
+        icon: Union[QIcon, Sequence[QIcon], None] = None,
+        parts: Sequence | None = None,
+    ):
+        """添加选项。
+
+        Parameters
+        ----------
+        text: str | Sequence
+            选项文本；如果传 list/tuple，则直接作为「段」列表处理
+        icons: QIcon | Sequence[QIcon] | FluentIcon | str
+            旧写法：文本前面要显示的图标，可以是一个，也可以是列表
+        userData: Any
+            和 ``currentData()`` 对应的数据
+        isEnabled: bool
+            是否可选
+        icon:
+            兼容 ``ComboBox.addItem(text, icon=...)`` 的旧写法
+        parts: Sequence
+            新写法：``[图标, "文本", 图标, "文本", ...]`` 自由组合
+
+        说明：``parts`` 和 ``icons`` 同时传时，以 ``parts`` 为准。
+        """
+        if icon is not None and icons is None:
+            icons = icon
+
+        if _is_part_sequence(text):
+            if parts is None:
+                parts = text
+            text = None
+
+        item = IconComboItem(
+            text=text,
+            icons=icons,
+            userData=userData,
+            isEnabled=isEnabled,
+            parts=parts,
+        )
+        self.items.append(item)
+
+        if len(self.items) == 1:
+            self.setCurrentIndex(0)
+
+    def insertItem(
+        self,
+        index: int,
+        text: str | Sequence | None = None,
+        icons: Union[QIcon, Sequence[QIcon], None] = None,
+        userData=None,
+        isEnabled: bool = True,
+        *,
+        icon: Union[QIcon, Sequence[QIcon], None] = None,
+        parts: Sequence | None = None,
+    ):
+        if icon is not None and icons is None:
+            icons = icon
+
+        if _is_part_sequence(text):
+            if parts is None:
+                parts = text
+            text = None
+
+        item = IconComboItem(
+            text=text,
+            icons=icons,
+            userData=userData,
+            isEnabled=isEnabled,
+            parts=parts,
+        )
+        self.items.insert(index, item)
+
+        if index <= self.currentIndex():
+            self.setCurrentIndex(self.currentIndex() + 1)
+
+    def itemParts(self, index: int) -> list:
+        """返回某个选项的「段」列表（QIcon 或 str）。"""
+        if not 0 <= index < len(self.items):
+            return []
+
+        return [
+            part.icon if part.is_icon else part.text
+            for part in _item_parts(self.items[index])
+        ]
+
+    def setItemParts(self, index: int, parts: Sequence):
+        """替换某个选项的完整「段」列表。"""
+        if not 0 <= index < len(self.items):
+            return
+
+        item = self.items[index]
+        normalized = _normalize_parts(parts)
+        item.parts = normalized
+        item.icons = [part.icon for part in normalized if part.is_icon]
+        item.icon = item.icons[0] if item.icons else None
+        item.text = _main_text(normalized)
+
+        if index == self.currentIndex():
+            self._apply_text()
+            self.update()
+
+    def itemIcons(self, index: int) -> list[QIcon]:
+        """返回某个选项里的所有图标（按出现顺序）。"""
+        if not 0 <= index < len(self.items):
+            return []
+
+        icons = getattr(self.items[index], "icons", None)
+        if icons is not None:
+            return list(icons)
+
+        # 普通 ComboItem 只有单个 icon
+        icon = getattr(self.items[index], "icon", QIcon())
+        if isinstance(icon, QIcon) and not icon.isNull():
+            return [icon]
+        return []
+
+    def setItemIcons(self, index: int, icons: Union[QIcon, Sequence[QIcon], None]):
+        """替换某个选项的图标列表。
+
+        为了兼容旧行为，图标会被放到所有文本段前面；如果要保留自定义穿插顺序，
+        请用 ``setItemParts()``。
+        """
+        if not 0 <= index < len(self.items):
+            return
+
+        item = self.items[index]
+        text_parts = [part for part in _item_parts(item) if not part.is_icon]
+        normalized = _normalize_icons(icons)
+        new_parts = [_RowPart(icon=icon) for icon in normalized] + text_parts
+
+        item.parts = new_parts
+        item.icons = normalized
+        item.icon = normalized[0] if normalized else None
+
+        if index == self.currentIndex():
+            self._apply_text()
+            self.update()
+
+    def setItemIcon(self, index: int, icon: Union[str, QIcon, FluentIconBase]):
+        """兼容旧 API：设置单个图标（会替换整个图标列表）。"""
+        self.setItemIcons(index, icon)
+
+    # ------------------------------------------------------------------ state
+    def setCurrentIndex(self, index: int):
+        super().setCurrentIndex(index)
+        self._apply_text()
+        self.update()
+
+    def setPlaceholderText(self, text: str):
+        super().setPlaceholderText(text)
+        self._apply_text()
+        self.update()
+
+    def clear(self):
+        super().clear()
+        self._display_text = ""
+        self._apply_text()
+        self.update()
+
+    def removeItem(self, index: int):
+        super().removeItem(index)
+        self._apply_text()
+        self.update()
+
+    def setIconSize(self, size: QSize):
+        QPushButton.setIconSize(self, QSize(size))
+        self._apply_text()
+        self.update()
+
+    def text(self) -> str:
+        """QPushButton 的文本被清空了，这里返回实际显示的文本。"""
+        return getattr(self, "_display_text", "")
+
+    # ------------------------------------------------------------------ paint
+    def paintEvent(self, event):
+        # 先让 QPushButton 画背景 / 边框，让 ComboBox 画右侧箭头
+        super().paintEvent(event)
+
+        painter = QPainter(self)
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        if not self.isEnabled():
+            painter.setOpacity(0.36)
+
+        icon_size = self.iconSize()
+        parts = self._current_parts()
+        text = self._display_text
+
+        left = _BORDER + _LEFT_PADDING
+        top = _BORDER + _TOP_PADDING
+        content_height = max(0, self.height() - top - _BOTTOM_PADDING - _BORDER)
+        content_right = self.width() - _RIGHT_PADDING - _BORDER
+
+        color = QColor(255, 255, 255) if isDarkTheme() else QColor(0, 0, 0)
+        if self.property("isPlaceholderText"):
+            color.setAlpha(155)
+        elif self.isPressed:
+            color.setAlpha(161)
+
+        content_rect = QRectF(
+            left,
+            top,
+            max(0, content_right - left),
+            content_height,
+        )
+
+        if parts:
+            _paint_parts(painter, parts, content_rect, icon_size, color)
+        elif text:
+            _paint_text(painter, content_rect, text, color)
+
+    # ------------------------------------------------------------------ menu
+    def _createComboMenu(self):
+        return ComboBoxMenu(self)
+
+    def _showComboMenu(self):
+        if not self.items:
+            return
+
+        menu = self._createComboMenu()
+
+        icon_size = self.iconSize()
+        item_height = max(
+            _MIN_ROW_HEIGHT,
+            icon_size.height() + 2 * _ROW_V_MARGIN,
+            self.fontMetrics().height() + 2 * _ROW_V_MARGIN,
+        )
+        # item 的 margin-top 会把控件往下推 4px，但不会减少控件高度；
+        # 控件高度要按 item 的“背景区域”来算，否则内容会明显偏低。
+        row_height = max(1, item_height - _ITEM_MARGIN_TOP)
+        menu.setItemHeight(item_height)
+
+        for index, item in enumerate(self.items):
+            row = _IconTextRow(_item_parts(item), icon_size)
+            row.setFixedHeight(row_height)
+            row.setEnabled(item.isEnabled)
+            row.resize(row.sizeHint())
+
+            menu.addWidget(
+                row,
+                selectable=item.isEnabled,
+                onClick=lambda _checked=False, i=index: self._onMenuRowClicked(i),
+            )
+
+            # addWidget() 用 widget.size() 当 item 高度，会把 margin 也算进内容；
+            # 这里把 item 的总高度还原成 item_height，widget 自身仍然只占背景区域。
+            list_item = menu.view.item(menu.view.count() - 1)
+            if list_item is not None:
+                list_item.setSizeHint(QSize(list_item.sizeHint().width(), item_height))
+
+        if menu.view.width() < self.width():
+            menu.view.setMinimumWidth(self.width())
+            menu.adjustSize()
+
+        menu.setMaxVisibleItems(self.maxVisibleItems())
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.closedSignal.connect(self._onDropMenuClosed)
+        self.dropMenu = menu
+
+        # 高亮当前选项
+        if 0 <= self.currentIndex() < len(menu.menuActions()):
+            menu.setDefaultAction(menu.menuActions()[self.currentIndex()])
+
+        # 和 ComboBoxBase._showComboMenu() 相同的弹出位置 / 动画判断
+        x = (
+            -menu.width() // 2
+            + menu.layout().contentsMargins().left()
+            + self.width() // 2
+        )
+        pos_down = self.mapToGlobal(QPoint(x, self.height()))
+        height_down = menu.view.heightForAnimation(
+            pos_down, MenuAnimationType.DROP_DOWN
+        )
+
+        pos_up = self.mapToGlobal(QPoint(x, 0))
+        height_up = menu.view.heightForAnimation(pos_up, MenuAnimationType.PULL_UP)
+
+        if height_down >= height_up:
+            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
+            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
+        else:
+            menu.view.adjustSize(pos_up, MenuAnimationType.PULL_UP)
+            menu.exec(pos_up, aniType=MenuAnimationType.PULL_UP)
+
+    def _onMenuRowClicked(self, index: int):
+        if 0 <= index < len(self.items) and self.items[index].isEnabled:
+            self._onItemClicked(index)
+
+    # ------------------------------------------------------------------ helper
+    def _current_parts(self) -> list[_RowPart]:
+        if not hasattr(self, "items"):
+            return []
+
+        if self.property("isPlaceholderText"):
+            return []
+
+        index = self.currentIndex()
+        if 0 <= index < len(self.items):
+            return _item_parts(self.items[index])
+
+        return []
+
+    def _apply_text(self):
+        """把要显示的文本同步到按钮上，但让 QPushButton 自己不画文本。
+
+        ``ComboBoxBase.setText()`` 里用的是 ``super().setText()``，会绕过本类的
+        ``setText``。不过它紧接着会调用 ``self.adjustSize()``，所以在这里把
+        文本「截获」下来再清空 QPushButton 的文本即可。
+        """
+        if not hasattr(self, "_display_text"):
+            return
+
+        qt_text = QPushButton.text(self)
+        if qt_text != self._qt_text:
+            self._display_text = qt_text
+            self._qt_text = ""
+            if qt_text:
+                QPushButton.setText(self, "")
+
+        if self.property("isPlaceholderText"):
+            self._display_text = getattr(self, "_placeholderText", "")
+        else:
+            index = self.currentIndex()
+            if 0 <= index < len(self.items):
+                self._display_text = self.items[index].text
+
+        self.setAccessibleName(self._display_text)
+        self.updateGeometry()
+        super().adjustSize()
+
+    def adjustSize(self):
+        # ComboBoxBase.setText() 会在 setText 后调用这里
+        self._apply_text()
+
+    def sizeHint(self) -> QSize:
+        metrics = self.fontMetrics()
+        icon_size = self.iconSize()
+        parts = self._current_parts()
+
+        if parts:
+            content_width = _parts_width(parts, icon_size, metrics)
+        else:
+            content_width = metrics.horizontalAdvance(
+                getattr(self, "_display_text", "")
+            )
+
+        width = (
+            _LEFT_PADDING
+            + _RIGHT_PADDING
+            + 2 * _BORDER
+            + content_width
+        )
+
+        base_height = super().sizeHint().height()
+        height = max(
+            base_height,
+            icon_size.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
+            metrics.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
+        )
+
+        return QSize(max(1, width), max(1, height))
+
+    def minimumSizeHint(self) -> QSize:
+        hint = super().minimumSizeHint()
+        icon_size = self.iconSize()
+        parts = self._current_parts()
+        content_width = (
+            _parts_width(parts, icon_size, self.fontMetrics()) if parts else 0
+        )
+        return QSize(
+            max(hint.width(), 80 + _LEFT_PADDING + _RIGHT_PADDING + content_width),
+            max(hint.height(), self.sizeHint().height()),
+        )

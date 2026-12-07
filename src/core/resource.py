@@ -2,6 +2,8 @@ import logging
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
 from src.core.geometry import BBox
 from src.util import img_util
 
@@ -54,6 +56,10 @@ class Resource:
         InteractionIcon = ROOT / "InteractionIcon"  # 交互图标（对话框）
         UiPlot = ROOT / "UiPlot"  # 剧情 跳过、播放图标等
 
+    class UIResources:
+        ROOT = _ROOT / "assets/UIResources"
+        IconElementAttri = ROOT / "Common/Image/IconElementAttri"  # 合鸣套装图标
+
 
 class Icon:
 
@@ -100,6 +106,75 @@ class Icon:
     @lru_cache
     def enemyTracing():
         return Icon.__Guidebook_Sidebar()[BBox(467, 33, 541, 113).as_slice()]
+
+    # ------- 合鸣套装 -------
+    @staticmethod
+    @lru_cache
+    def __IconElementAttri():
+        from src.core.i18n import I18nText
+        suit = {
+            I18nText.FlowerOfTingedYearning: "T_IconElementAttriCureA.png",
+            I18nText.HeartOfSwornVigil: "T_IconElementAttriXin.png",
+            I18nText.FlashOfElectricReflection: "T_IconElementAttriThunderError.png",
+
+            I18nText.LampOfNetherRoad: "T_IconElementAttriJingran.png",
+            I18nText.HeartOfEvilsPurge: "T_IconElementAttriQingxiao.png",
+            I18nText.SongOfFeatheredTrace: "T_IconElementAttriYangyang.png",
+
+            I18nText.ShadowOfShatteredDreams: "T_IconElementAttriAdam.png",
+
+            I18nText.ReelOfSplicedMemories: "T_IconElementAttriSupport1.png",
+            I18nText.WishesOfQuietSnowfall: "T_IconElementAttriIceA1.png",
+            I18nText.SoundOfTrueName: "T_IconElementAttriWindVision.png",
+            I18nText.ChromaticFoam: "T_IconElementAttriFireA2.png",
+            I18nText.TrailblazingStar: "T_IconElementAttriFireA1.png",
+            I18nText.RiteOfGildedRevelation: "T_IconElementAttriAttackWeakness.png",
+            I18nText.PactOfNeonlightLeap: "T_IconElementAttriLightWeakness.png",
+
+            I18nText.ThreadOfSeveredFate: "T_IconElementAttriQianXiao.png",
+            I18nText.FlamewingsShadow: "T_IconElementAttriFireA.png",
+            I18nText.LawOfHarmony: "T_IconElementAttriSupport.png",
+            I18nText.CrownOfValor: "T_IconElementAttriShield.png",
+            I18nText.DreamOfTheLost: "T_IconElementAttriDarkVision.png",
+            I18nText.FlamingClawprint: "T_IconElementAttriFireUltimateSkill.png",
+            I18nText.WindwardPilgrimage: "T_IconElementAttriWindErrorA.png",
+            I18nText.GustsOfWelkin: "T_IconElementAttriWindError.png",
+            I18nText.TidebreakingCourage: "T_IconElementAttriEnergy.png",
+            I18nText.EmpyreanAnthem: "T_IconElementAttriCooperate.png",
+            I18nText.MidnightVeil: "T_IconElementAttriDarkAssist.png",
+            I18nText.EternalRadiance: "T_IconElementAttriLightError.png",
+            I18nText.FrostyResolve: "T_IconElementAttriIceUltimateSkill.png",
+
+            I18nText.LingeringTunes: "T_IconElementAttriAttack.png",
+            I18nText.MoonlitClouds: "T_IconElementAttriCloud.png",
+            I18nText.RejuvenatingGlow: "T_IconElementAttriCure.png",
+            I18nText.HavocEclipse: "T_IconElementAttriDark.png",
+            I18nText.CelestialLight: "T_IconElementAttriLight.png",
+            I18nText.SierraGale: "T_IconElementAttriWind.png",
+            I18nText.VoidThunder: "T_IconElementAttriThunder.png",
+            I18nText.MoltenRift: "T_IconElementAttriFire.png",
+            I18nText.FreezingFrost: "T_IconElementAttriIce.png",
+        }
+        return {k: img_util.read_img(Resource.UIResources.IconElementAttri / v) for k, v in suit.items()}
+
+    @classmethod
+    def sonataSetIcon(cls, id: str):
+        return cls.__IconElementAttri().get(id)
+
+    @classmethod
+    def sonataSetQIcon(cls, id: str):
+        icon = cls.__IconElementAttri().get(id)
+        if icon is None:
+            return None
+        return cls.np_to_qicon(icon)
+
+    @classmethod
+    def np_to_qicon(cls, img: np.ndarray):
+        img = img.copy()
+        from PySide6.QtGui import QIcon, QImage, QPixmap
+        h, w = img.shape[:2]
+        qimg = QImage(img.data, w, h, img.strides[0], QImage.Format.Format_ARGB32)
+        return QIcon(QPixmap.fromImage(qimg))
 
 
 if __name__ == '__main__':

@@ -55,7 +55,7 @@ class BannerWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        self.setFixedHeight(85)
+        self.setFixedHeight(76)
 
         self.mainLayout = QHBoxLayout(self)
 

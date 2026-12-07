@@ -19,11 +19,13 @@ from qfluentwidgets import (FluentIcon as FIF, OptionsSettingCard, SwitchSetting
 
 from src.core.i18n import I18nText
 from src.core.resonator import Resonator
-from src.core.resource import Resource
+from src.core.resource import Resource, Icon as ResourceIcon
 from src.gui.common.config import paramConfig
 from src.gui.common.globals import globalParam, globalSignal
 from src.gui.common.style_sheet import StyleSheet
 from src.gui.common.task import TaskId, BaseTask, ValidationResult
+from src.gui.components.my_check_box import IconListComboBox
+from src.gui.components.my_scroll_area import MyScrollArea
 from src.gui.components.widgets.combo_box import MultiSelectionComboBox
 from src.gui.components.widgets.tree_combo_box import TreeComboBox
 
@@ -181,36 +183,8 @@ class DailyTask(BaseTask):
             parent=self.widget.parent()
         )
 
-#
-# class CheckWidget(QWidget):
-#
-#     def __init__(self, text: str, tooltip: str, parent: QWidget = None):
-#         super().__init__(parent)
-#         self.checkbox = CheckBox(text, self)
-#         # size = self.checkbox.minimumSizeHint()
-#         # self.checkbox.setFixedSize(size)
-#         # self.checkbox.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Preferred)
-#         self.checkbox.installEventFilter(ToolTipFilter(self.checkbox))
-#         self.checkbox.setToolTip(tooltip)
-#
-#         self.info = TransparentToolButton(FIF.INFO, self)
-#         # self.info.installEventFilter(ToolTipFilter(self.info))
-#         # self.info.setToolTip(tooltip)
-#         self.info.setFixedWidth(self.info.iconSize().width() + 4)
-#
-#         self.layout = QHBoxLayout(self)
-#         self.layout.addWidget(self.checkbox)
-#         self.layout.addSpacing(2)
-#         self.layout.addWidget(self.info)
-#         self.layout.addStretch()
-#         self.layout.setSpacing(0)
-#         self.layout.setContentsMargins(0, 0, 0, 0)
-#
-#         # self.setStyleSheet("border: 2px solid red;")
-#         # self.checkbox.setStyleSheet("border: 2px solid red;")
 
-
-class DailyWidget(ScrollArea):
+class DailyWidget(MyScrollArea):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -709,147 +683,147 @@ class DailyWidget(ScrollArea):
                 id=I18nText.TacetFieldHeartOfStillness,
                 name=self.tr("Heart of Stillness", "Tacet Field"),
                 region=self.mengzhou,
-                rewards=[],
+                rewards=[I18nText.HeartOfSwornVigil, I18nText.FlowerOfTingedYearning],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldHeartOfFlames,
                 name=self.tr("Heart of Flames", "Tacet Field"),
                 region=self.mengzhou,
-                rewards=[],
+                rewards=[I18nText.HeartOfSwornVigil, I18nText.FlashOfElectricReflection],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.WesternFangPeaksTacetField,
                 name=self.tr("Western Fang Peaks", "Tacet Field"),
                 region=self.mengzhou,
-                rewards=[],
+                rewards=[I18nText.SongOfFeatheredTrace, I18nText.LampOfNetherRoad],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.EasternXuanPeaksTacetField,
                 name=self.tr("Eastern Xuan Peaks", "Tacet Field"),
                 region=self.mengzhou,
-                rewards=[],
+                rewards=[I18nText.SongOfFeatheredTrace, I18nText.HeartOfEvilsPurge],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldSolisiaLanding,
                 name=self.tr("Solisia Landing", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[],
+                rewards=[I18nText.WishesOfQuietSnowfall, I18nText.ReelOfSplicedMemories],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldFrostlandsTransitPort,
                 name=self.tr("Frostlands Transit Port", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[],
+                rewards=[I18nText.TrailblazingStar, I18nText.SoundOfTrueName],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldMountGjallar,
                 name=self.tr("Mount Gjallar", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[],
+                rewards=[I18nText.TrailblazingStar, I18nText.ChromaticFoam],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldMawburrowDesert,
                 name=self.tr("Mawburrow Desert", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[],
+                rewards=[I18nText.RiteOfGildedRevelation, I18nText.PactOfNeonlightLeap],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldStagnantRun,
                 name=self.tr("Stagnant Run", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[],
+                rewards=[I18nText.RiteOfGildedRevelation, I18nText.PactOfNeonlightLeap],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldMournfellCanyon,
                 name=self.tr("Mournfell Canyon", "Tacet Field"),
                 region=self.rinascita,
-                rewards=[],
+                rewards=[I18nText.WindwardPilgrimage, I18nText.FlamingClawprint],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldBeohrWaters,
                 name=self.tr("Beohr Waters", "Tacet Field"),
                 region=self.rinascita,
-                rewards=[],
+                rewards=[I18nText.GustsOfWelkin, I18nText.MidnightVeil],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldRiccioliIslands,
                 name=self.tr("Riccioli Islands", "Tacet Field"),
                 region=self.rinascita,
-                rewards=[],
+                rewards=[I18nText.EternalRadiance, I18nText.TidebreakingCourage],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldFagaceaePeninsula,
                 name=self.tr("Fagaceae Peninsula", "Tacet Field"),
                 region=self.rinascita,
-                rewards=[],
+                rewards=[I18nText.FrostyResolve, I18nText.EternalRadiance],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldPenitentsEnd,
                 name=self.tr("Penitent's End", "Tacet Field"),
                 region=self.rinascita,
-                rewards=[],
+                rewards=[I18nText.MidnightVeil, I18nText.EmpyreanAnthem],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldCentralPlains,
                 name=self.tr("Central Plains", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.LingeringTunes, I18nText.RejuvenatingGlow],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldDesorockHighlandI,
                 name=self.tr("Desorock Highland I", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.SierraGale, I18nText.FreezingFrost],
                 enable=False,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldTigersMaw,
                 name=self.tr("Tiger's Maw", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.FreezingFrost, I18nText.VoidThunder],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldWhiningAixsMire,
                 name=self.tr("Whining Aix's Mire", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.CelestialLight, I18nText.LingeringTunes],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldPortCityOfGuixu,
                 name=self.tr("Port City of Guixu", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.MoltenRift, I18nText.RejuvenatingGlow],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldDesorockHighlandII,
                 name=self.tr("Desorock Highland II", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.VoidThunder, I18nText.MoltenRift],
                 enable=False,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldDimForest,
                 name=self.tr("Dim Forest", "Tacet Field"),
                 region=self.jinzhou,
-                rewards=[],
+                rewards=[I18nText.HavocEclipse, I18nText.MoonlitClouds],
                 enable=True,
             ),
         ]
@@ -1652,10 +1626,14 @@ class DailyWidget(ScrollArea):
         self.tacetSuppressionCheckBox = CheckBox(self.tr("Echo Materials:"), self.container)
         self.tacetSuppressionCheckBox.installEventFilter(ToolTipFilter(self.tacetSuppressionCheckBox))
         self.tacetSuppressionCheckBox.setToolTip(self.tr("Tacet Suppression"))
-        self.tacetSuppressionComboBox = ComboBox(self.container)
+        self.tacetSuppressionComboBox = IconListComboBox(self.container)
         self.tacetSuppressionComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.tacetSuppressionList:
-            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", userData=item.id)
+            icon = None
+            if item.rewards:
+                icon = [y for x in item.rewards if (y := ResourceIcon.sonataSetQIcon(x)) is not None]
+            # self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", icon=icon, userData=item.id)
+            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", icons=icon, userData=item.id)
             self.tacetSuppressionComboBox.setItemEnabled(self.tacetSuppressionComboBox.count() - 1, item.enable)
 
         self.simulationChallengeCheckBox = CheckBox(self.tr("EXP Materials:"), self.container)
