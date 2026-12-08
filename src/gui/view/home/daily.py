@@ -69,6 +69,7 @@ class QTacetSuppression:
     id: str
     name: str
     region: str
+    icons: list[QIcon]
     rewards: list[str]
     enable: bool
 
@@ -90,7 +91,7 @@ class QTacetDiscordNest:
     name: str
     region_id: str
     region: str
-    rewards: list[str]
+    icons: list[QIcon]
     enable: bool
 
 
@@ -98,7 +99,7 @@ class QTacetDiscordNest:
 class QNightmarePurification:
     id: str
     name: str
-    rewards: list[str]
+    icons: list[QIcon]
     enable: bool
 
 
@@ -756,6 +757,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldHeartOfStillness,
                 name=self.tr("Heart of Stillness", "Tacet Field"),
                 region=self.mengzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureA.png"),
+                ],
                 rewards=[I18nText.HeartOfSwornVigil, I18nText.FlowerOfTingedYearning],
                 enable=True,
             ),
@@ -763,6 +768,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldHeartOfFlames,
                 name=self.tr("Heart of Flames", "Tacet Field"),
                 region=self.mengzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunderError.png"),
+                ],
                 rewards=[I18nText.HeartOfSwornVigil, I18nText.FlashOfElectricReflection],
                 enable=True,
             ),
@@ -770,6 +779,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.WesternFangPeaksTacetField,
                 name=self.tr("Western Fang Peaks", "Tacet Field"),
                 region=self.mengzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriYangyang.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriJingran.png"),
+                ],
                 rewards=[I18nText.SongOfFeatheredTrace, I18nText.LampOfNetherRoad],
                 enable=True,
             ),
@@ -777,6 +790,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EasternXuanPeaksTacetField,
                 name=self.tr("Eastern Xuan Peaks", "Tacet Field"),
                 region=self.mengzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriYangyang.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriQingxiao.png"),
+                ],
                 rewards=[I18nText.SongOfFeatheredTrace, I18nText.HeartOfEvilsPurge],
                 enable=True,
             ),
@@ -784,6 +801,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldSolisiaLanding,
                 name=self.tr("Solisia Landing", "Tacet Field"),
                 region=self.lahaiRoi,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriIceA1.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriSupport1.png"),
+                ],
                 rewards=[I18nText.WishesOfQuietSnowfall, I18nText.ReelOfSplicedMemories],
                 enable=True,
             ),
@@ -791,6 +812,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldFrostlandsTransitPort,
                 name=self.tr("Frostlands Transit Port", "Tacet Field"),
                 region=self.lahaiRoi,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA1.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriWindVision.png"),
+                ],
                 rewards=[I18nText.TrailblazingStar, I18nText.SoundOfTrueName],
                 enable=True,
             ),
@@ -798,6 +823,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldMountGjallar,
                 name=self.tr("Mount Gjallar", "Tacet Field"),
                 region=self.lahaiRoi,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA1.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA2.png"),
+                ],
                 rewards=[I18nText.TrailblazingStar, I18nText.ChromaticFoam],
                 enable=True,
             ),
@@ -805,6 +834,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldMawburrowDesert,
                 name=self.tr("Mawburrow Desert", "Tacet Field"),
                 region=self.lahaiRoi,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriAttackWeakness.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriLightWeakness.png"),
+                ],
                 rewards=[I18nText.RiteOfGildedRevelation, I18nText.PactOfNeonlightLeap],
                 enable=True,
             ),
@@ -812,13 +845,21 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldStagnantRun,
                 name=self.tr("Stagnant Run", "Tacet Field"),
                 region=self.lahaiRoi,
-                rewards=[I18nText.RiteOfGildedRevelation, I18nText.PactOfNeonlightLeap],
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriAttackWeakness.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureWeakness.png"),
+                ],
+                rewards=[I18nText.RiteOfGildedRevelation, I18nText.HaloOfStarryRadiance],
                 enable=True,
             ),
             QTacetSuppression(
                 id=I18nText.TacetFieldMournfellCanyon,
                 name=self.tr("Mournfell Canyon", "Tacet Field"),
                 region=self.rinascita,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriWindErrorA.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireUltimateSkill.png"),
+                ],
                 rewards=[I18nText.WindwardPilgrimage, I18nText.FlamingClawprint],
                 enable=True,
             ),
@@ -826,6 +867,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldBeohrWaters,
                 name=self.tr("Beohr Waters", "Tacet Field"),
                 region=self.rinascita,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriWindError.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriDarkAssist.png"),
+                ],
                 rewards=[I18nText.GustsOfWelkin, I18nText.MidnightVeil],
                 enable=True,
             ),
@@ -833,6 +878,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldRiccioliIslands,
                 name=self.tr("Riccioli Islands", "Tacet Field"),
                 region=self.rinascita,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriLightError.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriEnergy.png"),
+                ],
                 rewards=[I18nText.EternalRadiance, I18nText.TidebreakingCourage],
                 enable=True,
             ),
@@ -840,6 +889,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldFagaceaePeninsula,
                 name=self.tr("Fagaceae Peninsula", "Tacet Field"),
                 region=self.rinascita,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriIceUltimateSkill.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriLightError.png"),
+                ],
                 rewards=[I18nText.FrostyResolve, I18nText.EternalRadiance],
                 enable=True,
             ),
@@ -847,6 +900,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldPenitentsEnd,
                 name=self.tr("Penitent's End", "Tacet Field"),
                 region=self.rinascita,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriDarkAssist.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCooperate.png"),
+                ],
                 rewards=[I18nText.MidnightVeil, I18nText.EmpyreanAnthem],
                 enable=True,
             ),
@@ -854,6 +911,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldCentralPlains,
                 name=self.tr("Central Plains", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriAttack.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCure.png"),
+                ],
                 rewards=[I18nText.LingeringTunes, I18nText.RejuvenatingGlow],
                 enable=True,
             ),
@@ -861,6 +922,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldDesorockHighlandI,
                 name=self.tr("Desorock Highland I", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriWind.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriIce.png"),
+                ],
                 rewards=[I18nText.SierraGale, I18nText.FreezingFrost],
                 enable=False,
             ),
@@ -868,6 +933,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldTigersMaw,
                 name=self.tr("Tiger's Maw", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriIce.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunder.png"),
+                ],
                 rewards=[I18nText.FreezingFrost, I18nText.VoidThunder],
                 enable=True,
             ),
@@ -875,6 +944,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldWhiningAixsMire,
                 name=self.tr("Whining Aix's Mire", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriLight.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriAttack.png"),
+                ],
                 rewards=[I18nText.CelestialLight, I18nText.LingeringTunes],
                 enable=True,
             ),
@@ -882,6 +955,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldPortCityOfGuixu,
                 name=self.tr("Port City of Guixu", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFire.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCure.png"),
+                ],
                 rewards=[I18nText.MoltenRift, I18nText.RejuvenatingGlow],
                 enable=True,
             ),
@@ -889,6 +966,10 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldDesorockHighlandII,
                 name=self.tr("Desorock Highland II", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunder.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFire.png"),
+                ],
                 rewards=[I18nText.VoidThunder, I18nText.MoltenRift],
                 enable=False,
             ),
@@ -896,19 +977,38 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.TacetFieldDimForest,
                 name=self.tr("Dim Forest", "Tacet Field"),
                 region=self.jinzhou,
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriDark.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCloud.png"),
+                ],
                 rewards=[I18nText.HavocEclipse, I18nText.MoonlitClouds],
                 enable=True,
             ),
         ]
 
         # 残象聚落
+        self.tacetDiscordNestMengzhouIcons = [
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureA.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunderError.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriYangyang.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriQingxiao.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriJingran.png"),
+        ]
         self.tacetDiscordNestMengzhou = [
             QTacetDiscordNest(
                 id=I18nText.SimulacrumNexusTacetDiscordNest,
                 name=self.tr("Simulacrum Nexus", "Tacet Discord Nest"),
                 region_id=I18nText.Mengzhou,
                 region=self.mengzhou,
-                rewards=[],
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureA.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunderError.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriYangyang.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriQingxiao.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriJingran.png"),
+                ],
                 enable=True,
             ),
             QTacetDiscordNest(
@@ -916,18 +1016,35 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Southern Yuan Hills", "Tacet Discord Nest"),
                 region_id=I18nText.Mengzhou,
                 region=self.mengzhou,
-                rewards=[],
+                icons=[
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriYangyang.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriQingxiao.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriJingran.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureA.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
+                    ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriThunderError.png"),
+                ],
                 enable=True,
             ),
         ]
 
+        self.tacetDiscordNestLahaiRoiIcons = [
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriIceA1.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriSupport1.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA1.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA2.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriWindVision.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriLightWeakness.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureWeakness.png"),
+            ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriAttackWeakness.png"),
+        ]
         self.tacetDiscordNestLahaiRoi = [
             QTacetDiscordNest(
                 id=I18nText.StarblindCrashsiteTacetDiscordNest,
                 name=self.tr("Starblind Crashsite", "Tacet Discord Nest"),
                 region_id=I18nText.LahaiRoi,
                 region=self.lahaiRoi,
-                rewards=[],
+                icons=[],
                 enable=True,
             ),
             QTacetDiscordNest(
@@ -935,7 +1052,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Rebirth Uplands", "Tacet Discord Nest"),
                 region_id=I18nText.LahaiRoi,
                 region=self.lahaiRoi,
-                rewards=[],
+                icons=[],
                 enable=True,
             ),
             QTacetDiscordNest(
@@ -943,7 +1060,7 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Stagnant Run", "Tacet Discord Nest"),
                 region_id=I18nText.LahaiRoi,
                 region=self.lahaiRoi,
-                rewards=[],
+                icons=[],
                 enable=True,
             ),
         ]
@@ -953,31 +1070,31 @@ class DailyWidget(MyScrollArea):
             QNightmarePurification(
                 id=I18nText.HonamiCityNightmareNest,
                 name=self.tr("Honami City Nightmare Nest", "Nightmare Nest"),
-                rewards=[],
+                icons=[ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriQianXiao.png")],
                 enable=True,
             ),
             QNightmarePurification(
                 id=I18nText.ThreeHeroesCrestNightmareNest,
                 name=self.tr("Three Heroes' Crest: Nightmare Nest", "Nightmare Nest"),
-                rewards=[],
+                icons=[ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriFireA.png")],
                 enable=True,
             ),
             QNightmarePurification(
                 id=I18nText.TidelineVergeNightmareNest,
                 name=self.tr("Tideline Verge Nightmare Nest", "Nightmare Nest"),
-                rewards=[],
+                icons=[ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriSupport.png")],
                 enable=True,
             ),
             QNightmarePurification(
                 id=I18nText.TheWastelandsNightmareNest,
                 name=self.tr("The Wastelands Nightmare Nest", "Nightmare Nest"),
-                rewards=[],
+                icons=[ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriShield.png")],
                 enable=True,
             ),
             QNightmarePurification(
                 id=I18nText.FallenGraveNightmareNest,
                 name=self.tr("Fallen Grave Nightmare Nest", "Nightmare Nest"),
-                rewards=[],
+                icons=[ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriDarkVision.png")],
                 enable=True,
             ),
         ]
@@ -1702,10 +1819,7 @@ class DailyWidget(MyScrollArea):
         self.tacetSuppressionComboBox = IconListComboBox(self.container)
         self.tacetSuppressionComboBox.addItem(self.tr("Not selected"), userData=None)
         for item in self.tacetSuppressionList:
-            icons = None
-            if item.rewards:
-                icons = [y for x in item.rewards if (y := ResourceIcon.np_to_qicon(ResourceIcon.sonataSetIcon(x))) is not None]
-            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", userData=item.id, icons=icons)
+            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", userData=item.id, icons=item.icons)
             self.tacetSuppressionComboBox.setItemEnabled(self.tacetSuppressionComboBox.count() - 1, item.enable)
 
         self.simulationChallengeCheckBox = CheckBox(self.tr("EXP Materials:"), self.container)
@@ -1741,21 +1855,23 @@ class DailyWidget(MyScrollArea):
             self.bossChallengeComboBox.setItemEnabled(self.bossChallengeComboBox.count() - 1, item.enable)
 
         self.tacetDiscordNestCheckBox = CheckBox(self.tr("Tacet Discord Nest:"), self.container)
-        self.tacetDiscordNestComboBox = ComboBox(self.container)
+        self.tacetDiscordNestComboBox = IconListComboBox(self.container)
+        self.tacetDiscordNestComboBox.installEventFilter(ToolTipFilter(self.tacetDiscordNestComboBox))
+        self.tacetDiscordNestComboBox.setToolTip(self.tr("All nests in the same region drop the same Echoes"))
         self.tacetDiscordNestComboBox.addItem(self.tr("Not selected"), userData=None)
         self.tacetDiscordNestComboBox.addItem(self.tr("Select all"), userData="All")
-        self.tacetDiscordNestComboBox.addItem(self.tr("Select all of Mengzhou"), userData=I18nText.Mengzhou)
+        self.tacetDiscordNestComboBox.addItem([self.tr("Select all of Mengzhou")] + self.tacetDiscordNestMengzhouIcons, userData=I18nText.Mengzhou)
         for item in self.tacetDiscordNestMengzhou:
             text = self.tr("{name} - {region}").format(name=item.name, region=item.region)
             self.tacetDiscordNestComboBox.addItem(text, userData=item.id)
             self.tacetDiscordNestComboBox.setItemEnabled(self.tacetDiscordNestComboBox.count() - 1, item.enable)
-        self.tacetDiscordNestComboBox.addItem(self.tr("Select all of Lahai-Roi"), userData=I18nText.LahaiRoi)
+        self.tacetDiscordNestComboBox.addItem([self.tr("Select all of Lahai-Roi")] + self.tacetDiscordNestLahaiRoiIcons, userData=I18nText.LahaiRoi)
         for item in self.tacetDiscordNestLahaiRoi:
             self.tacetDiscordNestComboBox.addItem(f"{item.name} - {item.region}", userData=item.id)
             self.tacetDiscordNestComboBox.setItemEnabled(self.tacetDiscordNestComboBox.count() - 1, item.enable)
 
         self.nightmarePurificationCheckBox = CheckBox(self.tr("Nightmare Nest:"), self.container)
-        self.nightmarePurificationComboBox = ElidedMultiSelectionComboBox(self.container)
+        self.nightmarePurificationComboBox = MultiSelectionComboBox(self.container)
         self.nightmarePurificationComboBox.setPlaceholderText(self.tr("Not selected"))
         for item in self.nightmarePurificationList:
             self.nightmarePurificationComboBox.addItem(item.name, userData=item.id)
