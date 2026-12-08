@@ -13,10 +13,7 @@ dependencies = [
     "opencv-python (>=4.11.0.0)",
     "rapidocr (==3.5.0)",
     "onnxruntime (==1.20.0) ; extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra == 'cpu' ",
-    "onnxruntime-directml (==1.20.0) ; extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra == 'dml' and extra != 'cpu' ",
-    "onnxruntime-gpu (==1.20.0) ; extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' ",
-    "onnxruntime-gpu (==1.20.0) ; extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' ",
-    "onnxruntime-gpu (==1.20.0) ; extra == 'cu118' and extra != 'cu129' and extra != 'cu126' and extra != 'dml' and extra != 'cpu' ",
+    "onnxruntime-directml (==1.20.0) ; extra == 'cu126' or extra == 'cu129' or extra == 'cu118' or extra == 'dml' ",
     "pyside6-fluent-widgets[full] (==1.7.6)",
     "pyside6 (>=6.8.0,<7.0.0)",
     "dependency-injector (>=4.45.0,<5.0.0)",
@@ -29,7 +26,6 @@ dependencies = [
     "psutil (>=7.0.0,<8.0.0)",
     "colorlog",
     "pycaw (==20240210)",
-    "gputil",
     "omegaconf",
 ] # https://python-poetry.org/docs/dependency-specification/#extra-environment-marker
 
@@ -37,7 +33,7 @@ dependencies = [
 [project.optional-dependencies]
 cu129 = [
     "paddlepaddle-gpu (==3.2.2)",
-    "onnxruntime-gpu (==1.20.0)",
+    "onnxruntime-directml (==1.20.0)",
     "nvidia-cublas-cu12 (==12.9.0.13)",
     "nvidia-cuda-runtime-cu12 (==12.9.37)",
     "nvidia-cudnn-cu12 (==9.9.0.52)",
@@ -49,7 +45,7 @@ cu129 = [
 ]
 cu126 = [
     "paddlepaddle-gpu (==3.2.2)",
-    "onnxruntime-gpu (==1.20.0)",
+    "onnxruntime-directml (==1.20.0)",
     "nvidia-cublas-cu12 (==12.6.4.1)",
     "nvidia-cuda-runtime-cu12 (==12.6.77)",
     "nvidia-cudnn-cu12 (==9.5.1.17)",
@@ -61,7 +57,7 @@ cu126 = [
 ]
 cu118 = [
     "paddlepaddle-gpu (==3.2.2)",
-    "onnxruntime-gpu (==1.20.0)",
+    "onnxruntime-directml (==1.20.0)",
     "nvidia-cublas-cu11 (==11.11.3.6)",
     "nvidia-cuda-nvrtc-cu11 (==11.8.89)",
     "nvidia-cuda-runtime-cu11 (==11.8.89)",
@@ -92,12 +88,7 @@ onnxruntime = [
     { markers = "extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra == 'cpu'" },
 ]
 onnxruntime-directml = [
-    { markers = "extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra == 'dml' and extra != 'cpu'"},
-]
-onnxruntime-gpu = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'"},
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "onnxruntime-cu118"},
+    { markers = "extra == 'cu126' or extra == 'cu129' or extra == 'cu118' or extra == 'dml'"},
 ]
 paddlepaddle-gpu = [
     { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},

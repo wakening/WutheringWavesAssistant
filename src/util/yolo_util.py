@@ -86,7 +86,7 @@ def get_ort_providers() -> list[str]:
     providers = onnxruntime.get_available_providers()
     logger.debug("ONNX Runtime available providers: %s", providers)
     if "CUDAExecutionProvider" in providers:
-        ort_providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        ort_providers = ["CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider"]
     elif "DmlExecutionProvider" in providers:
         ort_providers = ["DmlExecutionProvider", "CPUExecutionProvider"]
     else:

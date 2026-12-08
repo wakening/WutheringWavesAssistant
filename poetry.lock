@@ -248,7 +248,7 @@ description = "Colored terminal output for Python's logging module"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "coloredlogs-15.0.1-py2.py3-none-any.whl", hash = "sha256:612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934"},
     {file = "coloredlogs-15.0.1.tar.gz", hash = "sha256:7c991aa71a4577af2f82600d8f8f3a89f936baeaf9b50a9c197da014e5bf16b0"},
@@ -559,7 +559,7 @@ description = "The FlatBuffers serialization format for Python"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "flatbuffers-25.2.10-py2.py3-none-any.whl", hash = "sha256:ebba5f4d5ea615af3f7fd70fc310636fbb2bbd1f566ac0a23d98dd412de50051"},
     {file = "flatbuffers-25.2.10.tar.gz", hash = "sha256:97e451377a41262f8d9bd4295cc836133415cc03d8cb966410a4af92eb00d26e"},
@@ -692,17 +692,6 @@ markers = "extra == \"paddleocr\""
 files = [
     {file = "future-1.0.0-py3-none-any.whl", hash = "sha256:929292d34f5872e70396626ef385ec22355a1fae8ad29e1a734c3e43f9fbc216"},
     {file = "future-1.0.0.tar.gz", hash = "sha256:bd2968309307861edae1458a4f8a4f3598c03be43b97521076aebf5d94c07b05"},
-]
-
-[[package]]
-name = "gputil"
-version = "1.4.0"
-description = "GPUtil is a Python module for getting the GPU status from NVIDA GPUs using nvidia-smi."
-optional = false
-python-versions = "*"
-groups = ["main"]
-files = [
-    {file = "GPUtil-1.4.0.tar.gz", hash = "sha256:099e52c65e512cdfa8c8763fca67f5a5c2afb63469602d5dcb4d296b3661efb9"},
 ]
 
 [[package]]
@@ -847,7 +836,7 @@ description = "Human friendly output for text interfaces using Python"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "humanfriendly-10.0-py2.py3-none-any.whl", hash = "sha256:1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477"},
     {file = "humanfriendly-10.0.tar.gz", hash = "sha256:6b0b831ce8f15f7300721aa49829fc4e83921a9a301cc7f606be6686a2288ddc"},
@@ -1093,7 +1082,7 @@ description = "Python library for arbitrary-precision floating-point arithmetic"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "mpmath-1.3.0-py3-none-any.whl", hash = "sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"},
     {file = "mpmath-1.3.0.tar.gz", hash = "sha256:7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f"},
@@ -1968,7 +1957,7 @@ description = "ONNX Runtime is a runtime accelerator for Machine Learning models
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "onnxruntime_directml-1.20.0-cp310-cp310-win_amd64.whl", hash = "sha256:c1d107d099c75a371d72ec0fd068a5692603f3780f943d23cd5888d850e8671d"},
     {file = "onnxruntime_directml-1.20.0-cp311-cp311-win_amd64.whl", hash = "sha256:3639912c3c7584824f210c24e744fc1e206a568692970119265ddad51e0252ab"},
@@ -1983,67 +1972,6 @@ numpy = ">=1.21.6"
 packaging = "*"
 protobuf = "*"
 sympy = "*"
-
-[[package]]
-name = "onnxruntime-gpu"
-version = "1.20.0"
-description = "ONNX Runtime is a runtime accelerator for Machine Learning models"
-optional = true
-python-versions = "*"
-groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
-files = [
-    {file = "onnxruntime_gpu-1.20.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:601e2acd192b4d66ed4d82a9a2fd8c1546fc3400cf9d202e36c0e5a7cef843d0"},
-    {file = "onnxruntime_gpu-1.20.0-cp310-cp310-win_amd64.whl", hash = "sha256:a493361d03b61e3a51f09b47468df02088877ee5a0e65dd9d655c21aeba364a3"},
-    {file = "onnxruntime_gpu-1.20.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6338fdfc955489b1d4329498f7f07640c000f92eae8933de293adc5f5ed480f5"},
-    {file = "onnxruntime_gpu-1.20.0-cp311-cp311-win_amd64.whl", hash = "sha256:74426ccfb0240ea1e775b0579a9fffa1fee6cd093e10696421acfdaac0fc234e"},
-    {file = "onnxruntime_gpu-1.20.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:06398420c363b7e400de98deb8bc238fcff98adafe8eeda6ff96a94e20713ac0"},
-    {file = "onnxruntime_gpu-1.20.0-cp312-cp312-win_amd64.whl", hash = "sha256:7b217354ce20911405b9599e73c9fbbfe63047a95289efe72f53e611cf1688af"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:809a6b39517186b264b3d1a14a10dc813b3dc8612eaf2f1107856e6eb5e76710"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313-win_amd64.whl", hash = "sha256:add0624b7fc5f554bf27c9220413230962900b1ff97baccbbaf51aaeb9938a59"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cbe57d92e932ef9daf6f35508abf9f5ad8d28d5b6900770fac461a3b30b99466"},
-]
-
-[package.dependencies]
-coloredlogs = "*"
-flatbuffers = "*"
-numpy = ">=1.21.6"
-packaging = "*"
-protobuf = "*"
-sympy = "*"
-
-[[package]]
-name = "onnxruntime-gpu"
-version = "1.20.0"
-description = "ONNX Runtime is a runtime accelerator for Machine Learning models"
-optional = true
-python-versions = "*"
-groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
-files = [
-    {file = "onnxruntime_gpu-1.20.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:03148c3d242ed3c1c6d5d24f96dd1320beed27c71ecfc79aa61b7cd5eac34fb9"},
-    {file = "onnxruntime_gpu-1.20.0-cp310-cp310-win_amd64.whl", hash = "sha256:4a2632d8b1cb13115eb2559dd6f5fcd097f0463c0f4dd57753f27e18ce76f59c"},
-    {file = "onnxruntime_gpu-1.20.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:df1207a61550dba7d88d7d91af2ab9bd0ddbdacd8234fbb63f69d79ea9e88786"},
-    {file = "onnxruntime_gpu-1.20.0-cp311-cp311-win_amd64.whl", hash = "sha256:f83be6e4f60d05e3e1b9b2c7e187463d95f48c6a9816213db0dad08f1b9dc790"},
-    {file = "onnxruntime_gpu-1.20.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:46b852e7840c2f1f31de67299b93ef01c9f2a8b545adcc1290b8cf2aefc3863a"},
-    {file = "onnxruntime_gpu-1.20.0-cp312-cp312-win_amd64.whl", hash = "sha256:8b3b58aa272bbea79d0dba9c2702dcc4261624368d0792105a666ffeb222d69b"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a7fe88b0182449395e734eceaab17dfbd432d113ee37ff78be604387b163cc43"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313-win_amd64.whl", hash = "sha256:8719802a164fef4a3ad5cb9ff14c01b512bfa7fe7d0beadda75f3f21185632cc"},
-    {file = "onnxruntime_gpu-1.20.0-cp313-cp313t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:94ae37775008f14c0b2393e10bb9419c614b4b120a014dbc7fc2e475beefd3be"},
-]
-
-[package.dependencies]
-coloredlogs = "*"
-flatbuffers = "*"
-numpy = ">=1.21.6"
-packaging = "*"
-protobuf = "*"
-sympy = "*"
-
-[package.source]
-type = "legacy"
-url = "https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-11/pypi/simple"
-reference = "onnxruntime-cu118"
 
 [[package]]
 name = "opencv-contrib-python"
@@ -2123,7 +2051,7 @@ description = "Core utilities for Python packages"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"paddleocr\" or extra == \"dev\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"paddleocr\" or extra == \"dev\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "packaging-24.2-py3-none-any.whl", hash = "sha256:09abb1bccd265c01f4a3aa3f7a7db064b36514d2cba19a2f694fe6150451a759"},
     {file = "packaging-24.2.tar.gz", hash = "sha256:c228a6dc5e932d346bc5739379109d49e8853dd8223571c7c5b55260edc0b97f"},
@@ -2592,7 +2520,7 @@ description = ""
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
 files = [
     {file = "protobuf-6.30.1-cp310-abi3-win32.whl", hash = "sha256:ba0706f948d0195f5cac504da156d88174e03218d9364ab40d903788c1903d7e"},
     {file = "protobuf-6.30.1-cp310-abi3-win_amd64.whl", hash = "sha256:ed484f9ddd47f0f1bf0648806cccdb4fe2fb6b19820f9b79a5adf5dcfd1b8c5f"},
@@ -6438,7 +6366,7 @@ description = "A python implementation of GNU readline."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "sys_platform == \"win32\" and (extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\")"
+markers = "sys_platform == \"win32\" and (extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\")"
 files = [
     {file = "pyreadline3-3.5.4-py3-none-any.whl", hash = "sha256:eaf8e6cc3c49bcccf145fc6067ba8643d1df34d604a1ec0eccbf7a18e6d3fae6"},
     {file = "pyreadline3-3.5.4.tar.gz", hash = "sha256:8d57d53039a1c75adba8e50dd3d992b28143480816187ea5efbd5c78e6c885b7"},
@@ -7152,7 +7080,7 @@ description = "Computer algebra system (CAS) in Python"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra == \"dml\" and extra != \"cpu\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu129\" and extra != \"cu126\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
 files = [
     {file = "sympy-1.13.3-py3-none-any.whl", hash = "sha256:54612cf55a62755ee71824ce692986f23c88ffa77207b30c1368eda4a7060f73"},
     {file = "sympy-1.13.3.tar.gz", hash = "sha256:b27fd2c6530e0ab39e275fc9b683895367e51d5da91baa8d3d64db2565fec4d9"},
@@ -7402,9 +7330,9 @@ files = [
 
 [extras]
 cpu = ["onnxruntime"]
-cu118 = ["nvidia-cublas-cu11", "nvidia-cuda-nvrtc-cu11", "nvidia-cuda-runtime-cu11", "nvidia-cudnn-cu11", "nvidia-cufft-cu11", "nvidia-curand-cu11", "nvidia-cusolver-cu11", "nvidia-cusparse-cu11", "onnxruntime-gpu", "paddlepaddle-gpu"]
-cu126 = ["nvidia-cublas-cu12", "nvidia-cuda-runtime-cu12", "nvidia-cudnn-cu12", "nvidia-cufft-cu12", "nvidia-curand-cu12", "nvidia-cusolver-cu12", "nvidia-cusparse-cu12", "nvidia-nvjitlink-cu12", "onnxruntime-gpu", "paddlepaddle-gpu"]
-cu129 = ["nvidia-cublas-cu12", "nvidia-cuda-runtime-cu12", "nvidia-cudnn-cu12", "nvidia-cufft-cu12", "nvidia-curand-cu12", "nvidia-cusolver-cu12", "nvidia-cusparse-cu12", "nvidia-nvjitlink-cu12", "onnxruntime-gpu", "paddlepaddle-gpu"]
+cu118 = ["nvidia-cublas-cu11", "nvidia-cuda-nvrtc-cu11", "nvidia-cuda-runtime-cu11", "nvidia-cudnn-cu11", "nvidia-cufft-cu11", "nvidia-curand-cu11", "nvidia-cusolver-cu11", "nvidia-cusparse-cu11", "onnxruntime-directml", "paddlepaddle-gpu"]
+cu126 = ["nvidia-cublas-cu12", "nvidia-cuda-runtime-cu12", "nvidia-cudnn-cu12", "nvidia-cufft-cu12", "nvidia-curand-cu12", "nvidia-cusolver-cu12", "nvidia-cusparse-cu12", "nvidia-nvjitlink-cu12", "onnxruntime-directml", "paddlepaddle-gpu"]
+cu129 = ["nvidia-cublas-cu12", "nvidia-cuda-runtime-cu12", "nvidia-cudnn-cu12", "nvidia-cufft-cu12", "nvidia-curand-cu12", "nvidia-cusolver-cu12", "nvidia-cusparse-cu12", "nvidia-nvjitlink-cu12", "onnxruntime-directml", "paddlepaddle-gpu"]
 dev = ["matplotlib", "pytest", "python-dotenv"]
 dml = ["onnxruntime-directml"]
 paddleocr = ["paddleocr"]
@@ -7412,4 +7340,4 @@ paddleocr = ["paddleocr"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.13"
-content-hash = "d01d484079869b81ea9c11f68c50f19c0f65b89bf00829377be4db4b8a8c8839"
+content-hash = "274102b421c5669095714a89c596f96161041c512a26cefd77c4fe8f8210979f"
