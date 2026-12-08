@@ -27,7 +27,6 @@ from src.gui.common.style_sheet import StyleSheet
 from src.gui.common.task import TaskId, BaseTask, ValidationResult
 from src.gui.components.my_check_box import IconListComboBox, IconListMultiSelectionComboBox
 from src.gui.components.my_scroll_area import MyScrollArea
-from src.gui.components.widgets.combo_box import MultiSelectionComboBox
 from src.gui.components.widgets.tree_combo_box import TreeComboBox
 
 logger = logging.getLogger(__name__)
@@ -115,46 +114,6 @@ class QResonator:
     tacetDiscordNest: list[str]
     nightmarePurification: list[str]
     enable: bool
-
-
-# class ElidedMultiSelectionComboBox(MultiSelectionComboBox):
-#
-#     def __init__(self, parent=None):
-#         super().__init__(parent=parent)
-#         # Expanding：宽度由外部布局决定并占满可用空间，但尺寸提示是常量，
-#         # 显示文本永远不会反过来改变宽度（Expanding 换成 Preferred 就是固定 180 宽）。
-#         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-#         self.setMinimumWidth(160)
-#
-#     # 关键：把尺寸提示钉死，setText 再怎么变都不会让布局重新算宽度
-#     def sizeHint(self):
-#         return QSize(180, super().sizeHint().height())
-#
-#     def minimumSizeHint(self):
-#         return QSize(120, super().minimumSizeHint().height())
-#
-#     def _elided(self, text):
-#         # 右侧箭头画在 width()-22 处、宽 10，留 50 左右空间即可
-#         return self.fontMetrics().elidedText(text, Qt.ElideRight, max(0, self.width() - 50))
-#
-#     def _updateDisplayText(self):
-#         """文本模式下按当前宽度做省略显示（占位符同样省略，避免空选时溢出）"""
-#         if self._selectedIndices:
-#             self._updateTextState(False)
-#             full = ", ".join(self.selectedTexts())
-#         else:
-#             self._updateTextState(True)
-#             full = self._placeholderText or ""
-#
-#         text = self._elided(full)
-#         # 文本没变就别 setText：QPushButton.setText 即使内容相同也会 updateGeometry()
-#         if text != self.text():
-#             self.setText(text)
-#
-#     def resizeEvent(self, e):
-#         super().resizeEvent(e)
-#         if hasattr(self, "_selectedIndices"):
-#             self._updateDisplay()
 
 
 class DailyTask(BaseTask):

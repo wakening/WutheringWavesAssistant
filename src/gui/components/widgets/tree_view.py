@@ -62,7 +62,14 @@ class TreeItemDelegate(QStyledItemDelegate):
 
     def paint(self, painter, option, index):
         painter.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
-        super().paint(painter, option, index)
+        # The style paints the decoration with QIcon.Selected mode for the selected
+        # row, and Qt synthesizes a highlight-tinted pixmap for that mode. Colourful
+        # icons therefore look washed out/grey as soon as their row is selected.
+        # Paint the row as unselected so the icon keeps its normal colours; the
+        # selection feedback is drawn by this delegate below.
+        styleOption = QStyleOptionViewItem(option)
+        styleOption.state &= ~QStyle.State_Selected
+        super().paint(painter, styleOption, index)
 
         if index.data(Qt.CheckStateRole) is not None:
             self._drawCheckBox(painter, option, index)

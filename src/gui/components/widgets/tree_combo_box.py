@@ -9,7 +9,7 @@ from PySide6.QtCore import (
     QPoint, QPointF, QParallelAnimationGroup, QPersistentModelIndex, QPropertyAnimation, QRect,
     QRectF, Qt, Signal,
 )
-from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter, QPalette, QStandardItem, QStandardItemModel, QTextLayout, QTextOption
+from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter, QPalette, QPen, QStandardItem, QStandardItemModel, QTextLayout, QTextOption
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -150,6 +150,40 @@ class _MultiLeafModel(_LeafOnlyModel):
         if role == Qt.ItemDataRole.CheckStateRole and index.isValid() and self.hasChildren(index):
             return False  # Parent checkboxes are handled by the view's click/keyboard events.
         return super().setData(index, value, role)
+
+
+class _TreeComboPopup(QFrame):
+    """Frameless, translucent popup that draws its own rounded background.
+
+    A plain Qt.Popup window erases itself with the palette window colour, which
+    leaves a square layer behind the rounded stylesheet background. The window is
+    therefore translucent and painted here, because QFrame's stylesheet background
+    is not painted for translucent windows. The colours mirror
+    ``qss/{light,dark}/combo_box.qss``.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent, Qt.WindowType.Popup)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setWindowFlags(
+            Qt.WindowType.Popup
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.NoDropShadowWindowHint
+        )
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        if isDarkTheme():
+            background = QColor(43, 43, 43)
+            border = QColor(255, 255, 255, 41)
+        else:
+            background = QColor(255, 255, 255)
+            border = QColor(0, 0, 0, 46)
+        painter.setPen(QPen(border, 1))
+        painter.setBrush(background)
+        painter.drawRoundedRect(rect, 7, 7)
 
 
 class TreeComboBox(QPushButton):
@@ -424,7 +458,7 @@ class TreeComboBox(QPushButton):
             self.style().polish(self)
 
     def _createPopup(self):
-        self._popup = QFrame(self, Qt.WindowType.Popup)
+        self._popup = _TreeComboPopup(self)
         self._popup.setObjectName("treeComboPopup")
         # FluentStyleSheet.COMBO_BOX.apply(self._popup)
         StyleSheet.COMBO_BOX.apply(self._popup)
