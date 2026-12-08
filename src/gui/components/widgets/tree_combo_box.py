@@ -62,7 +62,10 @@ class _SearchTreeDelegate(TreeItemDelegate):
         # Keep the QSS padding and checkbox spacing, but paint the text ourselves.
         # Avoid re-entering QStyleSheetStyle during a Python paint callback;
         # the native delegate still draws the row, icon and checkbox normally.
-        offset = 66 if index.data(Qt.ItemDataRole.CheckStateRole) is not None else 20
+        # The checkbox adds about one indicator plus spacing (≈26px), the icon
+        # another 24px.  A larger checkbox offset leaves a visible gap between
+        # the icon and the label on checkbox rows.
+        offset = 46 if index.data(Qt.ItemDataRole.CheckStateRole) is not None else 20
         icon = index.data(Qt.ItemDataRole.DecorationRole)
         if isinstance(icon, QIcon) and not icon.isNull():
             offset += 24
