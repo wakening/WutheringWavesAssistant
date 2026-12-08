@@ -31,6 +31,15 @@ qfluentwidgets 自带的 ``ComboBox`` 用 ``QAction`` 表示每一项，而 ``QA
         userData="b",
     )
 
+多选版本（行首复选框保留，点击不关闭菜单）::
+
+    from src.gui.components.my_check_box import IconListMultiSelectionComboBox
+
+    multi = IconListMultiSelectionComboBox(parent)
+    multi.addItem([icon1, "主文本", icon2, "附加文本"], userData="a")
+    multi.selectionChanged.connect(...)       # 原有信号不变
+    multi.setSelectedIndices({0, 2})
+
 ``icons`` 参数也接受单个 ``QIcon`` / ``FluentIcon`` / 图片路径字符串，方便兼容旧写法。
 ``addItem`` 的第一个参数如果传 list/tuple，会直接当作「段」列表处理。
 
@@ -44,19 +53,28 @@ from __future__ import annotations
 from typing import Sequence, Union
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter
+from PySide6.QtGui import QColor, QIcon, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QWidget
 
 from qfluentwidgets import (
     ComboBox,
     FluentIconBase,
+    MenuItemDelegate,
     MenuAnimationType,
     isDarkTheme,
     setFont,
+    themeColor,
 )
+from qfluentwidgets.components.widgets.check_box import CheckBoxIcon
 from qfluentwidgets.components.widgets.combo_box import ComboBoxMenu, ComboItem
 
-__all__ = ["IconListComboBox", "IconComboItem"]
+from src.gui.components.widgets.combo_box import MultiSelectionComboBox
+
+__all__ = [
+    "IconListComboBox",
+    "IconComboItem",
+    "IconListMultiSelectionComboBox",
+]
 
 # 与 qfluentwidgets 的 ComboBox 样式保持一致：padding: 5px 31px 6px 11px
 _LEFT_PADDING = 11
@@ -72,6 +90,12 @@ _ROW_V_MARGIN = 5          # 下拉行上下留白
 _MIN_ROW_HEIGHT = 33       # 和 qfluentwidgets 菜单项高度一致
 # qfluentwidgets 的 MenuActionListWidget QSS 里 #comboListWidget::item 有 margin-top: 4px
 _ITEM_MARGIN_TOP = 4
+
+# 多选下拉框：行首的复选框
+_CHECKBOX_SIZE = 18
+_CHECKBOX_LEFT = 2
+_CHECKBOX_GAP = 10
+_MULTI_ITEM_HEIGHT = 36
 
 
 def _as_icon(value) -> QIcon:
@@ -288,6 +312,27 @@ def _paint_text(painter: QPainter, rect: QRectF, text: str, color: QColor):
     painter.drawText(QPointF(rect.left(), baseline), text)
 
 
+def _paint_checkbox(painter: QPainter, rect: QRectF, checked: bool):
+    """画一个和 qfluentwidgets CheckBox 风格一致的复选框。"""
+    dark = isDarkTheme()
+
+    if checked:
+        border_color = themeColor()
+        background = themeColor()
+    else:
+        border_color = (
+            QColor(255, 255, 255, 141) if dark else QColor(0, 0, 0, 122)
+        )
+        background = QColor(0, 0, 0, 26) if dark else QColor(0, 0, 0, 6)
+
+    painter.setPen(QPen(border_color, 1.5))
+    painter.setBrush(background)
+    painter.drawRoundedRect(rect, 4.5, 4.5)
+
+    if checked:
+        CheckBoxIcon.ACCEPT.render(painter, rect)
+
+
 def _paint_parts(
     painter: QPainter,
     parts: Sequence[_RowPart],
@@ -384,6 +429,69 @@ class _IconTextRow(QWidget):
             _ROW_H_MARGIN,
             0,
             max(0, self.width() - 2 * _ROW_H_MARGIN),
+            self.height(),
+        )
+        _paint_parts(
+            painter,
+            self._parts,
+            rect,
+            self._icon_size,
+            Qt.GlobalColor.white if isDarkTheme() else Qt.GlobalColor.black,
+        )
+
+
+class _CheckableIconTextRow(_IconTextRow):
+    """多选下拉框的一行：前面复选框，后面是图标/文本段。"""
+
+    def __init__(
+        self,
+        parts: Sequence[_RowPart],
+        icon_size: QSize,
+        checked: bool = False,
+        parent=None,
+    ):
+        super().__init__(parts, icon_size, parent)
+        self._checked = bool(checked)
+        self._parts_left = _CHECKBOX_LEFT + _CHECKBOX_SIZE + _CHECKBOX_GAP
+
+    def isChecked(self) -> bool:
+        return self._checked
+
+    def setChecked(self, checked: bool):
+        checked = bool(checked)
+        if checked != self._checked:
+            self._checked = checked
+            self.update()
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        # 父类宽度是 左右各 12，多选行左边改成复选框
+        width = hint.width() - _ROW_H_MARGIN + self._parts_left
+        return QSize(max(1, width), hint.height())
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        if not self.isEnabled():
+            painter.setOpacity(0.36)
+
+        checkbox_rect = QRectF(
+            _CHECKBOX_LEFT,
+            (self.height() - _CHECKBOX_SIZE) / 2.0,
+            _CHECKBOX_SIZE,
+            _CHECKBOX_SIZE,
+        )
+        _paint_checkbox(painter, checkbox_rect, self._checked)
+
+        rect = QRectF(
+            self._parts_left,
+            0,
+            max(0, self.width() - self._parts_left - _ROW_H_MARGIN),
             self.height(),
         )
         _paint_parts(
@@ -796,3 +904,375 @@ class IconListComboBox(ComboBox):
             max(hint.width(), 80 + _LEFT_PADDING + _RIGHT_PADDING + content_width),
             max(hint.height(), self.sizeHint().height()),
         )
+
+
+class IconListMultiSelectionComboBox(MultiSelectionComboBox):
+    """MultiSelectionComboBox 的增强版：行首复选框保留，后面支持 parts。
+
+    - 复选框仍然由本组件自己绘制，点击整行切换选中状态，菜单不会关闭；
+    - 复选框后面的内容支持 ``[图标, "文本", 图标, "文本", ...]`` 自由组合；
+    - ``selectionChanged`` / ``selectedTextChanged`` / ``selectedIndices()`` /
+      ``setSelectedIndices()`` 等原有接口保持不变；
+    - 收起后的按钮也会按选中项画图标 + 文本，多个选中项之间仍然用逗号连接。
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+        self._display_text = ""
+        QPushButton.setIconSize(self, QSize(20, 20))
+
+    # ------------------------------------------------------------------ paint
+    def setText(self, text: str):
+        """让 QPushButton 自己不画文本，收起状态由 paintEvent 统一画 parts。"""
+        self._display_text = text or ""
+        QPushButton.setText(self, "")
+        self.updateGeometry()
+        self.update()
+
+    def text(self) -> str:
+        return getattr(self, "_display_text", "")
+
+    def _display_parts(self) -> list[_RowPart]:
+        if not hasattr(self, "_selectedIndices"):
+            return []
+        if getattr(self, "_chipsMode", False):
+            return []
+        if self.property("isPlaceholderText") or not self._selectedIndices:
+            return []
+
+        parts: list[_RowPart] = []
+        first = True
+        for index in self._selectedIndices:
+            if not 0 <= index < len(self.items):
+                continue
+            if not first:
+                # 尽量贴着上一个文本段放逗号，效果接近原来的 ", ".join()
+                if parts and not parts[-1].is_icon:
+                    parts[-1] = _RowPart(text=f"{parts[-1].text or ''}, ")
+                else:
+                    parts.append(_RowPart(text=", "))
+            parts.extend(_item_parts(self.items[index]))
+            first = False
+
+        return parts
+
+    def paintEvent(self, event):
+        # 背景、边框、右侧箭头仍然交给原 MultiSelectionComboBox
+        super().paintEvent(event)
+
+        if getattr(self, "_chipsMode", False):
+            return
+
+        painter = QPainter(self)
+        painter.setRenderHints(
+            QPainter.RenderHint.Antialiasing
+            | QPainter.RenderHint.TextAntialiasing
+            | QPainter.RenderHint.SmoothPixmapTransform
+        )
+
+        if not self.isEnabled():
+            painter.setOpacity(0.36)
+
+        left = _BORDER + _LEFT_PADDING
+        top = _BORDER + _TOP_PADDING
+        content_height = max(0, self.height() - top - _BOTTOM_PADDING - _BORDER)
+        content_right = self.width() - _RIGHT_PADDING - _BORDER
+        content_rect = QRectF(
+            left,
+            top,
+            max(0, content_right - left),
+            content_height,
+        )
+
+        color = QColor(255, 255, 255) if isDarkTheme() else QColor(0, 0, 0)
+        if self.property("isPlaceholderText"):
+            color.setAlpha(155)
+        elif self.isPressed:
+            color.setAlpha(161)
+
+        parts = self._display_parts()
+        if parts:
+            _paint_parts(painter, parts, content_rect, self.iconSize(), color)
+        elif getattr(self, "_display_text", ""):
+            _paint_text(painter, content_rect, self._display_text, color)
+
+    def sizeHint(self) -> QSize:
+        base = super().sizeHint()
+        if not hasattr(self, "_selectedIndices"):
+            return base
+
+        metrics = self.fontMetrics()
+        parts = self._display_parts()
+        if parts:
+            content_width = _parts_width(parts, self.iconSize(), metrics)
+        else:
+            content_width = metrics.horizontalAdvance(
+                getattr(self, "_display_text", "")
+            )
+
+        width = (
+            _LEFT_PADDING
+            + _RIGHT_PADDING
+            + 2 * _BORDER
+            + content_width
+        )
+        height = max(
+            base.height(),
+            self.iconSize().height()
+            + _TOP_PADDING
+            + _BOTTOM_PADDING
+            + 2 * _BORDER,
+            metrics.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
+        )
+
+        return QSize(max(base.width(), width), max(1, height))
+
+    def minimumSizeHint(self) -> QSize:
+        hint = super().minimumSizeHint()
+        return QSize(
+            max(hint.width(), 80),
+            max(hint.height(), self.sizeHint().height()),
+        )
+
+    # ------------------------------------------------------------------ items
+    def addItem(
+        self,
+        text: str | Sequence | None = None,
+        icons: Union[QIcon, Sequence[QIcon], None] = None,
+        userData=None,
+        isEnabled: bool = True,
+        *,
+        icon: Union[QIcon, Sequence[QIcon], None] = None,
+        parts: Sequence | None = None,
+    ):
+        if icon is not None and icons is None:
+            icons = icon
+
+        if _is_part_sequence(text):
+            if parts is None:
+                parts = text
+            text = None
+
+        self.items.append(
+            IconComboItem(
+                text=text,
+                icons=icons,
+                userData=userData,
+                isEnabled=isEnabled,
+                parts=parts,
+            )
+        )
+
+    def insertItem(
+        self,
+        index: int,
+        text: str | Sequence | None = None,
+        icons: Union[QIcon, Sequence[QIcon], None] = None,
+        userData=None,
+        isEnabled: bool = True,
+        *,
+        icon: Union[QIcon, Sequence[QIcon], None] = None,
+        parts: Sequence | None = None,
+    ):
+        if icon is not None and icons is None:
+            icons = icon
+
+        if _is_part_sequence(text):
+            if parts is None:
+                parts = text
+            text = None
+
+        self.items.insert(
+            index,
+            IconComboItem(
+                text=text,
+                icons=icons,
+                userData=userData,
+                isEnabled=isEnabled,
+                parts=parts,
+            ),
+        )
+        self._selectedIndices = {
+            i + 1 if i >= index else i for i in self._selectedIndices
+        }
+        self._updateDisplay()
+
+        if self.dropMenu is not None:
+            self._closeComboMenu()
+
+    def itemParts(self, index: int) -> list:
+        """返回某个选项的「段」列表（QIcon 或 str）。"""
+        if not 0 <= index < len(self.items):
+            return []
+
+        return [
+            part.icon if part.is_icon else part.text
+            for part in _item_parts(self.items[index])
+        ]
+
+    def setItemParts(self, index: int, parts: Sequence):
+        """替换某个选项的完整「段」列表。"""
+        if not 0 <= index < len(self.items):
+            return
+
+        item = self.items[index]
+        normalized = _normalize_parts(parts)
+        item.parts = normalized
+        item.icons = [part.icon for part in normalized if part.is_icon]
+        item.icon = item.icons[0] if item.icons else None
+        item.text = _main_text(normalized)
+        self._updateDisplay()
+
+        if self.dropMenu is not None:
+            self._closeComboMenu()
+
+    def itemIcons(self, index: int) -> list[QIcon]:
+        """返回某个选项里的所有图标（按出现顺序）。"""
+        if not 0 <= index < len(self.items):
+            return []
+
+        icons = getattr(self.items[index], "icons", None)
+        if icons is not None:
+            return list(icons)
+
+        icon = getattr(self.items[index], "icon", QIcon())
+        if isinstance(icon, QIcon) and not icon.isNull():
+            return [icon]
+        return []
+
+    def setItemIcons(self, index: int, icons: Union[QIcon, Sequence[QIcon], None]):
+        """替换图标；图标会被放到所有文本段前面。"""
+        if not 0 <= index < len(self.items):
+            return
+
+        item = self.items[index]
+        text_parts = [part for part in _item_parts(item) if not part.is_icon]
+        normalized = _normalize_icons(icons)
+        item.parts = [_RowPart(icon=icon) for icon in normalized] + text_parts
+        item.icons = normalized
+        item.icon = normalized[0] if normalized else None
+        self._updateDisplay()
+
+        if self.dropMenu is not None:
+            self._closeComboMenu()
+
+    def setItemEnabled(self, index: int, isEnabled: bool):
+        if not 0 <= index < len(self.items):
+            return
+        self.items[index].isEnabled = bool(isEnabled)
+        if self.dropMenu is not None:
+            self._closeComboMenu()
+
+    def setSelectedIndices(self, indices: set[int]):
+        super().setSelectedIndices(indices)
+        self._sync_menu_rows()
+
+    # ------------------------------------------------------------------ menu
+    def _createComboMenu(self):
+        menu = super()._createComboMenu()
+        # 复选框由 _CheckableIconTextRow 自己画，菜单 delegate 只负责
+        # hover / 选中背景，避免和原来的 CheckBoxMenuItemDelegate 画两遍。
+        menu.view.setItemDelegate(MenuItemDelegate())
+        return menu
+
+    def _showComboMenu(self):
+        if not self.items:
+            return
+
+        menu = self._createComboMenu()
+
+        icon_size = self.iconSize()
+        item_height = max(
+            _MULTI_ITEM_HEIGHT,
+            icon_size.height() + 2 * _ROW_V_MARGIN,
+            self.fontMetrics().height() + 2 * _ROW_V_MARGIN,
+            _CHECKBOX_SIZE + 2 * _ROW_V_MARGIN,
+        )
+        # 多选菜单的 objectName 是 multiSelectComboListWidget，没有单选框那边的
+        # #comboListWidget::item { margin-top: 4px }，所以控件直接占满 item 高度。
+        row_height = max(1, item_height)
+        menu.setItemHeight(item_height)
+
+        for index, item in enumerate(self.items):
+            row = _CheckableIconTextRow(
+                _item_parts(item),
+                icon_size,
+                checked=index in self._selectedIndices,
+            )
+            row.setFixedHeight(row_height)
+            row.setEnabled(item.isEnabled)
+            row.resize(row.sizeHint())
+
+            menu.addWidget(
+                row,
+                selectable=True,
+                onClick=lambda _checked=False, i=index: self._toggle_index(i),
+            )
+
+            list_item = menu.view.item(menu.view.count() - 1)
+            if list_item is not None:
+                list_item.setSizeHint(
+                    QSize(list_item.sizeHint().width(), item_height)
+                )
+                if not item.isEnabled:
+                    list_item.setFlags(Qt.NoItemFlags)
+
+        if menu.view.width() < self.width():
+            menu.view.setMinimumWidth(self.width())
+            menu.adjustSize()
+
+        menu.setMaxVisibleItems(self.maxVisibleItems())
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.closedSignal.connect(self._onDropMenuClosed)
+        self.dropMenu = menu
+
+        x = (
+            -menu.width() // 2
+            + menu.layout().contentsMargins().left()
+            + self.width() // 2
+        )
+        pos_down = self.mapToGlobal(QPoint(x, self.height()))
+        height_down = menu.view.heightForAnimation(
+            pos_down, MenuAnimationType.DROP_DOWN
+        )
+
+        pos_up = self.mapToGlobal(QPoint(x, 0))
+        height_up = menu.view.heightForAnimation(pos_up, MenuAnimationType.PULL_UP)
+
+        if height_down >= height_up:
+            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
+            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
+        else:
+            menu.view.adjustSize(pos_up, MenuAnimationType.PULL_UP)
+            menu.exec(pos_up, aniType=MenuAnimationType.PULL_UP)
+
+    def _toggle_index(self, index: int):
+        if not 0 <= index < len(self.items) or not self.items[index].isEnabled:
+            return
+
+        if index in self._selectedIndices:
+            self._selectedIndices.discard(index)
+        else:
+            self._selectedIndices.add(index)
+
+        self._updateDisplay()
+        self._sync_menu_rows()
+        self.selectionChanged.emit(self._selectedIndices)
+        self.selectedTextChanged.emit(self.selectedTexts())
+
+    def _sync_menu_rows(self):
+        if self.dropMenu is None:
+            return
+
+        try:
+            view = self.dropMenu.view
+        except RuntimeError:
+            # 菜单已经因为 WA_DeleteOnClose 被销毁
+            self.dropMenu = None
+            return
+
+        for index in range(min(len(self.items), view.count())):
+            row = view.itemWidget(view.item(index))
+            if isinstance(row, _CheckableIconTextRow):
+                row.setChecked(index in self._selectedIndices)
+
