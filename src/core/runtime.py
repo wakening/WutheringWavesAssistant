@@ -209,17 +209,24 @@ class DailyRuntimeConfig:
         self.fallenGraveNightmareNest: bool = _all or I18nText.FallenGraveNightmareNest in nests
 
     def __init_tacetDiscordNest(self):
+        nests = self._cfg.tacetDiscordNest or []
+        if isinstance(nests, list):
+            pass
+        elif isinstance(nests, str):
+            nests = [nests]
+        else:
+            nests = []
         _all = "All"
-        self.simulacrumNexusTacetDiscordNest: bool = self._cfg.tacetDiscordNest in [
-            _all, I18nText.Mengzhou, I18nText.SimulacrumNexusTacetDiscordNest]
-        self.southernYuanHillsTacetDiscordNest: bool = self._cfg.tacetDiscordNest in [
-            _all, I18nText.Mengzhou, I18nText.SouthernYuanHillsTacetDiscordNest]
-        self.starblindCrashsiteTacetDiscordNest: bool = self._cfg.tacetDiscordNest in [
-            _all, I18nText.LahaiRoi, I18nText.StarblindCrashsiteTacetDiscordNest]
-        self.rebirthUplandsTacetDiscordNest: bool = self._cfg.tacetDiscordNest in [
-            _all, I18nText.LahaiRoi, I18nText.RebirthUplandsTacetDiscordNest]
-        self.stagnantRunTacetDiscordNest: bool = self._cfg.tacetDiscordNest in [
-            _all, I18nText.LahaiRoi, I18nText.StagnantRunTacetDiscordNest]
+        self.simulacrumNexusTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.Mengzhou, I18nText.SimulacrumNexusTacetDiscordNest])
+        self.southernYuanHillsTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.Mengzhou, I18nText.SouthernYuanHillsTacetDiscordNest])
+        self.starblindCrashsiteTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.LahaiRoi, I18nText.StarblindCrashsiteTacetDiscordNest])
+        self.rebirthUplandsTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.LahaiRoi, I18nText.RebirthUplandsTacetDiscordNest])
+        self.stagnantRunTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.LahaiRoi, I18nText.StagnantRunTacetDiscordNest])
 
     def __repr__(self):
         return f"{self.__class__.__name__}({self.__dict__})"

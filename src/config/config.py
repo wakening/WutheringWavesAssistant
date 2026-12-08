@@ -94,7 +94,7 @@ class DailyConfig(ConfigBase):
     bossChallengeOpen: bool | None = None
     nightmarePurification: str | list[str] | None = None
     nightmarePurificationOpen: bool | None = None
-    tacetDiscordNest: str | None = None
+    tacetDiscordNest: str | list[str] | None = None
     tacetDiscordNestOpen: bool | None = None
     activity: str | None = None
     activityOpen: bool | None = None

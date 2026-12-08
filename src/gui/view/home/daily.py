@@ -27,6 +27,7 @@ from src.gui.common.style_sheet import StyleSheet
 from src.gui.common.task import TaskId, BaseTask, ValidationResult
 from src.gui.components.my_check_box import IconListComboBox, IconListMultiSelectionComboBox
 from src.gui.components.my_scroll_area import MyScrollArea
+from src.gui.components.my_tree_combo_box import IconTreeCoalescingMultiSelectionComboBox, IconTreeComboBox
 from src.gui.components.widgets.tree_combo_box import TreeComboBox
 
 logger = logging.getLogger(__name__)
@@ -1814,26 +1815,39 @@ class DailyWidget(MyScrollArea):
             self.bossChallengeComboBox.setItemEnabled(self.bossChallengeComboBox.count() - 1, item.enable)
 
         self.tacetDiscordNestCheckBox = CheckBox(self.tr("Tacet Discord Nest:"), self.container)
-        self.tacetDiscordNestComboBox = IconListComboBox(self.container)
+        self.tacetDiscordNestComboBox = IconTreeCoalescingMultiSelectionComboBox(self.container)
+        self.tacetDiscordNestComboBox.setChipsMode(False)
         self.tacetDiscordNestComboBox.installEventFilter(ToolTipFilter(self.tacetDiscordNestComboBox))
         self.tacetDiscordNestComboBox.setToolTip(self.tr("All nests in the same region drop the same Echoes"))
-        self.tacetDiscordNestComboBox.addItem(self.tr("Not selected"), userData=None)
-        self.tacetDiscordNestComboBox.addItem(self.tr("Select all"), userData="All")
-        self.tacetDiscordNestComboBox.addItem([self.tr("Select all of Mengzhou")] + self.tacetDiscordNestMengzhouIcons, userData=I18nText.Mengzhou)
+        self.tacetDiscordNestComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.tacetDiscordNestNodes: dict[str, QModelIndex] = {}
+        # 根节点
+        tacetDiscordNestAllModelIndex = self.tacetDiscordNestComboBox.addItem(self.tr("Select all"), userData="All")
+        self.tacetDiscordNestNodes["All"] = tacetDiscordNestAllModelIndex
+        # 梦州节点树
+        tacetDiscordNestMengzhouModelIndex = self.tacetDiscordNestComboBox.addItem([self.mengzhou] + self.tacetDiscordNestMengzhouIcons, userData=I18nText.Mengzhou, parent=tacetDiscordNestAllModelIndex, displayText=self.mengzhou)
+        self.tacetDiscordNestNodes[I18nText.Mengzhou] = tacetDiscordNestMengzhouModelIndex
         for item in self.tacetDiscordNestMengzhou:
-            text = self.tr("{name} - {region}").format(name=item.name, region=item.region)
-            self.tacetDiscordNestComboBox.addItem(text, userData=item.id)
-            self.tacetDiscordNestComboBox.setItemEnabled(self.tacetDiscordNestComboBox.count() - 1, item.enable)
-        self.tacetDiscordNestComboBox.addItem([self.tr("Select all of Lahai-Roi")] + self.tacetDiscordNestLahaiRoiIcons, userData=I18nText.LahaiRoi)
+            mi = self.tacetDiscordNestComboBox.addItem(item.name, userData=item.id, parent=tacetDiscordNestMengzhouModelIndex)
+            self.tacetDiscordNestNodes[item.id] = mi
+        # 拉海洛节点树
+        tacetDiscordNestLahaiRoiModelIndex = self.tacetDiscordNestComboBox.addItem([self.lahaiRoi] + self.tacetDiscordNestLahaiRoiIcons, userData=I18nText.LahaiRoi, parent=tacetDiscordNestAllModelIndex, displayText=self.lahaiRoi)
+        self.tacetDiscordNestNodes[I18nText.LahaiRoi] = tacetDiscordNestLahaiRoiModelIndex
         for item in self.tacetDiscordNestLahaiRoi:
-            self.tacetDiscordNestComboBox.addItem(f"{item.name} - {item.region}", userData=item.id)
-            self.tacetDiscordNestComboBox.setItemEnabled(self.tacetDiscordNestComboBox.count() - 1, item.enable)
+            mi = self.tacetDiscordNestComboBox.addItem(item.name, userData=item.id, parent=tacetDiscordNestLahaiRoiModelIndex)
+            self.tacetDiscordNestNodes[item.id] = mi
 
         self.nightmarePurificationCheckBox = CheckBox(self.tr("Nightmare Nest:"), self.container)
-        self.nightmarePurificationComboBox = IconListMultiSelectionComboBox(self.container)
+        self.nightmarePurificationComboBox = IconTreeCoalescingMultiSelectionComboBox(self.container)
+        self.nightmarePurificationComboBox.setChipsMode(False)
         self.nightmarePurificationComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.nightmarePurificationNodes: dict[str, QModelIndex] = {}
+        # 根节点
+        nightmarePurificationAllModelIndex = self.nightmarePurificationComboBox.addItem(self.tr("Select all"), userData="All")
+        self.nightmarePurificationNodes["All"] = nightmarePurificationAllModelIndex
         for item in self.nightmarePurificationList:
-            self.nightmarePurificationComboBox.addItem(item.icons + [item.name], userData=item.id)
+            mi = self.nightmarePurificationComboBox.addItem(item.icons + [item.name], userData=item.id, parent=nightmarePurificationAllModelIndex)
+            self.nightmarePurificationNodes[item.id] = mi
 
         self.activityCheckBox = CheckBox(self.tr("Activity:"), self.container)
         self.activityComboBox = ComboBox(self.container)
@@ -1853,11 +1867,11 @@ class DailyWidget(MyScrollArea):
 
         self.muteGameCheckBox = CheckBox(self.tr("Mute Game"), self.container)
         self.muteGameCheckBox.installEventFilter(ToolTipFilter(self.muteGameCheckBox))
-        self.muteGameCheckBox.setToolTip(self.tr("Mute the game when the task start.  Win+Ctrl+V Open the system volume mixer, locate the game icon, and click it to restore sound."))
+        self.muteGameCheckBox.setToolTip(self.tr("Mute the game when the task start. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound."))
 
         self.unmuteGameCheckBox = CheckBox(self.tr("Unmute Game"), self.container)
         self.unmuteGameCheckBox.installEventFilter(ToolTipFilter(self.unmuteGameCheckBox))
-        self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end"))
+        self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound."))
 
         # 培养目标
         self.focusWeeklyChallenge = QLabel(self.container)
@@ -1870,16 +1884,13 @@ class DailyWidget(MyScrollArea):
 
         self.focusResonatorLayout = QHBoxLayout()
         self.focusResonatorTitle = QLabel(self.tr("Resonator: "), self.container)
-        # self.focusResonatorComboBox = ComboBox(self.container)
-        self.focusResonatorComboBox = TreeComboBox(self.container)
+        self.focusResonatorComboBox = IconTreeComboBox(self.container)
         self.focusResonatorNodes: dict[str, QModelIndex] = {}
 
         def _addItem(_text, _icon, _userData, _key):
-            _modelIndex = self.focusResonatorComboBox.addItem(_text, userData=_userData, icon=_icon)
+            _modelIndex = self.focusResonatorComboBox.addItem(_text, userData=_userData, icons=_icon)
             self.focusResonatorNodes[_key] = _modelIndex
 
-        # self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
-        # _addItem(self.tr("Not selected"), None, None, "Not selected")
         defaultModelIndex = self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
         self.focusResonatorNodes["Not selected"] = defaultModelIndex
 
@@ -2141,8 +2152,7 @@ class DailyWidget(MyScrollArea):
         self.bossChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.bossChallenge, self.bossChallengeComboBox.currentData()))
         self.nightmarePurificationComboBox.selectionChanged.connect(self.__onNightmarePurificationSelectionChanged)
-        self.tacetDiscordNestComboBox.currentIndexChanged.connect(
-            lambda _: paramConfig.set(paramConfig.tacetDiscordNest, self.tacetDiscordNestComboBox.currentData()))
+        self.tacetDiscordNestComboBox.selectionChanged.connect(self.__onTacetDiscordNestSelectionChanged)
         self.activityComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.activity, self.activityComboBox.currentData()))
         self.mailComboBox.currentIndexChanged.connect(
@@ -2183,18 +2193,18 @@ class DailyWidget(MyScrollArea):
         self.bossChallengeComboBox.setCurrentIndex(
             self.bossChallengeComboBox.findData(paramConfig.get(paramConfig.bossChallenge)))
 
-        if nests := paramConfig.get(paramConfig.nightmarePurification):
-            if isinstance(nests, str):
-                nests = [nests]
-            elif isinstance(nests, list):
-                pass
-            else:
-                nests = []
-            indices = {i for i, item in enumerate(self.nightmarePurificationComboBox.items) if item.userData in nests}
-            self.nightmarePurificationComboBox.setSelectedIndices(indices)
+        wasBlocked = self.nightmarePurificationComboBox.blockSignals(True)
+        try:
+            self.nightmarePurificationComboBox.setSelectedData(paramConfig.get(paramConfig.nightmarePurification))
+        finally:
+            self.nightmarePurificationComboBox.blockSignals(wasBlocked)
 
-        self.tacetDiscordNestComboBox.setCurrentIndex(
-            self.tacetDiscordNestComboBox.findData(paramConfig.get(paramConfig.tacetDiscordNest)))
+        wasBlocked = self.tacetDiscordNestComboBox.blockSignals(True)
+        try:
+            self.tacetDiscordNestComboBox.setSelectedData(paramConfig.get(paramConfig.tacetDiscordNest))
+        finally:
+            self.tacetDiscordNestComboBox.blockSignals(wasBlocked)
+
         self.activityComboBox.setCurrentIndex(
             self.activityComboBox.findData(paramConfig.get(paramConfig.activity)))
         self.mailComboBox.setCurrentIndex(
@@ -2235,10 +2245,10 @@ class DailyWidget(MyScrollArea):
         self.bossChallengeComboBox.setCurrentIndex(0)
         self.bossChallengeCheckBox.setChecked(False)
 
-        self.nightmarePurificationComboBox.setSelectedIndices(set())
+        self.nightmarePurificationComboBox.clearSelection()
         self.nightmarePurificationCheckBox.setChecked(False)
 
-        self.tacetDiscordNestComboBox.setCurrentIndex(0)
+        self.tacetDiscordNestComboBox.clearSelection()
         self.tacetDiscordNestCheckBox.setChecked(False)
 
         self.activityComboBox.setCurrentIndex(0)
@@ -2271,9 +2281,40 @@ class DailyWidget(MyScrollArea):
                 self.buttonGroupComboBox[i].setEnabled(True)
                 paramConfig.set(self.buttonGroupOpen[i], False)
 
-    def __onNightmarePurificationSelectionChanged(self, indices: set[int]):
-        selected = [self.nightmarePurificationComboBox.items[i].userData for i in sorted(indices)]
+    def __onNightmarePurificationSelectionChanged(self, indices: list[QModelIndex]):
+        selected = self.nightmarePurificationComboBox.selectedData()
+        logger.debug(f"nightmarePurificationComboBox: {selected}")
+        saved = []
+        if all(item.id in selected for item in self.nightmarePurificationList):
+            saved.append("All")
+        else:
+            saved.append(selected)
+        logger.debug(f"nightmarePurificationComboBox2: {selected}")
         paramConfig.set(paramConfig.nightmarePurification, selected)
+
+    def __onTacetDiscordNestSelectionChanged(self, indices: list[QModelIndex]):
+        selected = self.tacetDiscordNestComboBox.selectedData()
+        logger.debug(f"tacetDiscordNestComboBox: {selected}")
+        saved = []
+
+        def _filter(_nests: list[QTacetDiscordNest], region: str):
+            ids = {_item.id for _item in _nests if _item.id in selected}
+            if len(ids) == len(_nests):
+                saved.append(region)
+            return ids
+
+        mengzhou = _filter(self.tacetDiscordNestMengzhou, I18nText.Mengzhou)
+        lahaiRoi = _filter(self.tacetDiscordNestLahaiRoi, I18nText.LahaiRoi)
+        if all(x in saved for x in [I18nText.Mengzhou, I18nText.LahaiRoi]):
+            saved = ["All"]
+        else:
+            if I18nText.Mengzhou not in saved:
+                saved.extend(mengzhou)
+            if I18nText.LahaiRoi not in saved:
+                saved.extend(lahaiRoi)
+
+        logger.debug(f"tacetDiscordNestMengzhou2: {saved}")
+        paramConfig.set(paramConfig.tacetDiscordNest, saved)
 
     def __updateFocusResonatorInfo(self, resonator_id: str | None):
         for resonator in self.resonatorList:

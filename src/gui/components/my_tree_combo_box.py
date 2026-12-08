@@ -1,5 +1,5 @@
 # coding: utf-8
-"""TreeComboBox / MultiSelectionTreeComboBox 的增强版。
+"""原 TreeComboBox / MultiSelectionTreeComboBox 的 Icon 增强版（图标 + 文本段）。
 
 原文件 ``widgets/tree_combo_box.py`` 没有改动。这里只做子类增强：
 
@@ -13,15 +13,15 @@
 用法::
 
     from src.gui.components.my_tree_combo_box import (
-        TreeComboBox, MultiSelectionTreeComboBox,
+        IconTreeComboBox, IconTreeMultiSelectionComboBox,
     )
 
-    combo = TreeComboBox(parent)
+    combo = IconTreeComboBox(parent)
     combo.setIconSize(QSize(20, 20))
     root = combo.addItem("根节点")
     combo.addItem([icon1, "主文本", icon2, "附加文本"], parent=root, userData="x")
 
-    multi = MultiSelectionTreeComboBox(parent)
+    multi = IconTreeMultiSelectionComboBox(parent)
     multi.addItem([icon1, "主文本", icon2, "附加文本"], parent=root, userData="y")
 """
 
@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from PySide6.QtCore import QModelIndex, QRectF, QSize, Qt
+from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPalette
 from PySide6.QtWidgets import QPushButton, QStyle, QStyleOptionViewItem
 
@@ -50,6 +50,7 @@ from src.gui.components.my_check_box import (
     _paint_text,
     _parts_width,
 )
+from src.gui.components.widgets.button import SubClip
 from src.gui.components.widgets.tree_combo_box import (
     MultiSelectionTreeComboBox as _MultiSelectionTreeComboBox,
     TreeComboBox as _TreeComboBox,
@@ -57,10 +58,18 @@ from src.gui.components.widgets.tree_combo_box import (
 )
 from src.gui.components.widgets.tree_view import TreeItemDelegate
 
-__all__ = ["TreeComboBox", "MultiSelectionTreeComboBox", "PARTS_ROLE"]
+__all__ = [
+    "IconTreeComboBox",
+    "IconTreeMultiSelectionComboBox",
+    "IconTreeCoalescingMultiSelectionComboBox",
+    "PARTS_ROLE",
+]
 
 # 存在 QStandardItem 里的 parts，避开 UserRole（userData 在用）
 PARTS_ROLE = int(Qt.ItemDataRole.UserRole) + 101
+
+# 收起后按钮上显示的自定义短文本（addItem 的 displayText 参数）
+BUTTON_TEXT_ROLE = int(Qt.ItemDataRole.UserRole) + 102
 
 # 树行的内容起点：option.rect.x() 已经包含层级缩进。
 # 20 / 46 分别对应原 _SearchTreeDelegate 在“无勾选框 / 有勾选框”时的文本起点，
@@ -178,7 +187,7 @@ class _TreePartsDelegate(_SearchTreeDelegate):
 
 
 class _PartsTreeMixin:
-    """TreeComboBox / MultiSelectionTreeComboBox 共用的 parts 支持。"""
+    """IconTreeComboBox / IconTreeMultiSelectionComboBox 共用的 parts 支持。"""
 
     def __init__(self, *args, **kwargs):
         self._display_text = ""
@@ -396,8 +405,8 @@ class _PartsTreeMixin:
         )
 
 
-class TreeComboBox(_PartsTreeMixin, _TreeComboBox):
-    """原来的 TreeComboBox + parts 支持。"""
+class IconTreeComboBox(_PartsTreeMixin, _TreeComboBox):
+    """带图标/文本段支持的单选树形下拉框（TreeComboBox 的增强版）。"""
 
     def _button_parts(self) -> list[_RowPart]:
         index = self.currentModelIndex()
@@ -423,8 +432,8 @@ class TreeComboBox(_PartsTreeMixin, _TreeComboBox):
         return result
 
 
-class MultiSelectionTreeComboBox(_PartsTreeMixin, _MultiSelectionTreeComboBox):
-    """原来的 MultiSelectionTreeComboBox + parts 支持。
+class IconTreeMultiSelectionComboBox(_PartsTreeMixin, _MultiSelectionTreeComboBox):
+    """带图标/文本段支持的多选树形下拉框（MultiSelectionTreeComboBox 的增强版）。
 
     勾选逻辑、父节点全选/半选、chips 模式都沿用原类。
     """
@@ -440,3 +449,241 @@ class MultiSelectionTreeComboBox(_PartsTreeMixin, _MultiSelectionTreeComboBox):
         return _join_part_groups(
             [_index_parts_or_legacy(index) for index in indexes]
         )
+
+
+class _CoalescingDisplayMixin:
+    """把“整棵子树都选中”显示成它最上层的完全选中节点。
+
+    只覆盖显示相关逻辑：选中、勾选、信号、搜索仍然由原类负责。默认开启，
+    可通过 ``setCoalesceSelectedParents(False)`` 恢复逐叶子的显示。
+    """
+
+    _coalesceSelectedParents = True
+
+    # ------------------------------------------------------------------ toggle
+    def setCoalesceSelectedParents(self, enabled: bool = True):
+        enabled = bool(enabled)
+        if self._coalesceSelectedParents == enabled:
+            return
+        self._coalesceSelectedParents = enabled
+        self._refreshDisplay()
+
+    def isCoalesceSelectedParents(self) -> bool:
+        return self._coalesceSelectedParents
+
+    # ------------------------------------------------------------------ display
+    def selectedDisplayIndexes(self) -> list[QModelIndex]:
+        selected = self.selectedIndexes()
+        if not self._coalesceSelectedParents or not selected:
+            return selected
+
+        selectedSet = set(selected)
+        fullySelected = self._fullySelectedIndexes(selectedSet)
+        collapsed: set[QModelIndex] = set()
+        for leaf in selected:
+            best = leaf
+            parent = leaf.parent()
+            while parent.isValid() and parent in fullySelected:
+                best = parent
+                parent = parent.parent()
+            collapsed.add(best)
+
+        def orderKey(index: QModelIndex):
+            rows = []
+            while index.isValid():
+                rows.append(index.row())
+                index = index.parent()
+            return tuple(reversed(rows))
+
+        return sorted(collapsed, key=orderKey)
+
+    def selectedDisplayTexts(self) -> list[str]:
+        return [
+            self._display_text_for(index)
+            for index in self.selectedDisplayIndexes()
+        ]
+
+    def _display_text_for(self, index: QModelIndex) -> str:
+        """收起后按钮上显示的文本，子类可以换成自定义短文本。"""
+        return str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+
+    def _fullySelectedIndexes(self, selected: set[QModelIndex]) -> set[QModelIndex]:
+        """返回“其下所有可用叶子都已选中”的节点。"""
+        fullySelected: set[QModelIndex] = set()
+
+        def walk(parent: QModelIndex = QModelIndex()) -> tuple[int, int]:
+            total = 0
+            picked = 0
+            for row in range(self._model.rowCount(parent)):
+                index = self._model.index(row, 0, parent)
+                if self._model.hasChildren(index):
+                    childTotal, childPicked = walk(index)
+                    total += childTotal
+                    picked += childPicked
+                    if childTotal and childPicked == childTotal:
+                        fullySelected.add(index)
+                elif self._model.flags(index) & Qt.ItemFlag.ItemIsEnabled:
+                    total += 1
+                    if index in selected:
+                        picked += 1
+            return total, picked
+
+        walk()
+        return fullySelected
+
+    # ------------------------------------------------------------------ refresh
+    def _refreshDisplay(self, *_):
+        self._applySearch()
+        self._selected = [
+            index for index in self._selected
+            if index.isValid() and not self._model.hasChildren(QModelIndex(index))
+        ]
+        texts = self.selectedTexts()
+        self._lastSelectedTexts = texts
+        displayIndexes = self.selectedDisplayIndexes()
+        displayTexts = [
+            self._display_text_for(index)
+            for index in displayIndexes
+        ]
+        hasSelection = bool(displayIndexes)
+        self.setText(
+            ""
+            if hasSelection and self._chipsMode
+            else ", ".join(displayTexts) if hasSelection else self._placeholderText
+        )
+        if self.property("isPlaceholderText") != (not hasSelection):
+            self.setProperty("isPlaceholderText", not hasSelection)
+            self.style().unpolish(self)
+            self.style().polish(self)
+
+        if not self._chipsMode or not hasSelection:
+            if self._chipsScrollArea is not None:
+                self._chipsScrollArea.hide()
+            return
+
+        if self._chipsScrollArea is None:
+            self._createChipsContainer()
+        while self._chipsLayout.count():
+            item = self._chipsLayout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+        for index, label in zip(displayIndexes, displayTexts):
+            chip = SubClip(label, self._chipsContainer)
+            chip.setFixedHeight(26)
+            persistent = QPersistentModelIndex(index)
+            chip.closed.connect(lambda _text, key=persistent: self._removeChip(key))
+            self._chipsLayout.addWidget(chip)
+        self._chipsLayout.addStretch()
+        self._chipsContainer.updateGeometry()
+        self._chipsScrollArea.show()
+
+    def _removeChip(self, index: QPersistentModelIndex):
+        index = QModelIndex(index)
+        if not index.isValid():
+            return
+        if self._model.hasChildren(index):
+            # 这个 chip 代表一棵完全选中的子树，删除时去掉整棵子树。
+            leaves = set(self._leafDescendants(index))
+            self.setSelectedIndexes([i for i in self.selectedIndexes() if i not in leaves])
+        else:
+            self.setSelectedIndexes([i for i in self.selectedIndexes() if i != index])
+
+
+class IconTreeCoalescingMultiSelectionComboBox(
+    _CoalescingDisplayMixin, IconTreeMultiSelectionComboBox
+):
+    """全选时显示父节点名字的多选树形下拉框。
+
+    完全选中的子树显示为它最上层的完全选中节点（可一直递归到根节点）；
+    只选中部分叶子时，仍然显示叶子自己的名字。显示之间用 ", " 连接，
+    chips 模式下则每个显示项一个 chip。
+
+    ``addItem(..., displayText="短文本")`` 指定收起后整行显示的文本（不再显示图标）。
+    """
+
+    # ------------------------------------------------------------------ items
+    def addItem(
+        self,
+        text=None,
+        parent: QModelIndex = QModelIndex(),
+        userData=None,
+        icon=None,
+        *,
+        parts: Sequence | None = None,
+        icons=None,
+        displayText: str | None = None,
+    ) -> QModelIndex:
+        index = super().addItem(
+            text, parent, userData, icon, parts=parts, icons=icons
+        )
+        if displayText is not None and index.isValid():
+            item = self._model.itemFromIndex(index)
+            if item is not None:
+                item.setData(str(displayText), BUTTON_TEXT_ROLE)
+        return index
+
+    def setSelectedData(self, values, role: int = Qt.ItemDataRole.UserRole):
+        """按 userData（或指定 role 的值）恢复选中状态。
+
+        - 传单个值或列表都可以；``None`` / 空列表表示清空；
+        - 值匹配到叶子就选中该叶子，匹配到父节点就选中它下面的所有叶子；
+        - 兼容旧配置里的单个字符串（如 ``"All"``）；
+        - 空值（``None`` / ``""``）和匹配不到任何节点的值直接跳过。
+        """
+        if values is None:
+            values = []
+        elif isinstance(values, (str, bytes)) or not hasattr(values, "__iter__"):
+            values = [values]
+
+        wanted = set()
+        for value in values:
+            if value is None or value == "":
+                continue
+            try:
+                wanted.add(value)
+            except TypeError:
+                # 不可哈希的值（错误数据）直接忽略
+                continue
+
+        selected: list[QModelIndex] = []
+        if wanted:
+            model = self._model
+
+            def walk(parent: QModelIndex = QModelIndex()):
+                for row in range(model.rowCount(parent)):
+                    index = model.index(row, 0, parent)
+                    if index.data(role) in wanted:
+                        if model.hasChildren(index):
+                            selected.extend(self._leafDescendants(index))
+                        else:
+                            selected.append(QModelIndex(index))
+                    else:
+                        walk(index)
+
+            walk()
+
+        self.setSelectedIndexes(selected)
+
+    # ------------------------------------------------------------------ display
+    def _display_text_for(self, index: QModelIndex) -> str:
+        text = index.data(BUTTON_TEXT_ROLE)
+        if text is not None and str(text) != "":
+            return str(text)
+        return super()._display_text_for(index)
+
+    def _button_parts(self) -> list[_RowPart]:
+        if getattr(self, "_chipsMode", False):
+            return []
+
+        indexes = self.selectedDisplayIndexes()
+        if not indexes:
+            return []
+
+        return _join_part_groups([self._button_parts_of(index) for index in indexes])
+
+    def _button_parts_of(self, index: QModelIndex) -> list[_RowPart]:
+        """收起后的单项显示：有 displayText 就用它，否则沿用原来的图标 + 文本。"""
+        text = index.data(BUTTON_TEXT_ROLE)
+        if text is not None and str(text) != "":
+            return [_RowPart(text=str(text))]
+        return _index_parts_or_legacy(index)
