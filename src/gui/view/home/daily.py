@@ -2288,25 +2288,40 @@ class DailyWidget(MyScrollArea):
         if not w.exec():
             return
 
-        self.weeklyChallengeComboBox.setCurrentIndex(0)
+        self.weeklyChallengeComboBox.setCurrentIndex(-1)
+        paramConfig.set(paramConfig.weeklyChallenge, None)
         self.weeklyChallengeCheckBox.setChecked(False)
 
         self.tacetSuppressionComboBox.setCurrentModelIndex(QModelIndex())
+        paramConfig.set(paramConfig.tacetSuppression, None)
         self.tacetSuppressionCheckBox.setChecked(False)
 
-        self.simulationChallengeComboBox.setCurrentIndex(0)
+        self.simulationChallengeComboBox.setCurrentIndex(-1)
+        paramConfig.set(paramConfig.simulationChallenge, None)
         self.simulationChallengeCheckBox.setChecked(False)
 
         self.forgeryChallengeComboBox.setCurrentModelIndex(QModelIndex())
+        paramConfig.set(paramConfig.forgeryChallenge, None)
         self.forgeryChallengeCheckBox.setChecked(False)
 
-        self.bossChallengeComboBox.setCurrentIndex(0)
+        self.bossChallengeComboBox.setCurrentIndex(-1)
+        paramConfig.set(paramConfig.bossChallenge, None)
         self.bossChallengeCheckBox.setChecked(False)
 
-        self.nightmarePurificationComboBox.clearSelection()
+        wasBlocked = self.nightmarePurificationComboBox.blockSignals(True)
+        try:
+            self.nightmarePurificationComboBox.clearSelection()
+            paramConfig.set(paramConfig.nightmarePurification, None)
+        finally:
+            self.nightmarePurificationComboBox.blockSignals(wasBlocked)
         self.nightmarePurificationCheckBox.setChecked(False)
 
-        self.tacetDiscordNestComboBox.clearSelection()
+        wasBlocked = self.tacetDiscordNestComboBox.blockSignals(True)
+        try:
+            self.tacetDiscordNestComboBox.clearSelection()
+            paramConfig.set(paramConfig.tacetDiscordNest, None)
+        finally:
+            self.tacetDiscordNestComboBox.blockSignals(wasBlocked)
         self.tacetDiscordNestCheckBox.setChecked(False)
 
         self.activityComboBox.setCurrentIndex(0)
@@ -2321,6 +2336,8 @@ class DailyWidget(MyScrollArea):
         self.startGameCheckBox.setChecked(True)
         self.muteGameCheckBox.setChecked(False)
         self.unmuteGameCheckBox.setChecked(False)
+
+        self.focusResonatorComboBox.setCurrentModelIndex(self.focusResonatorNodes["Not selected"])
 
     def __onCheckboxGroupChanged(self, cb, idx, checked):
         # logger.info(f"onCheckboxGroupChanged: {cb.text()} {checked}")
@@ -2340,18 +2357,18 @@ class DailyWidget(MyScrollArea):
                 paramConfig.set(self.buttonGroupOpen[i], False)
 
     def __onNightmarePurificationSelectionChanged(self, indices: list[QModelIndex]):
-        selected = self.nightmarePurificationComboBox.selectedData()
+        selected = self.nightmarePurificationComboBox.selectedData() or []
         logger.debug(f"nightmarePurificationComboBox: {selected}")
         saved = []
-        if all(item.id in selected for item in self.nightmarePurificationList):
+        if selected and all(item.id in selected for item in self.nightmarePurificationList):
             saved.append("All")
         else:
-            saved.append(selected)
-        logger.debug(f"nightmarePurificationComboBox2: {selected}")
-        paramConfig.set(paramConfig.nightmarePurification, selected)
+            saved.extend(selected)
+        logger.debug(f"nightmarePurificationComboBox2: {saved}")
+        paramConfig.set(paramConfig.nightmarePurification, saved)
 
     def __onTacetDiscordNestSelectionChanged(self, indices: list[QModelIndex]):
-        selected = self.tacetDiscordNestComboBox.selectedData()
+        selected = self.tacetDiscordNestComboBox.selectedData() or []
         logger.debug(f"tacetDiscordNestComboBox: {selected}")
         saved = []
 
@@ -2396,17 +2413,12 @@ class DailyWidget(MyScrollArea):
         self.focusNightmarePurification.clear()
 
     def __onFocusResonatorIndexChanged(self, index: QModelIndex):
-        if not index.isValid():
-            return
-        # resonator_id = self.focusResonatorComboBox.itemData(index)
-        resonator_id = index.data(Qt.ItemDataRole.UserRole)
+        resonator_id = index.data(Qt.ItemDataRole.UserRole) if index.isValid() else None
         paramConfig.set(paramConfig.focusResonator, resonator_id)
         self.__updateFocusResonatorInfo(resonator_id)
 
     def __onCurrentModelIndexChanged(self, index: QModelIndex, configItem: ConfigItem):
-        if not index.isValid():
-            return
-        userData = index.data(Qt.ItemDataRole.UserRole)
+        userData = index.data(Qt.ItemDataRole.UserRole) if index.isValid() else None
         paramConfig.set(configItem, userData)
 
     def __showAboutFlyout(self):
