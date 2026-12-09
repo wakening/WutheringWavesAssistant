@@ -1959,7 +1959,7 @@ class DailyWidget(MyScrollArea):
                 continue
             avatar = None
             if avatars := iam.get(item.id):
-                avatar = QIcon(str(Resource.Unpacked.IconRoleHead150 / avatars[0]))
+                avatar = ResourceIcon.qicon("Common/Image/IconRoleHead150", avatars[0])
             mi = self.focusResonatorComboBox.addItem(item.name, userData=item.id, icons=avatar)
             self.focusResonatorNodes[item.id] = mi
 

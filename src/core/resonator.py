@@ -923,7 +923,8 @@ class TeamMember:
         logger.debug("Loading resources")
         matcher = SIFTFeatureMatcher()
         start_time = time.monotonic()
-        for p in Resource.Unpacked.IconRoleHead150.glob("*.png"):
+        # 角色头像
+        for p in Resource.UIResources.joinpath("Common/Image/IconRoleHead150").glob("*.png"):
             feature_image = img_util.read_img(p.absolute())
             feature_data = matcher.build_feature_data_masked(feature_id=p.name, image=feature_image)
             role_features.append(feature_data)
