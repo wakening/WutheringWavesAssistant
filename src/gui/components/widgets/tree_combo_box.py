@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Iterable
 import re
+import time
 
 from PySide6.QtCore import (
     QAbstractAnimation, QAbstractItemModel, QEasingCurve, QEvent, QIdentityProxyModel, QModelIndex,
@@ -220,8 +221,10 @@ class TreeComboBox(QPushButton):
         self._tree: TreeView | None = None
         self._treeContainer: QWidget | None = None
         self._branchPress = False
+        self._popupClosedAt = 0.0
         self._searchEnabled = True
         self._searchText = ""
+        self._searchPlaceholderText: str | None = None
         self._childIndentation: int | None = None
         self._search = None
         self._emptySearch = None
@@ -369,6 +372,31 @@ class TreeComboBox(QPushButton):
     def searchText(self) -> str:
         return self._searchText
 
+    def setSearchPlaceholderText(self, text: str):
+        """设置展开树里搜索框的占位文本（不是 ComboBox 按钮的 placeholder）。"""
+        self._searchPlaceholderText = text
+        if self._search is not None:
+            self._search.setPlaceholderText(text)
+            self._search.setAccessibleName(text)
+
+    def searchPlaceholderText(self) -> str:
+        if self._searchPlaceholderText is not None:
+            return self._searchPlaceholderText
+        return self.tr("Search items")
+
+    def _clearSearchState(self):
+        """清空搜索词；弹窗关闭后不保留上次的过滤条件。"""
+        if not self._searchText:
+            return
+        self._searchText = ""
+        search = self._search
+        if search is not None:
+            search.blockSignals(True)
+            search.setText("")
+            search.blockSignals(False)
+        self._applySearch()
+        self.searchTextChanged.emit("")
+
     def searchLineEdit(self):
         return self._search
 
@@ -413,6 +441,11 @@ class TreeComboBox(QPushButton):
                 if index.isValid():
                     self._tree.expand(QModelIndex(index))
             self._expandedBeforeSearch = []
+            # collapseAll 会把滚动位置带回顶部，恢复完展开状态后滚回当前项，
+            # 这样重新展开的可见区域和默认展开一致
+            current = self._tree.currentIndex()
+            if current.isValid():
+                self._tree.scrollTo(current)
         self._emptySearch.setVisible(not anyVisible)
         self._tree.setVisible(anyVisible)
         index = self._tree.currentIndex()
@@ -511,8 +544,9 @@ class TreeComboBox(QPushButton):
         layout.setSpacing(8)
         self._search = SearchLineEdit(self._popup)
         self._search.setObjectName("treeComboSearch")
-        self._search.setPlaceholderText(self.tr("Search items"))
-        self._search.setAccessibleName(self.tr("Search items"))
+        placeholder = self.searchPlaceholderText()
+        self._search.setPlaceholderText(placeholder)
+        self._search.setAccessibleName(placeholder)
         self._search.setFixedHeight(30)
         setFont(self._search, 14)
         self._search.setText(self._searchText)
@@ -557,6 +591,9 @@ class TreeComboBox(QPushButton):
         if self._popup.isVisible():
             return
 
+        # 不保留上一次的搜索条件，每次展开都按无搜索显示
+        self._clearSearchState()
+
         self._popup.ensurePolished()
         self._tree.setModel(self._viewModel)
         self._tree.expandAll()
@@ -575,6 +612,11 @@ class TreeComboBox(QPushButton):
         self._popup.move(startPos)
         self._popup.setWindowOpacity(0)
         self._popup.show()
+        # 重新展开时把滚动位置按默认展开逻辑重置：先回顶部，再滚到当前项
+        current = self._tree.currentIndex()
+        if current.isValid():
+            self._tree.verticalScrollBar().setValue(0)
+            self._tree.scrollTo(current)
         # Give the native popup window focus so the owner becomes inactive.
         self._popup.activateWindow()
         self._slideAnimation.setStartValue(startPos)
@@ -652,12 +694,18 @@ class TreeComboBox(QPushButton):
     def hidePopup(self):
         if self._popup is not None:
             self._popup.hide()
+        self._clearSearchState()
 
     def _togglePopup(self):
         if self._popup is not None and self._popup.isVisible():
             self.hidePopup()
-        else:
-            self.showPopup()
+            return
+        # 点击按钮本身时，Qt.Popup 可能先因“点击外部”自动关闭，然后 clicked
+        # 才到达按钮；这时不要再展开一次，否则会表现为“点一下关不上”。
+        if time.monotonic() - self._popupClosedAt < 0.25:
+            self._popupClosedAt = 0.0
+            return
+        self.showPopup()
 
     def _onTreeClicked(self, index: QModelIndex):
         if self._consumeBranchClick():
@@ -687,6 +735,9 @@ class TreeComboBox(QPushButton):
         if obj is self._popup and event.type() == QEvent.Type.Hide:
             self._popupAnimation.stop()
             self._popup.setWindowOpacity(1)
+            self._popupClosedAt = time.monotonic()
+            # 包括点击外部导致的自动隐藏
+            self._clearSearchState()
         if self._tree is not None and obj is self._tree.viewport() and event.type() == QEvent.Type.MouseButtonPress:
             self._branchPress = False
             index = self._tree.indexAt(event.pos())

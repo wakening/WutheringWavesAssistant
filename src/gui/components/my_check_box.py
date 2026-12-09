@@ -517,7 +517,20 @@ class _SearchableMenuMixin:
     def _initSearchState(self):
         # 默认关闭，需要搜索的控件调用 setSearchEnabled(True) 开启
         self._searchEnabled = False
+        self._searchPlaceholderText = None
         self._resetMenuState()
+
+    def setSearchPlaceholderText(self, text: str):
+        """设置搜索框的占位文本（不是 ComboBox 按钮的 placeholder）。"""
+        self._searchPlaceholderText = text
+        search = getattr(self, "_menuSearch", None)
+        if search is not None:
+            search.setPlaceholderText(text)
+            search.setAccessibleName(text)
+
+    def searchPlaceholderText(self) -> str:
+        value = getattr(self, "_searchPlaceholderText", None)
+        return value if value is not None else self.tr("Search items")
 
     def _resetMenuState(self):
         self._menuSearch = None
@@ -545,8 +558,9 @@ class _SearchableMenuMixin:
             return None
 
         search = SearchLineEdit(menu)
-        search.setPlaceholderText(self.tr("Search items"))
-        search.setAccessibleName(self.tr("Search items"))
+        placeholder = self.searchPlaceholderText()
+        search.setPlaceholderText(placeholder)
+        search.setAccessibleName(placeholder)
         search.setFixedHeight(30)
         setFont(search, 14)
         search.installEventFilter(self)

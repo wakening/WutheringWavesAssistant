@@ -456,10 +456,10 @@
         <location filename="../../view/home/daily.py" line="1842"/>
         <location filename="../../view/home/daily.py" line="1855"/>
         <location filename="../../view/home/daily.py" line="1873"/>
-        <location filename="../../view/home/daily.py" line="1885"/>
-        <location filename="../../view/home/daily.py" line="1906"/>
-        <location filename="../../view/home/daily.py" line="1953"/>
-        <location filename="../../view/home/daily.py" line="1955"/>
+        <location filename="../../view/home/daily.py" line="1883"/>
+        <location filename="../../view/home/daily.py" line="1905"/>
+        <location filename="../../view/home/daily.py" line="1952"/>
+        <location filename="../../view/home/daily.py" line="1954"/>
         <source>Not selected</source>
         <translation>不選擇</translation>
     </message>
@@ -489,13 +489,13 @@
         <translation>{name} - {weapon}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1903"/>
+        <location filename="../../view/home/daily.py" line="1902"/>
         <source>Nightmare Nest:</source>
         <translation>夢魘聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1888"/>
-        <location filename="../../view/home/daily.py" line="1911"/>
+        <location filename="../../view/home/daily.py" line="1887"/>
+        <location filename="../../view/home/daily.py" line="1910"/>
         <source>Select all</source>
         <translation>全選</translation>
     </message>
@@ -1765,9 +1765,8 @@
         <translation>殘象聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1884"/>
-        <source>All nests in the same region drop the same Echoes</source>
-        <translation>同一個地區的聚落掉落的聲骸相同</translation>
+        <source>Echoes dropped in the same region are the same</source>
+        <translation type="vanished">同一地區掉落的聲骸相同</translation>
     </message>
     <message>
         <source>Select all of Mengzhou</source>
@@ -1782,53 +1781,53 @@
         <translation type="vanished">拉海洛</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1917"/>
+        <location filename="../../view/home/daily.py" line="1916"/>
         <source>Activity:</source>
         <translation>活躍行跡:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1919"/>
+        <location filename="../../view/home/daily.py" line="1918"/>
         <source>Daily / Weekly Activity, Phantasma Dreamland</source>
         <translation>日活、週活、幻夢遊園</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1921"/>
+        <location filename="../../view/home/daily.py" line="1920"/>
         <source>Mail:</source>
         <translation>郵件:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1923"/>
-        <location filename="../../view/home/daily.py" line="1927"/>
+        <location filename="../../view/home/daily.py" line="1922"/>
+        <location filename="../../view/home/daily.py" line="1926"/>
         <source>Auto</source>
         <translation>自動</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1925"/>
+        <location filename="../../view/home/daily.py" line="1924"/>
         <source>Pioneer Podcast:</source>
         <translation>先約電台:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1929"/>
+        <location filename="../../view/home/daily.py" line="1928"/>
         <source>Start Game</source>
         <translation>執行前 啟動遊戲</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1931"/>
+        <location filename="../../view/home/daily.py" line="1930"/>
         <source>The game path can be adjusted in the settings</source>
         <translation>遊戲路徑可在設定中調整</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1933"/>
+        <location filename="../../view/home/daily.py" line="1932"/>
         <source>Mute Game</source>
         <translation>執行時 關閉遊戲聲音</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1935"/>
+        <location filename="../../view/home/daily.py" line="1934"/>
         <source>Mute the game when the task start. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound.</source>
         <translation>執行任務時將遊戲靜音。Win+Ctrl+V 開啟系統音量合成器，點擊遊戲圖示可恢復聲音。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1939"/>
+        <location filename="../../view/home/daily.py" line="1938"/>
         <source>Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound.</source>
         <translation>任務結束後恢復遊戲聲音。Win+Ctrl+V 開啟系統音量合成器，點擊遊戲圖示可恢復聲音。</translation>
     </message>
@@ -1837,7 +1836,7 @@
         <translation type="vanished">執行任務時將遊戲靜音。Win+Ctrl+V 開啟系統音量合成器，找到遊戲圖示，點擊即可恢復聲音。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1937"/>
+        <location filename="../../view/home/daily.py" line="1936"/>
         <source>Unmute Game</source>
         <translation>結束後 開啟遊戲聲音</translation>
     </message>
@@ -1846,27 +1845,27 @@
         <translation type="vanished">任務結束後恢復遊戲聲音</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1951"/>
+        <location filename="../../view/home/daily.py" line="1950"/>
         <source>Resonator: </source>
         <translation>培養目標: </translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2285"/>
+        <location filename="../../view/home/daily.py" line="2284"/>
         <source>Reset to defaults?</source>
         <translation>重設為預設值？</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2286"/>
+        <location filename="../../view/home/daily.py" line="2285"/>
         <source>This will reset all settings to their defaults.</source>
         <translation>這將會把所有設定重設為預設值。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2416"/>
+        <location filename="../../view/home/daily.py" line="2415"/>
         <source>About:</source>
         <translation>關於:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2417"/>
+        <location filename="../../view/home/daily.py" line="2416"/>
         <source>If you encounter any issues, please report them in our group chat. Before using this feature, we recommend disabling mods and similar modifications to avoid interfering with recognition.</source>
         <translation>如有任何問題，請即時到群組回報。使用前建議先關閉Mod等，以免影響識別效果。</translation>
     </message>
@@ -1996,7 +1995,7 @@
 <context>
     <name>IconListComboBox</name>
     <message>
-        <location filename="../../components/my_check_box.py" line="1001"/>
+        <location filename="../../components/my_check_box.py" line="1015"/>
         <source>No matching items</source>
         <translation>沒有符合項目</translation>
     </message>
@@ -2004,7 +2003,7 @@
 <context>
     <name>IconListMultiSelectionComboBox</name>
     <message>
-        <location filename="../../components/my_check_box.py" line="1474"/>
+        <location filename="../../components/my_check_box.py" line="1488"/>
         <source>No matching items</source>
         <translation>沒有符合項目</translation>
     </message>
@@ -2675,16 +2674,15 @@
 <context>
     <name>TreeComboBox</name>
     <message>
-        <location filename="../../components/widgets/tree_combo_box.py" line="514"/>
-        <location filename="../../components/widgets/tree_combo_box.py" line="515"/>
-        <location filename="../../components/widgets/tree_combo_box.py" line="717"/>
-        <location filename="../../components/widgets/tree_combo_box.py" line="718"/>
+        <location filename="../../components/widgets/tree_combo_box.py" line="387"/>
+        <location filename="../../components/widgets/tree_combo_box.py" line="768"/>
+        <location filename="../../components/widgets/tree_combo_box.py" line="769"/>
         <source>Search items</source>
         <translation>搜尋項目</translation>
     </message>
     <message>
-        <location filename="../../components/widgets/tree_combo_box.py" line="545"/>
-        <location filename="../../components/widgets/tree_combo_box.py" line="719"/>
+        <location filename="../../components/widgets/tree_combo_box.py" line="579"/>
+        <location filename="../../components/widgets/tree_combo_box.py" line="770"/>
         <source>No matching items</source>
         <translation>沒有符合項目</translation>
     </message>
@@ -2781,8 +2779,7 @@
 <context>
     <name>_SearchableMenuMixin</name>
     <message>
-        <location filename="../../components/my_check_box.py" line="548"/>
-        <location filename="../../components/my_check_box.py" line="549"/>
+        <location filename="../../components/my_check_box.py" line="535"/>
         <source>Search items</source>
         <translation>搜尋項目</translation>
     </message>

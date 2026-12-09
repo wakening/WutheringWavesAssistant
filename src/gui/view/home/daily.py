@@ -123,7 +123,7 @@ class FocusLabel(QWidget):
         self.label = QLabel(self)
         self.label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.layout = QHBoxLayout(self)
-        self.layout.setContentsMargins(10, 0, 0, 10)
+        self.layout.setContentsMargins(10, 0, 10, 0)
         self.layout.addWidget(self.label)
 
     def setText(self, text: str):
@@ -1880,9 +1880,8 @@ class DailyWidget(MyScrollArea):
         self.tacetDiscordNestCheckBox = CheckBox(self.tr("Tacet Discord Nest:"), self.container)
         self.tacetDiscordNestComboBox = IconTreeCoalescingMultiSelectionComboBox(self.container)
         self.tacetDiscordNestComboBox.setChipsMode(False)
-        self.tacetDiscordNestComboBox.installEventFilter(ToolTipFilter(self.tacetDiscordNestComboBox))
-        self.tacetDiscordNestComboBox.setToolTip(self.tr("All nests in the same region drop the same Echoes"))
         self.tacetDiscordNestComboBox.setPlaceholderText(self.tr("Not selected"))
+        # self.tacetDiscordNestComboBox.setSearchPlaceholderText(self.tr("Echoes dropped in the same region are the same"))
         self.tacetDiscordNestNodes: dict[str, QModelIndex] = {}
         # 根节点
         tacetDiscordNestAllModelIndex = self.tacetDiscordNestComboBox.addItem(self.tr("Select all"), userData="All")
@@ -2065,7 +2064,7 @@ class DailyWidget(MyScrollArea):
         self.focusResonatorLayout.addSpacing(6)
         self.focusResonatorLayout.addWidget(self.focusResonatorComboBox, 1)
         self.focusResonatorLayout.addStretch()
-        self.focusResonatorLayout.setContentsMargins(10, 0, 0, 10)
+        self.focusResonatorLayout.setContentsMargins(10, 0, 10, 0)
 
         # grid
         row = 0
