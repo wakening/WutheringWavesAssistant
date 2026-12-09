@@ -117,6 +117,25 @@ class QResonator:
     enable: bool
 
 
+class FocusLabel(QWidget):
+    def __init__(self, parent: QWidget = None):
+        super().__init__(parent)
+        self.label = QLabel(self)
+        self.label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.layout = QHBoxLayout(self)
+        self.layout.setContentsMargins(10, 0, 0, 10)
+        self.layout.addWidget(self.label)
+
+    def setText(self, text: str):
+        self.label.setText(text)
+
+    def text(self) -> str:
+        return self.label.text()
+
+    def clear(self):
+        self.label.clear()
+
+
 class DailyTask(BaseTask):
 
     def __init__(self, widget):
@@ -1062,6 +1081,30 @@ class DailyWidget(MyScrollArea):
         # 培养目标，保持与游戏内一致
         self.resonatorList = [
             QResonator(
+                id=I18nText.Anna,
+                name=self.tr("Anna"),
+                weeklyChallenge='',
+                tacetSuppression=[],
+                forgeryChallenge=[],
+                bossChallenge='',
+                gather='',
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=False,
+            ),
+            QResonator(
+                id=I18nText.Lucielle,
+                name=self.tr("Lucielle"),
+                weeklyChallenge='',
+                tacetSuppression=[],
+                forgeryChallenge=[],
+                bossChallenge='',
+                gather='',
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=False,
+            ),
+            QResonator(
                 id=I18nText.Lily,
                 name=self.tr("Lily"),
                 weeklyChallenge=self.tr("Sigillum"),
@@ -1767,7 +1810,8 @@ class DailyWidget(MyScrollArea):
         self.weeklyChallengeCheckBox.installEventFilter(ToolTipFilter(self.weeklyChallengeCheckBox))
         self.weeklyChallengeCheckBox.setToolTip(self.tr("Weekly Challenge"))
         self.weeklyChallengeComboBox = IconListComboBox(self.container)
-        self.weeklyChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.weeklyChallengeComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.weeklyChallengeComboBox.setSearchEnabled(True)
         for item in self.weeklyChallengeList:
             text = self.tr("{name} - {enemy}").format(name=item.name, enemy=item.enemy)
             self.weeklyChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
@@ -1776,17 +1820,26 @@ class DailyWidget(MyScrollArea):
         self.tacetSuppressionCheckBox = CheckBox(self.tr("Echo Materials:"), self.container)
         self.tacetSuppressionCheckBox.installEventFilter(ToolTipFilter(self.tacetSuppressionCheckBox))
         self.tacetSuppressionCheckBox.setToolTip(self.tr("Tacet Suppression"))
-        self.tacetSuppressionComboBox = IconListComboBox(self.container)
-        self.tacetSuppressionComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.tacetSuppressionComboBox = IconTreeComboBox(self.container)
+        self.tacetSuppressionComboBox.setShowParentPath(False)
+        self.tacetSuppressionComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.tacetSuppressionComboBox.setChildIndentation(15)
+        self.tacetSuppressionNodes: dict[str, QModelIndex] = {}
         for item in self.tacetSuppressionList:
-            self.tacetSuppressionComboBox.addItem(f"{item.name} - {item.region}", userData=item.id, icons=item.icons)
-            self.tacetSuppressionComboBox.setItemEnabled(self.tacetSuppressionComboBox.count() - 1, item.enable)
+            if item.region in self.tacetSuppressionNodes:
+                parent = self.tacetSuppressionNodes[item.region]
+            else:
+                parent = self.tacetSuppressionComboBox.addItem(item.region, userData=item.region)
+                self.tacetSuppressionNodes[item.region] = parent
+            mi = self.tacetSuppressionComboBox.addItem(item.name, parent=parent, userData=item.id, icons=item.icons)
+            self.tacetSuppressionNodes[item.id] = mi
+            self.tacetSuppressionComboBox.setItemEnabled(mi, item.enable)
 
         self.simulationChallengeCheckBox = CheckBox(self.tr("EXP Materials:"), self.container)
         self.simulationChallengeCheckBox.installEventFilter(ToolTipFilter(self.simulationChallengeCheckBox))
         self.simulationChallengeCheckBox.setToolTip(self.tr("Simulation Challenge"))
         self.simulationChallengeComboBox = IconListComboBox(self.container)
-        self.simulationChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.simulationChallengeComboBox.setPlaceholderText(self.tr("Not selected"))
         for item in self.simulationChallengeList:
             text = item.name
             if item.id != I18nText.ShellCredit:
@@ -1797,18 +1850,28 @@ class DailyWidget(MyScrollArea):
         self.forgeryChallengeCheckBox = CheckBox(self.tr("Weapon and Skill Materials:"), self.container)
         self.forgeryChallengeCheckBox.installEventFilter(ToolTipFilter(self.forgeryChallengeCheckBox))
         self.forgeryChallengeCheckBox.setToolTip(self.tr("Forgery Challenge"))
-        self.forgeryChallengeComboBox = IconListComboBox(self.container)
-        self.forgeryChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.forgeryChallengeComboBox = IconTreeComboBox(self.container)
+        self.forgeryChallengeComboBox.setShowParentPath(False)
+        self.forgeryChallengeComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.forgeryChallengeComboBox.setChildIndentation(15)
+        self.forgeryChallengeNodes: dict[str, QModelIndex] = {}
         for item in self.forgeryChallengeList:
-            text = self.tr("{name} - {weapon} - {region}").format(name=item.name, weapon=item.weapon, region=item.region)
-            self.forgeryChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
-            self.forgeryChallengeComboBox.setItemEnabled(self.forgeryChallengeComboBox.count() - 1, item.enable)
+            if item.region in self.forgeryChallengeNodes:
+                parent = self.forgeryChallengeNodes[item.region]
+            else:
+                parent = self.forgeryChallengeComboBox.addItem(item.region, userData=item.region)
+                self.forgeryChallengeNodes[item.region] = parent
+            text = self.tr("{name} - {weapon}").format(name=item.name, weapon=item.weapon)
+            mi = self.forgeryChallengeComboBox.addItem(text, parent=parent, userData=item.id, icons=item.icons)
+            self.forgeryChallengeNodes[item.id] = mi
+            self.forgeryChallengeComboBox.setItemEnabled(mi, item.enable)
 
         self.bossChallengeCheckBox = CheckBox(self.tr("Ascension Materials:"), self.container)
         self.bossChallengeCheckBox.installEventFilter(ToolTipFilter(self.bossChallengeCheckBox))
         self.bossChallengeCheckBox.setToolTip(self.tr("Boss Challenge"))
         self.bossChallengeComboBox = IconListComboBox(self.container)
-        self.bossChallengeComboBox.addItem(self.tr("Not selected"), userData=None)
+        self.bossChallengeComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.bossChallengeComboBox.setSearchEnabled(True)
         for item in self.bossChallengeList:
             text = self.tr("{name} - {reward}").format(name=item.name, reward=item.reward)
             self.bossChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
@@ -1841,6 +1904,8 @@ class DailyWidget(MyScrollArea):
         self.nightmarePurificationComboBox = IconTreeCoalescingMultiSelectionComboBox(self.container)
         self.nightmarePurificationComboBox.setChipsMode(False)
         self.nightmarePurificationComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.nightmarePurificationComboBox.setSearchEnabled(False)
+        self.nightmarePurificationComboBox.setChildIndentation(15)
         self.nightmarePurificationNodes: dict[str, QModelIndex] = {}
         # 根节点
         nightmarePurificationAllModelIndex = self.nightmarePurificationComboBox.addItem(self.tr("Select all"), userData="All")
@@ -1874,26 +1939,20 @@ class DailyWidget(MyScrollArea):
         self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound."))
 
         # 培养目标
-        self.focusWeeklyChallenge = QLabel(self.container)
-        self.focusTacetSuppression = QLabel(self.container)
-        self.focusForgeryChallenge = QLabel(self.container)
-        self.focusBossChallenge = QLabel(self.container)
-        self.focusGather = QLabel(self.container)
-        self.focusTacetDiscordNest = QLabel(self.container)
-        self.focusNightmarePurification = QLabel(self.container)
+        self.focusWeeklyChallenge = FocusLabel(self.container)
+        self.focusTacetSuppression = FocusLabel(self.container)
+        self.focusForgeryChallenge = FocusLabel(self.container)
+        self.focusBossChallenge = FocusLabel(self.container)
+        self.focusGather = FocusLabel(self.container)
+        self.focusTacetDiscordNest = FocusLabel(self.container)
+        self.focusNightmarePurification = FocusLabel(self.container)
 
         self.focusResonatorLayout = QHBoxLayout()
         self.focusResonatorTitle = QLabel(self.tr("Resonator: "), self.container)
         self.focusResonatorComboBox = IconTreeComboBox(self.container)
+        self.focusResonatorComboBox.setPlaceholderText(self.tr("Not selected"))
         self.focusResonatorNodes: dict[str, QModelIndex] = {}
-
-        def _addItem(_text, _icon, _userData, _key):
-            _modelIndex = self.focusResonatorComboBox.addItem(_text, userData=_userData, icons=_icon)
-            self.focusResonatorNodes[_key] = _modelIndex
-
-        defaultModelIndex = self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
-        self.focusResonatorNodes["Not selected"] = defaultModelIndex
-
+        self.focusResonatorNodes["Not selected"] = self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
         iam = Resonator.id_avatar_mappings()
         for item in self.resonatorList:
             if not item.enable:
@@ -1901,10 +1960,8 @@ class DailyWidget(MyScrollArea):
             avatar = None
             if avatars := iam.get(item.id):
                 avatar = QIcon(str(Resource.Unpacked.IconRoleHead150 / avatars[0]))
-            # self.focusResonatorComboBox.addItem(item.name, icon=avatar, userData=item.id)
-            _addItem(item.name, avatar, item.id, item.id)
-        # self.focusResonatorComboBox.setCurrentIndex(0)
-        self.focusResonatorComboBox.setCurrentModelIndex(defaultModelIndex)
+            mi = self.focusResonatorComboBox.addItem(item.name, userData=item.id, icons=avatar)
+            self.focusResonatorNodes[item.id] = mi
 
         self.buttonGroup = [
             self.tacetSuppressionCheckBox,
@@ -2008,7 +2065,7 @@ class DailyWidget(MyScrollArea):
         self.focusResonatorLayout.addSpacing(6)
         self.focusResonatorLayout.addWidget(self.focusResonatorComboBox, 1)
         self.focusResonatorLayout.addStretch()
-        self.focusResonatorLayout.setContentsMargins(0, 0, 0, 0)
+        self.focusResonatorLayout.setContentsMargins(10, 0, 0, 10)
 
         # grid
         row = 0
@@ -2143,12 +2200,12 @@ class DailyWidget(MyScrollArea):
 
         self.weeklyChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.weeklyChallenge, self.weeklyChallengeComboBox.currentData()))
-        self.tacetSuppressionComboBox.currentIndexChanged.connect(
-            lambda _: paramConfig.set(paramConfig.tacetSuppression, self.tacetSuppressionComboBox.currentData()))
+        self.tacetSuppressionComboBox.currentModelIndexChanged.connect(
+            lambda _: self.__onCurrentModelIndexChanged(_, paramConfig.tacetSuppression))
         self.simulationChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.simulationChallenge, self.simulationChallengeComboBox.currentData()))
-        self.forgeryChallengeComboBox.currentIndexChanged.connect(
-            lambda _: paramConfig.set(paramConfig.forgeryChallenge, self.forgeryChallengeComboBox.currentData()))
+        self.forgeryChallengeComboBox.currentModelIndexChanged.connect(
+            lambda _: self.__onCurrentModelIndexChanged(_, paramConfig.forgeryChallenge))
         self.bossChallengeComboBox.currentIndexChanged.connect(
             lambda _: paramConfig.set(paramConfig.bossChallenge, self.bossChallengeComboBox.currentData()))
         self.nightmarePurificationComboBox.selectionChanged.connect(self.__onNightmarePurificationSelectionChanged)
@@ -2184,12 +2241,18 @@ class DailyWidget(MyScrollArea):
 
         self.weeklyChallengeComboBox.setCurrentIndex(
             self.weeklyChallengeComboBox.findData(paramConfig.get(paramConfig.weeklyChallenge)))
-        self.tacetSuppressionComboBox.setCurrentIndex(
-            self.tacetSuppressionComboBox.findData(paramConfig.get(paramConfig.tacetSuppression)))
+
+        index = self.tacetSuppressionNodes.get(paramConfig.get(paramConfig.tacetSuppression))
+        if index:
+            self.tacetSuppressionComboBox.setCurrentModelIndex(index)
+
         self.simulationChallengeComboBox.setCurrentIndex(
             self.simulationChallengeComboBox.findData(paramConfig.get(paramConfig.simulationChallenge)))
-        self.forgeryChallengeComboBox.setCurrentIndex(
-            self.forgeryChallengeComboBox.findData(paramConfig.get(paramConfig.forgeryChallenge)))
+
+        index = self.forgeryChallengeNodes.get(paramConfig.get(paramConfig.forgeryChallenge))
+        if index:
+            self.forgeryChallengeComboBox.setCurrentModelIndex(index)
+
         self.bossChallengeComboBox.setCurrentIndex(
             self.bossChallengeComboBox.findData(paramConfig.get(paramConfig.bossChallenge)))
 
@@ -2212,12 +2275,8 @@ class DailyWidget(MyScrollArea):
         self.pioneerPodcastComboBox.setCurrentIndex(
             self.pioneerPodcastComboBox.findData(paramConfig.get(paramConfig.pioneerPodcast)))
 
-        # index = self.focusResonatorComboBox.findData(paramConfig.get(paramConfig.focusResonator))
-        # if index >= 0:
-        #     self.focusResonatorComboBox.setCurrentIndex(index)
         index = self.focusResonatorNodes.get(paramConfig.get(paramConfig.focusResonator))
-        if index:
-            self.focusResonatorComboBox.setCurrentModelIndex(index)
+        self.focusResonatorComboBox.setCurrentModelIndex(index or self.focusResonatorNodes["Not selected"])
 
 
     def __onResetButtonClicked(self):
@@ -2233,13 +2292,13 @@ class DailyWidget(MyScrollArea):
         self.weeklyChallengeComboBox.setCurrentIndex(0)
         self.weeklyChallengeCheckBox.setChecked(False)
 
-        self.tacetSuppressionComboBox.setCurrentIndex(0)
+        self.tacetSuppressionComboBox.setCurrentModelIndex(QModelIndex())
         self.tacetSuppressionCheckBox.setChecked(False)
 
         self.simulationChallengeComboBox.setCurrentIndex(0)
         self.simulationChallengeCheckBox.setChecked(False)
 
-        self.forgeryChallengeComboBox.setCurrentIndex(0)
+        self.forgeryChallengeComboBox.setCurrentModelIndex(QModelIndex())
         self.forgeryChallengeCheckBox.setChecked(False)
 
         self.bossChallengeComboBox.setCurrentIndex(0)
@@ -2344,6 +2403,12 @@ class DailyWidget(MyScrollArea):
         resonator_id = index.data(Qt.ItemDataRole.UserRole)
         paramConfig.set(paramConfig.focusResonator, resonator_id)
         self.__updateFocusResonatorInfo(resonator_id)
+
+    def __onCurrentModelIndexChanged(self, index: QModelIndex, configItem: ConfigItem):
+        if not index.isValid():
+            return
+        userData = index.data(Qt.ItemDataRole.UserRole)
+        paramConfig.set(configItem, userData)
 
     def __showAboutFlyout(self):
         Flyout.create(

@@ -28,6 +28,7 @@ from qfluentwidgets import (
     # TreeView,
     FluentStyleSheet,
     setFont,
+    getFont,
     SearchLineEdit,
     BodyLabel,
     isDarkTheme,
@@ -52,6 +53,8 @@ class _SearchTreeDelegate(TreeItemDelegate):
 
     def initStyleOption(self, option, index):
         super().initStyleOption(option, index)
+        # 和 qfluentwidgets 的 ComboBox 菜单保持一致（菜单 QSS 是 14px）
+        option.font = index.data(Qt.ItemDataRole.FontRole) or getFont(14)
         option.text = ""
 
     def paint(self, painter, option, index):
@@ -180,13 +183,14 @@ class _TreeComboPopup(QFrame):
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         if isDarkTheme():
             background = QColor(43, 43, 43)
-            border = QColor(255, 255, 255, 41)
+            border = QColor(255, 255, 255, 26)
         else:
-            background = QColor(255, 255, 255)
-            border = QColor(0, 0, 0, 46)
+            # 和 qfluentwidgets 的 ComboBox 下拉菜单保持一致（浅灰底）
+            background = QColor(249, 249, 249)
+            border = QColor(0, 0, 0, 26)
         painter.setPen(QPen(border, 1))
         painter.setBrush(background)
-        painter.drawRoundedRect(rect, 7, 7)
+        painter.drawRoundedRect(rect, 9, 9)
 
 
 class TreeComboBox(QPushButton):
@@ -214,9 +218,11 @@ class TreeComboBox(QPushButton):
         self._popup: QFrame | None = None
         self._popupAnimation: QParallelAnimationGroup | None = None
         self._tree: TreeView | None = None
+        self._treeContainer: QWidget | None = None
         self._branchPress = False
         self._searchEnabled = True
         self._searchText = ""
+        self._childIndentation: int | None = None
         self._search = None
         self._emptySearch = None
         self._filtering = False
@@ -309,6 +315,33 @@ class TreeComboBox(QPushButton):
 
     def maxVisibleItems(self) -> int:
         return self._maxVisibleItems
+
+    def setChildIndentation(self, indentation: int):
+        """设置子节点相对父节点的缩进（14~20px）。
+
+        默认 20px，和 QTreeView 默认一致。QTreeView 的 ``indentation`` 同时也是
+        第一层节点的偏移，所以这里用容器左边距把它补回来，保证父节点/首层
+        位置不变，只改变子节点的缩进。
+
+        下限 14px 是 QTreeView 分支箭头能完整显示的最小值。
+        """
+        indentation = int(indentation)
+        if not 14 <= indentation <= 20:
+            raise ValueError("child indentation must be between 14 and 20")
+        self._childIndentation = indentation
+        self._applyChildIndentation()
+
+    def _applyChildIndentation(self):
+        if self._tree is None or self._treeContainer is None:
+            return
+        step = self._childIndentation if self._childIndentation is not None else 20
+        self._tree.setIndentation(step)
+        # QTreeView 的 indentation 也是首层偏移，用容器左边距把首层补回原来的 20px
+        self._treeContainer.layout().setContentsMargins(20 - step, 0, 0, 0)
+        self._tree.viewport().update()
+
+    def childIndentation(self) -> int:
+        return self._childIndentation if self._childIndentation is not None else 20
 
     def setSearchEnabled(self, enabled: bool):
         if self._searchEnabled == bool(enabled):
@@ -481,11 +514,13 @@ class TreeComboBox(QPushButton):
         self._search.setPlaceholderText(self.tr("Search items"))
         self._search.setAccessibleName(self.tr("Search items"))
         self._search.setFixedHeight(30)
-        setFont(self._search, 12)
+        setFont(self._search, 14)
         self._search.setText(self._searchText)
         self._search.setVisible(self._searchEnabled)
         self._search.installEventFilter(self)
         self._search.textChanged.connect(self.setSearchText)
+        self._search.textChanged.connect(self._refreshSearchIme)
+        self._search.cursorPositionChanged.connect(self._refreshSearchIme)
         layout.addWidget(self._search)
         self._tree = TreeView(self._popup)
         StyleSheet.TREE_VIEW.apply(self._tree)
@@ -499,7 +534,14 @@ class TreeComboBox(QPushButton):
         self._tree.viewport().installEventFilter(self)
         self._tree.clicked.connect(self._onTreeClicked)
         self._tree.activated.connect(self._onTreeClicked)
-        layout.addWidget(self._tree)
+        self._treeContainer = QWidget(self._popup)
+        tree_layout = QHBoxLayout(self._treeContainer)
+        tree_layout.setContentsMargins(0, 0, 0, 0)
+        tree_layout.setSpacing(0)
+        tree_layout.addWidget(self._tree)
+        layout.addWidget(self._treeContainer)
+        if self._childIndentation is not None:
+            self._applyChildIndentation()
         self._emptySearch = BodyLabel(self.tr("No matching items"), self._popup)
         self._emptySearch.setObjectName("treeComboEmptySearch")
         self._emptySearch.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -541,6 +583,7 @@ class TreeComboBox(QPushButton):
         self._opacityAnimation.setEndValue(1)
         self._popupAnimation.start()
         (self._search if self._searchEnabled else self._tree).setFocus()
+        self._refreshSearchIme()
 
     def _popupGeometry(self) -> tuple[QRect, bool]:
         """Geometry of the popup for the currently filtered rows, and its direction."""
@@ -657,6 +700,17 @@ class TreeComboBox(QPushButton):
                 self._branchPress = arrowLeft < event.pos().x() < arrowLeft + 10
         return super().eventFilter(obj, event)
 
+    def _refreshSearchIme(self, *_):
+        """Windows 下 Qt.Popup 不会主动分配 IME 上下文，重新激活一次窗口来刷新。"""
+        search = getattr(self, "_search", None)
+        if search is None:
+            return
+        try:
+            search.activateWindow()
+            QApplication.inputMethod().update(Qt.InputMethodQuery.ImQueryAll)
+        except RuntimeError:
+            pass
+
     def changeEvent(self, event):
         super().changeEvent(event)
         if event.type() == QEvent.Type.LanguageChange and self._search is not None:
@@ -695,7 +749,8 @@ class MultiSelectionTreeComboBox(TreeComboBox):
         self._parentCheckPress = False
         super().__init__(parent)
         self.setMinimumWidth(260)
-        self.setMinimumHeight(36)
+        # chips 模式才需要 36px 的高度；关闭 chips 后交给内容决定，避免比普通 ComboBox 高
+        self.setMinimumHeight(36 if self._chipsMode else 0)
 
     def _createViewModel(self):
         return _MultiLeafModel(self)
@@ -803,6 +858,7 @@ class MultiSelectionTreeComboBox(TreeComboBox):
 
     def setChipsMode(self, enabled: bool = True):
         self._chipsMode = enabled
+        self.setMinimumHeight(36 if enabled else 0)
         self._refreshDisplay()
 
     def isChipsMode(self) -> bool:

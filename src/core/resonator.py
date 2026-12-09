@@ -833,8 +833,8 @@ class Resonator(Enum):
             "T_IconRoleHead150_75_UI.png": I18nText.Hsin,
             "T_IconRoleHead150_76_UI.png": I18nText.Suoming,
             "T_IconRoleHead150_77_UI.png": I18nText.Lily,
-            # "T_IconRoleHead256_78_UI.png": I18nText.Anna,
-            # "T_IconRoleHead256_79_UI.png": I18nText.Lucielle,
+            "T_IconRoleHead256_78_UI.png": I18nText.Anna,
+            "T_IconRoleHead256_79_UI.png": I18nText.Lucielle,
         }
 
     @staticmethod

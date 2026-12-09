@@ -52,15 +52,17 @@ from __future__ import annotations
 
 from typing import Sequence, Union
 
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen
-from PySide6.QtWidgets import QPushButton, QWidget
+from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 from qfluentwidgets import (
+    BodyLabel,
     ComboBox,
     FluentIconBase,
     MenuItemDelegate,
     MenuAnimationType,
+    SearchLineEdit,
     isDarkTheme,
     setFont,
     themeColor,
@@ -293,8 +295,8 @@ def _paint_icon(
 def _paint_text(painter: QPainter, rect: QRectF, text: str, color: QColor):
     """在 rect 里垂直居中画一行文本。
 
-    不用 Qt 的 ``AlignVCenter``：它是按字体的 ascent+descent 居中，
-    中文没有下伸部时看起来会偏下；这里按 capHeight 对齐，中英文观感一致。
+    使用和 Qt ``AlignVCenter`` 相同的基线算法（ascent/descent），这样和
+    qfluentwidgets 原生 ComboBox 的文字位置一致；按 capHeight 对齐会偏高。
     """
     if not text or rect.width() <= 0:
         return
@@ -307,7 +309,7 @@ def _paint_text(painter: QPainter, rect: QRectF, text: str, color: QColor):
     if not text:
         return
 
-    baseline = rect.center().y() + metrics.capHeight() / 2.0
+    baseline = rect.center().y() + (metrics.ascent() - metrics.descent()) / 2.0
     painter.setPen(color)
     painter.drawText(QPointF(rect.left(), baseline), text)
 
@@ -503,12 +505,162 @@ class _CheckableIconTextRow(_IconTextRow):
         )
 
 
-class IconListComboBox(ComboBox):
+class _SearchableMenuMixin:
+    """给下拉菜单加搜索行，IconListComboBox / IconListMultiSelectionComboBox 共用。
+
+    子类需要实现 ``_rebuildMenuRows(menu, query)`` 和 ``_activate_search_result()``。
+    """
+
+    # 搜索框和第一个选项之间的留白
+    _searchRowGap = 8
+
+    def _initSearchState(self):
+        # 默认关闭，需要搜索的控件调用 setSearchEnabled(True) 开启
+        self._searchEnabled = False
+        self._resetMenuState()
+
+    def _resetMenuState(self):
+        self._menuSearch = None
+        self._menuItemHeight = 0
+        self._menuRowHeight = 0
+        self._menuOpensAbove = False
+        self._menuPos = QPoint()
+        self._menuAniType = MenuAnimationType.DROP_DOWN
+        self._menuVisibleIndices = []
+        self._menuRowByIndex = {}
+
+    def setSearchEnabled(self, enabled: bool):
+        self._searchEnabled = bool(enabled)
+
+    def isSearchEnabled(self) -> bool:
+        return getattr(self, "_searchEnabled", False)
+
+    def _item_search_text(self, item) -> str:
+        return " ".join(
+            part.text or "" for part in _item_parts(item) if not part.is_icon
+        ).casefold()
+
+    def _create_search_row(self, menu):
+        if not getattr(self, "_searchEnabled", False):
+            return None
+
+        search = SearchLineEdit(menu)
+        search.setPlaceholderText(self.tr("Search items"))
+        search.setAccessibleName(self.tr("Search items"))
+        search.setFixedHeight(30)
+        setFont(search, 14)
+        search.installEventFilter(self)
+        search.textChanged.connect(lambda text, m=menu: self._filterMenu(m, text))
+        # Qt.Popup 窗口在 Windows 下不会主动分配 IME 上下文，导致只能输入字母。
+        # 输入 / 光标变化时把顶层窗口重新激活一次，可以刷新输入法上下文。
+        search.textChanged.connect(lambda _text: self._activate_search_window())
+        search.cursorPositionChanged.connect(lambda *_: self._activate_search_window())
+        menu.addWidget(search, selectable=False)
+
+        # 搜索框自身 30px，额外留一点底部空白，避免和第一个选项贴在一起
+        list_item = menu.view.item(menu.view.count() - 1)
+        if list_item is not None:
+            list_item.setSizeHint(
+                QSize(list_item.sizeHint().width(), 30 + self._searchRowGap)
+            )
+
+        self._menuSearch = search
+        return search
+
+    def _filterMenu(self, menu, text: str):
+        try:
+            if menu is not self.dropMenu or not menu.isVisible():
+                return
+        except RuntimeError:
+            return
+        self._rebuildMenuRows(menu, text.strip().casefold())
+
+    def _clear_menu_rows(self, menu, keep: int):
+        view = menu.view
+        while view.count() > keep:
+            item = view.item(keep)
+            widget = view.itemWidget(item)
+            view.removeItemWidget(item)
+            view.takeItem(keep)
+            if widget is not None:
+                # 立即隐藏，避免 deleteLater 生效前还残留在菜单上
+                widget.hide()
+                widget.setParent(None)
+                widget.deleteLater()
+
+    def _finish_menu_resize(self, menu):
+        menu.view.setUpdatesEnabled(True)
+        menu.view.adjustSize(self._menuPos, self._menuAniType)
+        menu.adjustSize()
+        if self._menuOpensAbove:
+            menu.move(menu.x(), self.mapToGlobal(QPoint(0, 0)).y() - menu.height())
+
+    def _focusSearch(self):
+        search = getattr(self, "_menuSearch", None)
+        if search is None:
+            return
+        try:
+            search.setFocus()
+            search.activateWindow()
+        except RuntimeError:
+            pass
+
+    def _activate_search_window(self):
+        search = getattr(self, "_menuSearch", None)
+        if search is None:
+            return
+        try:
+            # 强制刷新 IME 上下文（Qt.Popup 在 Windows 上默认拿不到输入法）
+            search.activateWindow()
+            if not search.hasFocus():
+                search.setFocus()
+            QApplication.inputMethod().update(Qt.InputMethodQuery.ImQueryAll)
+        except RuntimeError:
+            pass
+
+    def _onDropMenuClosed(self):
+        super()._onDropMenuClosed()
+        self._menuSearch = None
+
+    def eventFilter(self, obj, event):
+        search = getattr(self, "_menuSearch", None)
+        if search is not None and obj is search and event.type() == QEvent.Type.KeyPress:
+            if event.key() == Qt.Key.Key_Escape:
+                self._closeComboMenu()
+                return True
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self._activate_search_result()
+                return True
+            if event.key() in (Qt.Key.Key_Down, Qt.Key.Key_Up) and getattr(self, "dropMenu", None):
+                self.dropMenu.view.setFocus()
+                return True
+        return super().eventFilter(obj, event)
+
+    def _menu_should_open_above(self, menu) -> bool:
+        """和 TreeComboBox 一致：优先向下，下方放不下且上方更宽裕时才向上。"""
+        margins = menu.layout().contentsMargins()
+        desired = menu.view.itemsHeight() + margins.top() + margins.bottom()
+        screen = QApplication.screenAt(self.mapToGlobal(QPoint(0, 0))) or QApplication.primaryScreen()
+        available = screen.availableGeometry()
+        top = self.mapToGlobal(QPoint(0, 0)).y()
+        bottom = self.mapToGlobal(QPoint(0, self.height())).y()
+        spaceAbove = max(0, top - (available.top() + 8))
+        spaceBelow = max(0, (available.bottom() - 8) - bottom + 1)
+        return desired > spaceBelow and spaceAbove > spaceBelow
+
+    def _activate_search_result(self):
+        raise NotImplementedError
+
+
+class IconListComboBox(_SearchableMenuMixin, ComboBox):
     """ComboBox 的替代品：每一项由若干「图标 / 文本」段组成。
 
     除了 ``addItem`` 支持图标列表 / parts 列表以外，其余 API
     （``currentData`` / ``currentText`` / ``findText`` / ``setItemEnabled`` 等）
     都保持和 qfluentwidgets 的 ComboBox 一致。
+
+    下拉菜单顶部可以带搜索框（默认关闭，``setSearchEnabled(True)`` 后开启），
+    输入时实时过滤选项。
     """
 
     def __init__(self, parent=None):
@@ -520,6 +672,9 @@ class IconListComboBox(ComboBox):
         # QPushButton 自己的文本不参与绘制，由 paintEvent 统一画图标 + 文本
         self._display_text = ""
         self._qt_text = ""
+
+        # 下拉菜单里的搜索行
+        self._initSearchState()
 
     # ------------------------------------------------------------------ items
     def addItem(
@@ -751,6 +906,7 @@ class IconListComboBox(ComboBox):
             return
 
         menu = self._createComboMenu()
+        self._resetMenuState()
 
         icon_size = self.iconSize()
         item_height = max(
@@ -762,10 +918,62 @@ class IconListComboBox(ComboBox):
         # 控件高度要按 item 的“背景区域”来算，否则内容会明显偏低。
         row_height = max(1, item_height - _ITEM_MARGIN_TOP)
         menu.setItemHeight(item_height)
+        self._menuItemHeight = item_height
+        self._menuRowHeight = row_height
 
+        self._create_search_row(menu)
+        self._rebuildMenuRows(menu, "")
+
+        menu.view.setMinimumWidth(self.width())
+        menu.view.adjustSize(self._menuPos, self._menuAniType)
+        menu.adjustSize()
+
+        menu.setMaxVisibleItems(self.maxVisibleItems())
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.closedSignal.connect(self._onDropMenuClosed)
+        self.dropMenu = menu
+
+        # 和 ComboBoxBase._showComboMenu() 相同的弹出位置 / 动画判断
+        x = (
+            -menu.width() // 2
+            + menu.layout().contentsMargins().left()
+            + self.width() // 2
+        )
+        pos_down = self.mapToGlobal(QPoint(x, self.height()))
+        pos_up = self.mapToGlobal(QPoint(x, 0))
+
+        if self._menu_should_open_above(menu):
+            self._menuOpensAbove = True
+            self._menuPos = pos_up
+            self._menuAniType = MenuAnimationType.PULL_UP
+            menu.view.adjustSize(pos_up, MenuAnimationType.PULL_UP)
+            if self._menuSearch is not None:
+                QTimer.singleShot(0, self._focusSearch)
+            menu.exec(pos_up, aniType=MenuAnimationType.PULL_UP)
+        else:
+            self._menuPos = pos_down
+            self._menuAniType = MenuAnimationType.DROP_DOWN
+            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
+            if self._menuSearch is not None:
+                QTimer.singleShot(0, self._focusSearch)
+            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
+
+    def _rebuildMenuRows(self, menu, query: str):
+        """按搜索词重建下拉行；只保留匹配项。"""
+        view = menu.view
+        keep = 1 if self._menuSearch is not None else 0
+
+        view.setUpdatesEnabled(False)
+        self._clear_menu_rows(menu, keep)
+
+        self._menuVisibleIndices = []
+        current_action = None
         for index, item in enumerate(self.items):
-            row = _IconTextRow(_item_parts(item), icon_size)
-            row.setFixedHeight(row_height)
+            if query and query not in self._item_search_text(item):
+                continue
+
+            row = _IconTextRow(_item_parts(item), self.iconSize())
+            row.setFixedHeight(self._menuRowHeight)
             row.setEnabled(item.isEnabled)
             row.resize(row.sizeHint())
 
@@ -777,43 +985,36 @@ class IconListComboBox(ComboBox):
 
             # addWidget() 用 widget.size() 当 item 高度，会把 margin 也算进内容；
             # 这里把 item 的总高度还原成 item_height，widget 自身仍然只占背景区域。
-            list_item = menu.view.item(menu.view.count() - 1)
+            list_item = view.item(view.count() - 1)
             if list_item is not None:
-                list_item.setSizeHint(QSize(list_item.sizeHint().width(), item_height))
+                list_item.setSizeHint(
+                    QSize(list_item.sizeHint().width(), self._menuItemHeight)
+                )
 
-        if menu.view.width() < self.width():
-            menu.view.setMinimumWidth(self.width())
-            menu.adjustSize()
+            if index == self.currentIndex():
+                actions = menu.actions()
+                if actions:
+                    current_action = actions[-1]
+            self._menuVisibleIndices.append(index)
 
-        menu.setMaxVisibleItems(self.maxVisibleItems())
-        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        menu.closedSignal.connect(self._onDropMenuClosed)
-        self.dropMenu = menu
+        if not self._menuVisibleIndices:
+            label = BodyLabel(self.tr("No matching items"), menu)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setFixedHeight(34)
+            menu.addWidget(label, selectable=False)
 
-        # 高亮当前选项
-        if 0 <= self.currentIndex() < len(menu.menuActions()):
-            menu.setDefaultAction(menu.menuActions()[self.currentIndex()])
+        if current_action is not None:
+            menu.setDefaultAction(current_action)
 
-        # 和 ComboBoxBase._showComboMenu() 相同的弹出位置 / 动画判断
-        x = (
-            -menu.width() // 2
-            + menu.layout().contentsMargins().left()
-            + self.width() // 2
-        )
-        pos_down = self.mapToGlobal(QPoint(x, self.height()))
-        height_down = menu.view.heightForAnimation(
-            pos_down, MenuAnimationType.DROP_DOWN
-        )
+        self._finish_menu_resize(menu)
 
-        pos_up = self.mapToGlobal(QPoint(x, 0))
-        height_up = menu.view.heightForAnimation(pos_up, MenuAnimationType.PULL_UP)
-
-        if height_down >= height_up:
-            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
-            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
-        else:
-            menu.view.adjustSize(pos_up, MenuAnimationType.PULL_UP)
-            menu.exec(pos_up, aniType=MenuAnimationType.PULL_UP)
+    def _activate_search_result(self):
+        for index in self._menuVisibleIndices:
+            if not self.items[index].isEnabled:
+                continue
+            self._onMenuRowClicked(index)
+            self._closeComboMenu()
+            return
 
     def _onMenuRowClicked(self, index: int):
         if 0 <= index < len(self.items) and self.items[index].isEnabled:
@@ -887,7 +1088,6 @@ class IconListComboBox(ComboBox):
         base_height = super().sizeHint().height()
         height = max(
             base_height,
-            icon_size.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
             metrics.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
         )
 
@@ -906,20 +1106,22 @@ class IconListComboBox(ComboBox):
         )
 
 
-class IconListMultiSelectionComboBox(MultiSelectionComboBox):
+class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBox):
     """MultiSelectionComboBox 的增强版：行首复选框保留，后面支持 parts。
 
     - 复选框仍然由本组件自己绘制，点击整行切换选中状态，菜单不会关闭；
     - 复选框后面的内容支持 ``[图标, "文本", 图标, "文本", ...]`` 自由组合；
     - ``selectionChanged`` / ``selectedTextChanged`` / ``selectedIndices()`` /
       ``setSelectedIndices()`` 等原有接口保持不变；
-    - 收起后的按钮也会按选中项画图标 + 文本，多个选中项之间仍然用逗号连接。
+    - 收起后的按钮也会按选中项画图标 + 文本，多个选中项之间仍然用逗号连接；
+    - 下拉菜单顶部可以带搜索框（默认关闭，``setSearchEnabled(True)`` 后开启）。
     """
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self._display_text = ""
         QPushButton.setIconSize(self, QSize(20, 20))
+        self._initSearchState()
 
     # ------------------------------------------------------------------ paint
     def setText(self, text: str):
@@ -1018,10 +1220,6 @@ class IconListMultiSelectionComboBox(MultiSelectionComboBox):
         )
         height = max(
             base.height(),
-            self.iconSize().height()
-            + _TOP_PADDING
-            + _BOTTOM_PADDING
-            + 2 * _BORDER,
             metrics.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
         )
 
@@ -1180,6 +1378,7 @@ class IconListMultiSelectionComboBox(MultiSelectionComboBox):
             return
 
         menu = self._createComboMenu()
+        self._resetMenuState()
 
         icon_size = self.iconSize()
         item_height = max(
@@ -1192,34 +1391,15 @@ class IconListMultiSelectionComboBox(MultiSelectionComboBox):
         # #comboListWidget::item { margin-top: 4px }，所以控件直接占满 item 高度。
         row_height = max(1, item_height)
         menu.setItemHeight(item_height)
+        self._menuItemHeight = item_height
+        self._menuRowHeight = row_height
 
-        for index, item in enumerate(self.items):
-            row = _CheckableIconTextRow(
-                _item_parts(item),
-                icon_size,
-                checked=index in self._selectedIndices,
-            )
-            row.setFixedHeight(row_height)
-            row.setEnabled(item.isEnabled)
-            row.resize(row.sizeHint())
+        self._create_search_row(menu)
+        self._rebuildMenuRows(menu, "")
 
-            menu.addWidget(
-                row,
-                selectable=True,
-                onClick=lambda _checked=False, i=index: self._toggle_index(i),
-            )
-
-            list_item = menu.view.item(menu.view.count() - 1)
-            if list_item is not None:
-                list_item.setSizeHint(
-                    QSize(list_item.sizeHint().width(), item_height)
-                )
-                if not item.isEnabled:
-                    list_item.setFlags(Qt.NoItemFlags)
-
-        if menu.view.width() < self.width():
-            menu.view.setMinimumWidth(self.width())
-            menu.adjustSize()
+        menu.view.setMinimumWidth(self.width())
+        menu.view.adjustSize(self._menuPos, self._menuAniType)
+        menu.adjustSize()
 
         menu.setMaxVisibleItems(self.maxVisibleItems())
         menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -1232,19 +1412,78 @@ class IconListMultiSelectionComboBox(MultiSelectionComboBox):
             + self.width() // 2
         )
         pos_down = self.mapToGlobal(QPoint(x, self.height()))
-        height_down = menu.view.heightForAnimation(
-            pos_down, MenuAnimationType.DROP_DOWN
-        )
-
         pos_up = self.mapToGlobal(QPoint(x, 0))
-        height_up = menu.view.heightForAnimation(pos_up, MenuAnimationType.PULL_UP)
 
-        if height_down >= height_up:
-            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
-            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
-        else:
+        if self._menu_should_open_above(menu):
+            self._menuOpensAbove = True
+            self._menuPos = pos_up
+            self._menuAniType = MenuAnimationType.PULL_UP
             menu.view.adjustSize(pos_up, MenuAnimationType.PULL_UP)
+            if self._menuSearch is not None:
+                QTimer.singleShot(0, self._focusSearch)
             menu.exec(pos_up, aniType=MenuAnimationType.PULL_UP)
+        else:
+            self._menuPos = pos_down
+            self._menuAniType = MenuAnimationType.DROP_DOWN
+            menu.view.adjustSize(pos_down, MenuAnimationType.DROP_DOWN)
+            if self._menuSearch is not None:
+                QTimer.singleShot(0, self._focusSearch)
+            menu.exec(pos_down, aniType=MenuAnimationType.DROP_DOWN)
+
+    def _rebuildMenuRows(self, menu, query: str):
+        """按搜索词重建下拉行；只保留匹配项，选中状态保持不变。"""
+        view = menu.view
+        keep = 1 if self._menuSearch is not None else 0
+
+        view.setUpdatesEnabled(False)
+        self._clear_menu_rows(menu, keep)
+
+        self._menuVisibleIndices = []
+        self._menuRowByIndex = {}
+        for index, item in enumerate(self.items):
+            if query and query not in self._item_search_text(item):
+                continue
+
+            row = _CheckableIconTextRow(
+                _item_parts(item),
+                self.iconSize(),
+                checked=index in self._selectedIndices,
+            )
+            row.setFixedHeight(self._menuRowHeight)
+            row.setEnabled(item.isEnabled)
+            row.resize(row.sizeHint())
+
+            menu.addWidget(
+                row,
+                selectable=item.isEnabled,
+                onClick=lambda _checked=False, i=index: self._toggle_index(i),
+            )
+
+            list_item = view.item(view.count() - 1)
+            if list_item is not None:
+                list_item.setSizeHint(
+                    QSize(list_item.sizeHint().width(), self._menuItemHeight)
+                )
+                if not item.isEnabled:
+                    list_item.setFlags(Qt.NoItemFlags)
+
+            self._menuVisibleIndices.append(index)
+            self._menuRowByIndex[index] = view.count() - 1
+
+        if not self._menuVisibleIndices:
+            label = BodyLabel(self.tr("No matching items"), menu)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setFixedHeight(34)
+            menu.addWidget(label, selectable=False)
+
+        self._finish_menu_resize(menu)
+
+    def _activate_search_result(self):
+        for index in self._menuVisibleIndices:
+            if self.items[index].isEnabled:
+                self._toggle_index(index)
+                self._focusSearch()
+                return
 
     def _toggle_index(self, index: int):
         if not 0 <= index < len(self.items) or not self.items[index].isEnabled:
@@ -1271,8 +1510,13 @@ class IconListMultiSelectionComboBox(MultiSelectionComboBox):
             self.dropMenu = None
             return
 
-        for index in range(min(len(self.items), view.count())):
-            row = view.itemWidget(view.item(index))
+        for index, row_index in self._menuRowByIndex.items():
+            if not 0 <= index < len(self.items):
+                continue
+            item = view.item(row_index)
+            if item is None:
+                continue
+            row = view.itemWidget(item)
             if isinstance(row, _CheckableIconTextRow):
                 row.setChecked(index in self._selectedIndices)
 

@@ -30,7 +30,7 @@ from __future__ import annotations
 from typing import Sequence
 
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPalette
+from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QStandardItemModel
 from PySide6.QtWidgets import QPushButton, QStyle, QStyleOptionViewItem
 
 from qfluentwidgets import isDarkTheme
@@ -242,6 +242,33 @@ class _PartsTreeMixin:
             item.setData(normalized, PARTS_ROLE)
         return index
 
+    def setItemEnabled(self, index, enabled: bool = True):
+        """启用/禁用节点。
+
+        ``index`` 可以是 ``addItem`` 返回的 ``QModelIndex``，也可以是顶层行号
+        （``int``，和 qfluentwidgets 的 ``setItemEnabled`` 用法一致）。禁用后该行
+        点击不会选中，多选的父节点全选/合并显示也会跳过被禁用的叶子。
+        """
+        if isinstance(index, int):
+            index = self._model.index(index, 0)
+        elif isinstance(index, QPersistentModelIndex):
+            index = QModelIndex(index)
+        if not index.isValid():
+            raise ValueError("index must be valid")
+        if index.model() is not self._model:
+            raise ValueError("index must belong to this combo box's model")
+        if not isinstance(self._model, QStandardItemModel):
+            raise TypeError("setItemEnabled requires a QStandardItemModel")
+
+        item = self._model.itemFromIndex(index.siblingAtColumn(0))
+        if item is None:
+            raise ValueError("index does not point to an item")
+        item.setEnabled(bool(enabled))
+
+        tree = getattr(self, "_tree", None)
+        if tree is not None:
+            tree.viewport().update()
+
     def itemParts(self, index: QModelIndex) -> list:
         """返回节点当前的段列表（QIcon 或 str）。"""
         if not index.isValid():
@@ -389,10 +416,6 @@ class _PartsTreeMixin:
         )
         height = max(
             base.height(),
-            self.iconSize().height()
-            + _TOP_PADDING
-            + _BOTTOM_PADDING
-            + 2 * _BORDER,
             metrics.height() + _TOP_PADDING + _BOTTOM_PADDING + 2 * _BORDER,
         )
         return QSize(max(base.width(), width), max(1, height))
@@ -406,12 +429,33 @@ class _PartsTreeMixin:
 
 
 class IconTreeComboBox(_PartsTreeMixin, _TreeComboBox):
-    """带图标/文本段支持的单选树形下拉框（TreeComboBox 的增强版）。"""
+    """带图标/文本段支持的单选树形下拉框（TreeComboBox 的增强版）。
+
+    默认收起后显示「父节点/当前节点」的完整路径；``setShowParentPath(False)``
+    可以只显示当前节点自己的名字（图标 + 文本段）。
+    """
+
+    _showParentPath = True
+
+    def setShowParentPath(self, enabled: bool = True):
+        """收起后是否显示“父节点/当前节点”的路径。"""
+        enabled = bool(enabled)
+        if self._showParentPath == enabled:
+            return
+        self._showParentPath = enabled
+        self._refreshDisplay()
+        self.update()
+
+    def isShowParentPath(self) -> bool:
+        return self._showParentPath
 
     def _button_parts(self) -> list[_RowPart]:
         index = self.currentModelIndex()
         if not index.isValid():
             return []
+
+        if not self._showParentPath:
+            return _index_parts_or_legacy(index)
 
         parts = _index_parts(index)
         if parts is None:
