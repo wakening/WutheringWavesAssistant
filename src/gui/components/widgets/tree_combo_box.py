@@ -58,6 +58,26 @@ class _SearchTreeDelegate(TreeItemDelegate):
         option.font = index.data(Qt.ItemDataRole.FontRole) or getFont(14)
         option.text = ""
 
+    def row_width(self, index) -> int:
+        """这一行完整显示所需的宽度（相对树 viewport，含层级缩进）。"""
+        depth = 0
+        parent = index.parent()
+        while parent.isValid():
+            depth += 1
+            parent = parent.parent()
+
+        indent = self.parent().indentation() * (depth + 1)
+        has_check = index.data(Qt.ItemDataRole.CheckStateRole) is not None
+        offset = 46 if has_check else 20
+        icon = index.data(Qt.ItemDataRole.DecorationRole)
+        if isinstance(icon, QIcon) and not icon.isNull():
+            offset += 24
+
+        font = index.data(Qt.ItemDataRole.FontRole) or getFont(14)
+        metrics = QFontMetrics(font)
+        text = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+        return indent + offset + metrics.horizontalAdvance(text) + 8
+
     def paint(self, painter, option, index):
         query = self.parent().property("treeSearchText") or ""
         super().paint(painter, option, index)
@@ -226,6 +246,7 @@ class TreeComboBox(QPushButton):
         self._searchText = ""
         self._searchPlaceholderText: str | None = None
         self._childIndentation: int | None = None
+        self._autoWidth = False
         self._search = None
         self._emptySearch = None
         self._filtering = False
@@ -235,7 +256,7 @@ class TreeComboBox(QPushButton):
         # FluentStyleSheet.COMBO_BOX.apply(self)
         StyleSheet.COMBO_BOX.apply(self)
         setFont(self)
-        self.setMinimumWidth(220)
+        # self.setMinimumWidth(220)
         self.setModel(QStandardItemModel(self))
         self.clicked.connect(self._togglePopup)
 
@@ -345,6 +366,51 @@ class TreeComboBox(QPushButton):
 
     def childIndentation(self) -> int:
         return self._childIndentation if self._childIndentation is not None else 20
+
+    def setAutoWidth(self, enabled: bool = True):
+        """展开时是否按最长的一项自动加宽。
+
+        默认 False，保持原来的 ``max(控件宽度, 240)``；设为 True 后弹窗宽度会
+        扩展到能完整显示当前可见项（仍受屏幕宽度限制）。
+        """
+        self._autoWidth = bool(enabled)
+        if self._popup is not None and self._popup.isVisible():
+            self._repositionPopup()
+
+    def isAutoWidth(self) -> bool:
+        return self._autoWidth
+
+    def _autoContentWidth(self) -> int:
+        if self._tree is None or self._treeContainer is None:
+            return 0
+
+        row_width = getattr(self._tree.itemDelegate(), "row_width", None)
+        if row_width is None:
+            return 0
+
+        max_width = 0
+
+        def visit(parent=QModelIndex()):
+            nonlocal max_width
+            for row in range(self._viewModel.rowCount(parent)):
+                if self._tree.isRowHidden(row, parent):
+                    continue
+                index = self._viewModel.index(row, 0, parent)
+                max_width = max(max_width, row_width(index))
+                visit(index)
+
+        visit()
+        if max_width <= 0:
+            return 0
+
+        margins = self._popup.layout().contentsMargins()
+        return (
+            max_width
+            + margins.left()
+            + margins.right()
+            + self._treeContainer.layout().contentsMargins().left()
+            + self._tree.verticalScrollBar().sizeHint().width()
+        )
 
     def setSearchEnabled(self, enabled: bool):
         if self._searchEnabled == bool(enabled):
@@ -634,6 +700,8 @@ class TreeComboBox(QPushButton):
         searchHeight = self._search.height() + self._popup.layout().spacing() if self._searchEnabled else 0
         desiredHeight = max(34, self._visibleRowsHeight()) + chromeHeight + searchHeight
         popupWidth = max(self.width(), 240)
+        if self._autoWidth:
+            popupWidth = max(popupWidth, self._autoContentWidth())
         screen = QApplication.screenAt(self.mapToGlobal(QPoint(0, 0))) or QApplication.primaryScreen()
         available = screen.availableGeometry()
         popupWidth = min(popupWidth, available.width())

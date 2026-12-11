@@ -90,12 +90,14 @@ class MainWindow(FluentWindow):
 
         # enable acrylic effect
         self.navigationInterface.setAcrylicEnabled(True)
+        self.navigationInterface.setExpandWidth(180)  # 展开宽度
 
         self.connectSignalToSlot()
 
         # add items to navigation interface
         self.initNavigation()
         self.splashScreen.finish()
+        # self.navigationInterface.expand(useAni=False)  # 启动即展开，无动画
 
         # start theme listener
         self.themeListener.start()

@@ -2,8 +2,6 @@ import logging
 from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
-
 from src.core.geometry import BBox
 from src.util import img_util
 
@@ -105,19 +103,21 @@ class Icon:
 
     # 通用工具函数
 
-    @classmethod
-    def np_to_qicon(cls, img: np.ndarray):
-        img = img.copy()
-        from PySide6.QtGui import QIcon, QImage, QPixmap
-        h, w = img.shape[:2]
-        qimg = QImage(img.data, w, h, img.strides[0], QImage.Format.Format_ARGB32)
-        return QIcon(QPixmap.fromImage(qimg))
+    # @classmethod
+    # def np_to_qicon(cls, img: np.ndarray):
+    #     img = img.copy()
+    #     from PySide6.QtGui import QIcon, QImage, QPixmap
+    #     h, w = img.shape[:2]
+    #     qimg = QImage(img.data, w, h, img.strides[0], QImage.Format.Format_ARGB32)
+    #     return QIcon(QPixmap.fromImage(qimg))
 
     @classmethod
     @lru_cache
-    def qicon(cls, *parts):
-        img = img_util.read_img(Resource.UIResources.joinpath(*parts))
-        return cls.np_to_qicon(img)
+    def qicon(cls, *parts: str):
+        from PySide6.QtGui import QIcon
+        path = str(Resource.UIResources.joinpath(*parts))
+        # logger.debug(f"Icon: {path}")
+        return QIcon(path)
 
 
 if __name__ == '__main__':

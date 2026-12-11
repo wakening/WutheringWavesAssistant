@@ -157,7 +157,7 @@ class StoryExploreWidget(QWidget):
 
         self.autoDialogueCheckBox = CheckBox(self.tr("Auto Dialogue:"), self)
         self.autoDialogueDescLabels = [
-            QLabel(self.tr("Enable this if you want to watch the story."), self, wordWrap=True),
+            QLabel(self.tr("Enable this if you want to watch the story without clicking through dialogue."), self, wordWrap=True),
             QLabel(self.tr("Once a dialogue sequence starts, you can take your hands off the keyboard. ✅ Auto-advances dialogue. ✅ Automatically selects dialogue options. Continues until the dialogue sequence ends."), self, wordWrap=True),
         ]
         self.autoDialogueLayout = QVBoxLayout()

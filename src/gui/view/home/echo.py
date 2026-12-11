@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 
-from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication
+from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication, QModelIndex
 from PySide6.QtGui import QIcon, QColor, QIntValidator
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QFrame, QVBoxLayout, QButtonGroup, QHBoxLayout,
                                QPushButton, QApplication, QSizePolicy, QFormLayout, QCheckBox, QGridLayout)
@@ -14,22 +14,26 @@ from qfluentwidgets import (FluentIcon as FIF, OptionsSettingCard, SwitchSetting
                             PushButton, ToolButton, MessageBox, SearchLineEdit, TransparentPushButton, ToggleToolButton,
                             DropDownPushButton, TogglePushButton, ToolTipFilter, SimpleCardWidget)
 
-from src.core.enemy import EnemyVersion
+from src.core.enemy import EnemyVersion, Enemy
+from src.core.i18n import I18nText
+from src.core.resource import Icon as ResourceIcon
 from src.gui.common.config import paramConfig, BossNameEnum
 from src.gui.common.globals import globalSignal
 from src.gui.common.style_sheet import StyleSheet
 from src.gui.common.task import BaseTask, ValidationResult, TaskId
-from src.gui.components.check_box import CheckCard
-from src.gui.components.widgets.exclusive_filter import ExclusiveLiteFilter
+from src.gui.components.my_tree_combo_box import IconTreeComboBox
 
 logger = logging.getLogger(__name__)
 
 
 @dataclass
 class QEnemy:
-    id: BossNameEnum
+    id: str
     name: str
+    iconMonsterHead: list[QIcon]
+    elements: list[QIcon]
     version: EnemyVersion
+    desc: str
     background: bool
     enable: bool
 
@@ -67,8 +71,9 @@ class EchoTask(BaseTask):
 
 class BossRushTask(EchoTask):
 
-    def __init__(self, widget):
+    def __init__(self, widget, enemyList: list[QEnemy]):
         super().__init__(TaskId.AutoBossProcessTask, "BossRush", widget)
+        self.enemyIdMapping: dict[str, str] = {x.id: x.name for x in enemyList}
 
     def validate(self, **kwargs) -> ValidationResult:
         context = self.__class__.__name__
@@ -91,7 +96,11 @@ class BossRushTask(EchoTask):
         if start:
             result = self.validate()
             if result.success:
-                msg = str([x.value for x in paramConfig.bossName.value])
+                value = paramConfig.get(paramConfig.bossName)
+                if value and isinstance(value, list) and value[0]:
+                    msg = str([self.enemyIdMapping.get(x) for x in value])
+                else:
+                    msg = ''
                 self._createTopRightInfoBar(self.tr('Boss: '), msg, 5000)
                 self.submit(start)
             return result
@@ -100,353 +109,492 @@ class BossRushTask(EchoTask):
 
 
 class BossRushWidget(QWidget):
-    enemyChanged = Signal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         # self.setBorderRadius(18)
 
-        self.task = BossRushTask(self)
-
-        self.latestVersion = EnemyVersion.V3_7
         self.enemyList = [
             QEnemy(
-                id=BossNameEnum.SuhsinTheInevitable,
+                id=I18nText.EnemySuhsinTheInevitable,
                 name=self.tr("Suhsin the Inevitable"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34033_1_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V3_7,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.CalamityEffigy,
+                id=I18nText.EnemyCalamityEffigy,
                 name=self.tr("Calamity Effigy"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V3_6,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.ThousandPuppetPavilion,
+                id=I18nText.EnemyThousandPuppetPavilion,
                 name=self.tr("Thousand-Puppet Pavilion"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.png")],
+                elements=[
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png"),
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png"),
+                ],
                 version=EnemyVersion.V3_5,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.MyriadSnareRustfireChassis,
+                id=I18nText.EnemyMyriadSnareRustfireChassis,
                 name=self.tr("Myriad Snare: Rustfire Chassis"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34030_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V3_5,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareAdamSmasher,
+                id=I18nText.EnemyNightmareAdamSmasher,
                 name=self.tr("Nightmare: Adam Smasher"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34029_UI.png")],
+                elements=[],
                 version=EnemyVersion.V3_4,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Denia,
+                id=I18nText.EnemyDenia,
                 name=self.tr("Denia"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34028_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V3_3,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NamelessExplorer,
+                id=I18nText.EnemyNamelessExplorer,
                 name=self.tr("Nameless Explorer"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V3_1,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Sigillum,
+                id=I18nText.EnemySigillum,
                 name=self.tr("Sigillum"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
                 version=EnemyVersion.V3_1,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.ReactorHusk,
+                id=I18nText.EnemyReactorHusk,
                 name=self.tr("Reactor Husk"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V3_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Hyvatia,
+                id=I18nText.EnemyHyvatia,
                 name=self.tr("Hyvatia"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34021_1_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
                 version=EnemyVersion.V3_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.ThrenodianLeviathan,
+                id=I18nText.EnemyThrenodianLeviathan,
                 name=self.tr("Threnodian: Leviathan"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34020_UI.png")],
+                elements=[
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png"),
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png"),
+                ],
                 version=EnemyVersion.V2_7,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.TheFalseSovereign,
+                id=I18nText.EnemyTheFalseSovereign,
                 name=self.tr("The False Sovereign"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.png")],
+                elements=[
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png"),
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png"),
+                ],
                 version=EnemyVersion.V2_6,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.LadyOfTheSea,
+                id=I18nText.EnemyLadyOfTheSea,
                 name=self.tr("Lady of the Sea"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V2_6,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Fenrico,
+                id=I18nText.EnemyFenrico,
                 name=self.tr("Fenrico"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34015_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V2_5,
+                desc=self.tr("Fenrico is special and must be farmed in the overworld. Please unlock it in advance."),
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareHecate,
+                id=I18nText.EnemyNightmareHecate,
                 name=self.tr("Nightmare: Hecate"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34016_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V2_5,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.LionessOfGlory,
+                id=I18nText.EnemyLionessOfGlory,
                 name=self.tr("Lioness of Glory"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V2_4,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareKelpie,
+                id=I18nText.EnemyNightmareKelpie,
                 name=self.tr("Nightmare: Kelpie"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33021_UI.png")],
+                elements=[
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementIce.png"),
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png"),
+                ],
                 version=EnemyVersion.V2_4,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Fleurdelys,
+                id=I18nText.EnemyFleurdelys,
                 name=self.tr("Fleurdelys"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V2_2,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareLampylumenMyriad,
+                id=I18nText.EnemyNightmareLampylumenMyriad,
                 name=self.tr("Nightmare: Lampylumen Myriad"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34013_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementIce.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareMourningAix,
+                id=I18nText.EnemyNightmareMourningAix,
                 name=self.tr("Nightmare: Mourning Aix"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33020_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareInfernoRider,
+                id=I18nText.EnemyNightmareInfernoRider,
                 name=self.tr("Nightmare: Inferno Rider"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33019_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareCrownless,
+                id=I18nText.EnemyNightmareCrownless,
                 name=self.tr("Nightmare: Crownless"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33018_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareThunderingMephis,
+                id=I18nText.EnemyNightmareThunderingMephis,
                 name=self.tr("Nightmare: Thundering Mephis"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33016_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareTempestMephis,
+                id=I18nText.EnemyNightmareTempestMephis,
                 name=self.tr("Nightmare: Tempest Mephis"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33017_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareImpermanenceHeron,
+                id=I18nText.EnemyNightmareImpermanenceHeron,
                 name=self.tr("Nightmare: Impermanence Heron"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33015_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.NightmareFeilianBeringal,
+                id=I18nText.EnemyNightmareFeilianBeringal,
                 name=self.tr("Nightmare: Feilian Beringal"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_YZ_33014_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.DragonOfDirge,
+                id=I18nText.EnemyDragonOfDirge,
                 name=self.tr("Dragon of Dirge"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Lorelei,
+                id=I18nText.EnemyLorelei,
                 name=self.tr("Lorelei"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Hecate,
+                id=I18nText.EnemyHecate,
                 name=self.tr("Hecate"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.SentryConstruct,
+                id=I18nText.EnemySentryConstruct,
                 name=self.tr("Sentry Construct"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33012_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementIce.png")],
                 version=EnemyVersion.V2_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.FallacyOfNoReturn,
+                id=I18nText.EnemyFallacyOfNoReturn,
                 name=self.tr("Fallacy of No Return"),
-                version=EnemyVersion.V1_0,
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
+                version=EnemyVersion.V1_3,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Jue,
+                id=I18nText.EnemyJue,
                 name=self.tr("Jué"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.png")],
+                elements=[
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png"),
+                    ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png"),
+                ],
                 version=EnemyVersion.V1_1,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Crownless,
+                id=I18nText.EnemyCrownless,
                 name=self.tr("Crownless"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_999_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.FeilianBeringal,
+                id=I18nText.EnemyFeilianBeringal,
                 name=self.tr("Feilian Beringal"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_996_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.TempestMephis,
+                id=I18nText.EnemyTempestMephis,
                 name=self.tr("Tempest Mephis"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_225_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.ThunderingMephis,
+                id=I18nText.EnemyThunderingMephis,
                 name=self.tr("Thundering Mephis"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_226_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.MourningAix,
+                id=I18nText.EnemyMourningAix,
                 name=self.tr("Mourning Aix"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_997_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.MechAbomination,
+                id=I18nText.EnemyMechAbomination,
                 name=self.tr("Mech Abomination"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.ImpermanenceHeron,
+                id=I18nText.EnemyImpermanenceHeron,
                 name=self.tr("Impermanence Heron"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.InfernoRider,
+                id=I18nText.EnemyInfernoRider,
                 name=self.tr("Inferno Rider"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_325_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.BellBorneGeochelone,
+                id=I18nText.EnemyBellBorneGeochelone,
                 name=self.tr("Bell-Borne Geochelone"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_992_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementIce.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.LampylumenMyriad,
+                id=I18nText.EnemyLampylumenMyriad,
                 name=self.tr("Lampylumen Myriad"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_994_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementIce.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
             QEnemy(
-                id=BossNameEnum.Dreamless,
+                id=I18nText.EnemyDreamless,
                 name=self.tr("Dreamless"),
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.png")],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V1_0,
+                desc="",
                 background=False,
                 enable=True,
             ),
         ]
-        self.enemyIdMapping = {i.id: i for i in self.enemyList}
 
-        self.mainLayout = QVBoxLayout(self)
+        self.task = BossRushTask(self, self.enemyList)
 
-        self.flowLayout = FlowLayout(isTight=True)
-        self.enemyGroup = QButtonGroup(self)
-        self.enemyGroup.setExclusive(True)
+        self.mainLayout = QHBoxLayout(self)
 
-        self.toolbarLayout = QHBoxLayout()
-        self.searchEdit = SearchLineEdit(self)
-        self.searchEdit.setPlaceholderText(self.tr("Search"))
-        self.searchEdit.setClearButtonEnabled(True)
-        self.enemyFilter = ExclusiveLiteFilter()
-        self.enemyFilter.addItems(['All', '3.0', '2.0', '1.0'])
+        self.enemyComboBox = IconTreeComboBox(self)
+        self.enemyComboBox.setShowParentPath(False)
+        self.enemyComboBox.setPlaceholderText(self.tr("Not selected"))
+        self.enemyComboBox.setChildIndentation(15)
+        self.enemyNodes: dict[str, QModelIndex] = {}
 
-        self.aboutButton = PushButton(self.tr("About"), self)
-        self.aboutButton.setVisible(False)
-
-        self.checkCards: dict[BossNameEnum, CheckCard] = {}
         for item in self.enemyList:
-            if not item.enable:
-                continue
-            checkCard = CheckCard(item.name, parent=self)
-            checkCard.setChecked(False)
-            if item.background or self.latestVersion == item.version:
-                checkCard.setBackground()
-            checkCard.setProperty("boss", item.id)
-            self.checkCards[item.id] = checkCard
+            version = item.version.value
+            if version in self.enemyNodes:
+                parent = self.enemyNodes[version]
+            else:
+                parent = self.enemyComboBox.addItem(version, userData=item.version.value)
+                self.enemyNodes[version] = parent
+            mi = self.enemyComboBox.addItem([*item.iconMonsterHead, *item.elements, item.name], parent=parent, userData=item.id)
+            self.enemyNodes[item.id] = mi
+            self.enemyComboBox.setItemEnabled(mi, item.enable)
+
+        self.enemyDescLabel = QLabel(self)
 
         self.__initWidget()
 
     def __initWidget(self):
         # initialize style sheet
         self.setObjectName('view')
-        # StyleSheet.PARAM_INTERFACE.apply(self)
+
+        self.enemyComboBox.setAutoWidth(True)
+        self.enemyComboBox.setButtonTextAlignment(Qt.AlignHCenter)
+        self.enemyComboBox.setMinimumWidth(300)
+        self.enemyComboBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         # initialize layout
         self.__initLayout()
@@ -454,118 +602,38 @@ class BossRushWidget(QWidget):
         self.__loadConfig()
 
     def __initLayout(self):
-        self.searchEdit.setMaximumWidth(300)
-
-        self.toolbarLayout.addWidget(self.searchEdit)
-        self.toolbarLayout.addSpacing(15)
-        self.toolbarLayout.addWidget(self.enemyFilter)
-        self.toolbarLayout.addWidget(self.aboutButton)
-        self.toolbarLayout.addStretch()
-        self.toolbarLayout.setContentsMargins(0, 0, 0, 0)
-
-        for checkCard in self.checkCards.values():
-            self.enemyGroup.addButton(checkCard.checkbox)
-            self.flowLayout.addWidget(checkCard)
-        self.flowLayout.setSpacing(0)
-        self.flowLayout.setContentsMargins(0, 10, 0, 10)
-
-        self.mainLayout.addLayout(self.toolbarLayout)
-        self.mainLayout.addLayout(self.flowLayout)
-        self.mainLayout.addStretch()
-        self.mainLayout.setContentsMargins(16, 10, 16, 10)
+        self.mainLayout.addWidget(self.enemyComboBox)
+        self.mainLayout.addSpacing(6)
+        self.mainLayout.addWidget(self.enemyDescLabel)
+        self.mainLayout.setContentsMargins(0, 0, 0, 0)
+        self.mainLayout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
     def __connectSignalToSlot(self):
-        for boss, card in self.checkCards.items():
-            card.stateChanged.connect(lambda state, cb=card: self.__onCardStateChanged(cb, state))
-
-        self.aboutButton.clicked.connect(self.__showAboutFlyout)
-
-        self.enemyFilter.currentTextChanged.connect(self.__onEnemyFilterChanged)
-
-        self.searchEdit.textChanged.connect(self.__onTextChanged)
-        self.searchEdit.searchSignal.connect(self.__onTextChanged)
-        self.searchEdit.clearSignal.connect(self.__onClear)
+        self.enemyComboBox.currentModelIndexChanged.connect(self.__onEnemyIndexChanged)
 
     def __loadConfig(self):
         value = paramConfig.get(paramConfig.bossName)
-        # logger.warning(f"{value}")
-        if value and len(value) > 0 and self.checkCards.get(value[0]) is not None:
-            card = self.checkCards.get(value[0])
-        else:
-            card = self.checkCards.get(BossNameEnum.Dreamless)
-        card.blockSignals(True)
-        card.setChecked(True)
-        card.blockSignals(False)
+        enemy = None
+        if value and isinstance(value, list) and value[0]:
+            enemy = str(value[0])
 
-    def __onCardStateChanged(self, cb, state):
-        logger.debug(f"checkbox: {cb.checkbox.text()}, isChecked: {cb.checkbox.isChecked()}")
-        enemyId = cb.property("boss")
-        paramConfig.set(paramConfig.bossName, [enemyId])
-        self.enemyChanged.emit(self.enemyIdMapping.get(enemyId).name or '')
+        index = None
+        # 新旧枚举转成新枚举
+        if enemy:
+            meta = Enemy.from_id(enemy) or Enemy.from_key(enemy)
+            if meta:
+                logger.debug(f"enemy: {meta.localized_name}")
+                index = self.enemyNodes.get(meta.id)
 
-    def __onEnemyFilterChanged(self, text: str):
-        logger.debug(f"__onEnemyFilterChanged: {text}")
-        if not text or text == "All":
-            for id, card in self.checkCards.items():
-                card.setVisible(True)
-        else:
-            for id, card in self.checkCards.items():
-                enemy = self.enemyIdMapping.get(id)
-                if text == "1.0":
-                    card.setVisible(enemy.version.is_v1())
-                    continue
-                if text == "2.0":
-                    card.setVisible(enemy.version.is_v2())
-                    continue
-                if text == "3.0":
-                    card.setVisible(enemy.version.is_v3())
-                    continue
-                card.setVisible(True)
-        self.__refreshFlowlayout()
+        self.enemyComboBox.setCurrentModelIndex(index or self.enemyNodes[I18nText.EnemyDreamless])
 
-    def __onTextChanged(self, text: str):
-        logger.debug(f"__onTextChanged: {text}")
-        if not text:
-            if self.enemyFilter.currentItem() == "All":
-                self.__onEnemyFilterChanged("All")
-            else:
-                self.enemyFilter.setCurrentItem("All")
-            return
-        keyword = text.strip().lower()
-        for id, card in self.checkCards.items():
-            enemy = self.enemyIdMapping.get(id)
-            if enemy is None or not enemy.enable or not enemy.name:
-                continue
-            card.setVisible(keyword in enemy.name.lower())
-        self.__refreshFlowlayout()
-
-    def __onClear(self):
-        if self.enemyFilter.currentItem() == "All":
-            self.__onEnemyFilterChanged("All")
-        else:
-            self.enemyFilter.setCurrentItem("All")
-
-    def __showAboutFlyout(self):
-        texts = [
-            self.tr("任意配队，人数不限，建议带奶，建议1280x720最低画质挂机还省电。"),
-            self.tr("若游戏内没有1280x720分辨率选项，或修改后游戏微闪一下没有反应，这是游戏的问题，换成其他修改后有效的小分辨率，如1600x900。"),
-            self.tr("萌新建议降低索拉等级刷梦魇boss，通过5合1获取1c3c。"),
-        ]
-        Flyout.create(
-            # icon=InfoBarIcon.INFORMATION,
-            title=self.tr('About:'),
-            content="\n".join(texts),
-            target=self.aboutButton,
-            parent=self.window()
-        )
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        self.__refreshFlowlayout()
-
-    def __refreshFlowlayout(self):
-        self.flowLayout.invalidate()
-        self.flowLayout.activate()
+    def __onEnemyIndexChanged(self, index: QModelIndex):
+        userData = []
+        if index.isValid():
+            id = index.data(Qt.ItemDataRole.UserRole)
+            userData.append(id)
+            self.enemyDescLabel.setText(next((i.desc for i in self.enemyList if i.id == id), ""))
+        paramConfig.set(paramConfig.bossName, userData)
 
 
 class EchoMergeTask(EchoTask):
@@ -580,18 +648,11 @@ class EchoMergeWidget(QWidget):
         super().__init__(parent=parent)
         self.task = EchoMergeTask(self)
 
-        self.mainLayout = QVBoxLayout(self)
-
-        # self.checkbox = CheckBox(self.tr("声骸融合: "), self)
         self.descLabel = QLabel(self.tr("Fuse unlocked Echoes in the inventory, any resolution"), self)
-        self.descLabel.setWordWrap(True)
 
-        self.descLayout = QHBoxLayout()
-        self.descLayout.addWidget(self.descLabel)
-        self.descLayout.setContentsMargins(16, 0, 0, 0)
-
-        # self.mainLayout.addWidget(self.checkbox)
-        self.mainLayout.addLayout(self.descLayout)
+        self.mainLayout = QVBoxLayout(self)
+        self.mainLayout.addWidget(self.descLabel)
+        self.mainLayout.setContentsMargins(0, 0, 0, 0)
 
 
 class EchoWidget(ScrollArea):
@@ -602,15 +663,14 @@ class EchoWidget(ScrollArea):
         self.container = QWidget(self)
         self.mainLayout = QVBoxLayout(self.container)
 
-        self.tipsLabel = QLabel(self.tr("Please select the features you want to use."), self.container)
+        self.tipsLabel = QLabel(self.tr("Please select the required features before running."), self.container)
 
         self.bossRushLayout = QHBoxLayout()
         self.bossRushCheckBox = CheckBox(self.tr("Boss Farming:"), self.container)
         self.bossRushCheckBox.setChecked(True)
-        self.bossNameLabel = QLabel(self.container)
-
         self.bossRushWidget = BossRushWidget(self.container)
 
+        self.echoMergeLayout = QHBoxLayout()
         self.echoMergeCheckBox = CheckBox(self.tr("Echo Fusion:"), self.container)
         self.echoMergeWidget = EchoMergeWidget(self.container)
 
@@ -645,16 +705,20 @@ class EchoWidget(ScrollArea):
 
     def __initLayout(self):
         self.bossRushLayout.addWidget(self.bossRushCheckBox)
-        self.bossRushLayout.addSpacing(2)
-        self.bossRushLayout.addWidget(self.bossNameLabel)
+        self.bossRushLayout.addSpacing(6)
+        self.bossRushLayout.addWidget(self.bossRushWidget)
         self.bossRushLayout.addStretch()
+
+        self.echoMergeLayout.addWidget(self.echoMergeCheckBox)
+        self.echoMergeLayout.addSpacing(6)
+        self.echoMergeLayout.addWidget(self.echoMergeWidget)
+        self.echoMergeLayout.addStretch()
 
         self.mainLayout.addWidget(self.tipsLabel)
         self.mainLayout.addSpacing(20)
         self.mainLayout.addLayout(self.bossRushLayout)
-        self.mainLayout.addWidget(self.bossRushWidget)
-        self.mainLayout.addWidget(self.echoMergeCheckBox)
-        self.mainLayout.addWidget(self.echoMergeWidget)
+        self.mainLayout.addSpacing(15)
+        self.mainLayout.addLayout(self.echoMergeLayout)
         self.mainLayout.addStretch()
         self.mainLayout.setContentsMargins(16, 10, 16, 10)
 
@@ -664,8 +728,6 @@ class EchoWidget(ScrollArea):
         self.echoMergeCheckBox.stateChanged.connect(
             lambda _: self.__onTaskChecked(self.echoMergeCheckBox, self.echoMergeWidget.task))
 
-        self.bossRushWidget.enemyChanged.connect(lambda enemyName: self.bossNameLabel.setText(enemyName))
-
     def __onTaskChecked(self, checkbox, currentTask):
         # logger.debug(f"echo __onTaskChecked: {checkbox.isChecked()}, {currentTask}")
         if checkbox.isChecked():
@@ -674,6 +736,4 @@ class EchoWidget(ScrollArea):
             # logger.debug(f"Current task: {self.currentTask}")
 
     def __loadConfig(self):
-        enemyIdList = paramConfig.get(paramConfig.bossName)
-        if enemyIdList and (enemy := self.bossRushWidget.enemyIdMapping.get(enemyIdList[0])) and enemy.name:
-            self.bossNameLabel.setText(enemy.name)
+        pass

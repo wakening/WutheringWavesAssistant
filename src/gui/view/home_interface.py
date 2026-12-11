@@ -3,12 +3,12 @@ import logging
 import re
 import sys
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, date, timedelta
 
 from PySide6.QtCore import Qt, Signal, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QHBoxLayout, QStackedWidget, QButtonGroup, QApplication,
-                               QFormLayout)
+                               QFormLayout, QSizePolicy)
 from packaging.version import Version
 
 from qfluentwidgets import (ScrollArea, ComboBox, TextEdit, Pivot, IndeterminateProgressRing, ToggleToolButton,
@@ -335,6 +335,11 @@ class BasicSettingWidget(QWidget):
         self.messageEdit = TextEdit(self)
         self.messageEdit.setReadOnly(True)
 
+        # self.noticeEdit = TextEdit(self)
+        # self.noticeEdit.setReadOnly(True)
+        # self.noticeEdit.setVisible(False)
+        self.__updateNotice()
+
         self.__initWidget()
 
         self.titleLabel.setText('')
@@ -351,9 +356,12 @@ class BasicSettingWidget(QWidget):
         # self.formLayout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
         self.formLayout.setContentsMargins(0, 0, 0, 0)
 
+        # self.noticeEdit.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+
         self.mainLayout.addWidget(self.titleLabel)
         self.mainLayout.addLayout(self.formLayout)
         self.mainLayout.addWidget(self.messageEdit, 1)
+        # self.mainLayout.addWidget(self.noticeEdit)
         self.mainLayout.setContentsMargins(0, 0, 0, 0)
         # self.mainLayout.setAlignment(Qt.AlignLeft | Qt.AlignTop)
 
@@ -378,6 +386,27 @@ class BasicSettingWidget(QWidget):
         self.messageEdit.append(f"{datetime.now().strftime("%H:%M")}: {msg}")
         if is_at_bottom:
             scrollbar.setValue(scrollbar.maximum())
+
+    def __updateNotice(self):
+        deadline = date(2026, 12, 11) + timedelta(days=4)
+        today = date.today()
+        if today > deadline:
+            return
+        redeemCode = [
+            "⬇️⬇️⬇️⬇️⬇️⬇️⬇️⬇️",
+            self.tr("Livestream Redeem Codes:"),
+            "NEWFEDERATION",
+            "CHAPTEROFTHEYEAR",
+            "MECHREADY",
+            "⬆️⬆️⬆️⬆️⬆️⬆️⬆️⬆️",
+            "--------------------",
+        ]
+        # self.noticeEdit.clear()
+        for code in redeemCode:
+            self.messageEdit.append(code)
+        # fm = self.noticeEdit.fontMetrics()
+        # self.noticeEdit.setFixedHeight(fm.lineSpacing() * len(redeemCode) + 14)
+        # self.noticeEdit.setVisible(True)
 
     def __loadConfig(self):
         # if gameLanguage := paramConfig.get(paramConfig.gameLanguage):

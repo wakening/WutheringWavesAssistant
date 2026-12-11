@@ -93,6 +93,14 @@ _MIN_ROW_HEIGHT = 33       # 和 qfluentwidgets 菜单项高度一致
 # qfluentwidgets 的 MenuActionListWidget QSS 里 #comboListWidget::item 有 margin-top: 4px
 _ITEM_MARGIN_TOP = 4
 
+# qfluentwidgets 菜单窗口自带阴影边距，锚点回退一点让菜单卡片贴住控件
+_MENU_DROP_DOWN_GAP = 4
+_MENU_PULL_UP_GAP = 10
+# qfluentwidgets PullUp 动画 manager 的 y = pos - height + 10
+_MENU_PULL_UP_ANCHOR = 10
+# MenuActionListWidget::item 的 margin(6+6) + padding(10+10) + 边框
+_MENU_ITEM_CONTENT_INSET = 34
+
 # 多选下拉框：行首的复选框
 _CHECKBOX_SIZE = 18
 _CHECKBOX_LEFT = 2
@@ -214,6 +222,14 @@ def _item_parts(item) -> list[_RowPart]:
     return result
 
 
+def _item_button_parts(item) -> list[_RowPart]:
+    """收起后按钮上的内容：有 displayText 就只显示文本，否则用正常 parts。"""
+    display_text = getattr(item, "displayText", None)
+    if display_text:
+        return [_RowPart(text=str(display_text))]
+    return _item_parts(item)
+
+
 def _part_gap(previous: _RowPart | None, part: _RowPart) -> int:
     if previous is None:
         return 0
@@ -250,12 +266,15 @@ class IconComboItem(ComboItem):
         isEnabled: bool = True,
         *,
         parts: Sequence | None = None,
+        displayText: str | None = None,
     ):
         if parts is None:
             parts = _parts_from_icons_text(text, icons)
 
         self.parts = _normalize_parts(parts)
         self.icons = [part.icon for part in self.parts if part.is_icon]
+        # 收起后按钮上显示的自定义文本；None / 空串表示沿用 parts
+        self.displayText = displayText
 
         if text is None:
             text = _main_text(self.parts)
@@ -518,7 +537,40 @@ class _SearchableMenuMixin:
         # 默认关闭，需要搜索的控件调用 setSearchEnabled(True) 开启
         self._searchEnabled = False
         self._searchPlaceholderText = None
+        self._buttonTextAlignment = Qt.AlignmentFlag.AlignLeft
         self._resetMenuState()
+
+    def setButtonTextAlignment(self, alignment: Qt.AlignmentFlag):
+        """设置收起后按钮内容（图标 + 文本）的水平对齐，默认左对齐。"""
+        horizontal = alignment & Qt.AlignmentFlag.AlignHorizontal_Mask
+        if horizontal == Qt.AlignmentFlag.AlignLeading:
+            horizontal = Qt.AlignmentFlag.AlignLeft
+        elif horizontal == Qt.AlignmentFlag.AlignTrailing:
+            horizontal = Qt.AlignmentFlag.AlignRight
+        if horizontal not in (
+            Qt.AlignmentFlag.AlignLeft,
+            Qt.AlignmentFlag.AlignHCenter,
+            Qt.AlignmentFlag.AlignRight,
+        ):
+            raise ValueError("alignment must be AlignLeft/AlignHCenter/AlignRight")
+        self._buttonTextAlignment = horizontal
+        self.update()
+
+    def buttonTextAlignment(self) -> Qt.AlignmentFlag:
+        return getattr(
+            self, "_buttonTextAlignment", Qt.AlignmentFlag.AlignLeft
+        )
+
+    def _alignedButtonRect(self, rect: QRectF, content_width: float) -> QRectF:
+        width = max(0.0, min(content_width, rect.width()))
+        alignment = self.buttonTextAlignment()
+        if alignment == Qt.AlignmentFlag.AlignHCenter:
+            left = rect.left() + (rect.width() - width) / 2
+        elif alignment == Qt.AlignmentFlag.AlignRight:
+            left = rect.right() - width
+        else:
+            left = rect.left()
+        return QRectF(left, rect.top(), width, rect.height())
 
     def setSearchPlaceholderText(self, text: str):
         """设置搜索框的占位文本（不是 ComboBox 按钮的 placeholder）。"""
@@ -581,6 +633,22 @@ class _SearchableMenuMixin:
         self._menuSearch = search
         return search
 
+    def _menu_content_width(self, menu) -> int:
+        """菜单完整显示最长一行所需的 view 宽度。
+
+        qfluentwidgets 的 item 内容区比 item sizeHint 窄一个 QSS inset，
+        只按 widget.sizeHint 算会让最后一段文字正好被省略。
+        """
+        view = menu.view
+        search = getattr(self, "_menuSearch", None)
+        width = 0
+        for i in range(view.count()):
+            widget = view.itemWidget(view.item(i))
+            if widget is None or widget is search:
+                continue
+            width = max(width, widget.sizeHint().width())
+        return width + _MENU_ITEM_CONTENT_INSET
+
     def _filterMenu(self, menu, text: str):
         try:
             if menu is not self.dropMenu or not menu.isVisible():
@@ -604,10 +672,17 @@ class _SearchableMenuMixin:
 
     def _finish_menu_resize(self, menu):
         menu.view.setUpdatesEnabled(True)
+        menu.view.setMinimumWidth(max(self.width(), self._menu_content_width(menu)))
         menu.view.adjustSize(self._menuPos, self._menuAniType)
         menu.adjustSize()
         if self._menuOpensAbove:
-            menu.move(menu.x(), self.mapToGlobal(QPoint(0, 0)).y() - menu.height())
+            menu.move(
+                menu.x(),
+                self.mapToGlobal(QPoint(0, 0)).y()
+                + _MENU_PULL_UP_GAP
+                + _MENU_PULL_UP_ANCHOR
+                - menu.height(),
+            )
 
     def _focusSearch(self):
         search = getattr(self, "_menuSearch", None)
@@ -700,6 +775,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
         *,
         icon: Union[QIcon, Sequence[QIcon], None] = None,
         parts: Sequence | None = None,
+        displayText: str | None = None,
     ):
         """添加选项。
 
@@ -734,6 +810,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
             userData=userData,
             isEnabled=isEnabled,
             parts=parts,
+            displayText=displayText,
         )
         self.items.append(item)
 
@@ -750,6 +827,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
         *,
         icon: Union[QIcon, Sequence[QIcon], None] = None,
         parts: Sequence | None = None,
+        displayText: str | None = None,
     ):
         if icon is not None and icons is None:
             icons = icon
@@ -765,6 +843,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
             userData=userData,
             isEnabled=isEnabled,
             parts=parts,
+            displayText=displayText,
         )
         self.items.insert(index, item)
 
@@ -907,9 +986,22 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
         )
 
         if parts:
-            _paint_parts(painter, parts, content_rect, icon_size, color)
+            content_width = _parts_width(parts, icon_size, painter.fontMetrics())
+            _paint_parts(
+                painter,
+                parts,
+                self._alignedButtonRect(content_rect, content_width),
+                icon_size,
+                color,
+            )
         elif text:
-            _paint_text(painter, content_rect, text, color)
+            content_width = painter.fontMetrics().horizontalAdvance(text)
+            _paint_text(
+                painter,
+                self._alignedButtonRect(content_rect, content_width),
+                text,
+                color,
+            )
 
     # ------------------------------------------------------------------ menu
     def _createComboMenu(self):
@@ -938,7 +1030,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
         self._create_search_row(menu)
         self._rebuildMenuRows(menu, "")
 
-        menu.view.setMinimumWidth(self.width())
+        menu.view.setMinimumWidth(max(self.width(), self._menu_content_width(menu)))
         menu.view.adjustSize(self._menuPos, self._menuAniType)
         menu.adjustSize()
 
@@ -953,8 +1045,8 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
             + menu.layout().contentsMargins().left()
             + self.width() // 2
         )
-        pos_down = self.mapToGlobal(QPoint(x, self.height()))
-        pos_up = self.mapToGlobal(QPoint(x, 0))
+        pos_down = self.mapToGlobal(QPoint(x, self.height() - _MENU_DROP_DOWN_GAP))
+        pos_up = self.mapToGlobal(QPoint(x, _MENU_PULL_UP_GAP))
 
         if self._menu_should_open_above(menu):
             self._menuOpensAbove = True
@@ -1044,7 +1136,7 @@ class IconListComboBox(_SearchableMenuMixin, ComboBox):
 
         index = self.currentIndex()
         if 0 <= index < len(self.items):
-            return _item_parts(self.items[index])
+            return _item_button_parts(self.items[index])
 
         return []
 
@@ -1167,7 +1259,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
                     parts[-1] = _RowPart(text=f"{parts[-1].text or ''}, ")
                 else:
                     parts.append(_RowPart(text=", "))
-            parts.extend(_item_parts(self.items[index]))
+            parts.extend(_item_button_parts(self.items[index]))
             first = False
 
         return parts
@@ -1208,9 +1300,22 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
 
         parts = self._display_parts()
         if parts:
-            _paint_parts(painter, parts, content_rect, self.iconSize(), color)
+            content_width = _parts_width(parts, self.iconSize(), painter.fontMetrics())
+            _paint_parts(
+                painter,
+                parts,
+                self._alignedButtonRect(content_rect, content_width),
+                self.iconSize(),
+                color,
+            )
         elif getattr(self, "_display_text", ""):
-            _paint_text(painter, content_rect, self._display_text, color)
+            content_width = painter.fontMetrics().horizontalAdvance(self._display_text)
+            _paint_text(
+                painter,
+                self._alignedButtonRect(content_rect, content_width),
+                self._display_text,
+                color,
+            )
 
     def sizeHint(self) -> QSize:
         base = super().sizeHint()
@@ -1256,6 +1361,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
         *,
         icon: Union[QIcon, Sequence[QIcon], None] = None,
         parts: Sequence | None = None,
+        displayText: str | None = None,
     ):
         if icon is not None and icons is None:
             icons = icon
@@ -1272,6 +1378,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
                 userData=userData,
                 isEnabled=isEnabled,
                 parts=parts,
+                displayText=displayText,
             )
         )
 
@@ -1285,6 +1392,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
         *,
         icon: Union[QIcon, Sequence[QIcon], None] = None,
         parts: Sequence | None = None,
+        displayText: str | None = None,
     ):
         if icon is not None and icons is None:
             icons = icon
@@ -1302,6 +1410,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
                 userData=userData,
                 isEnabled=isEnabled,
                 parts=parts,
+                displayText=displayText,
             ),
         )
         self._selectedIndices = {
@@ -1411,7 +1520,7 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
         self._create_search_row(menu)
         self._rebuildMenuRows(menu, "")
 
-        menu.view.setMinimumWidth(self.width())
+        menu.view.setMinimumWidth(max(self.width(), self._menu_content_width(menu)))
         menu.view.adjustSize(self._menuPos, self._menuAniType)
         menu.adjustSize()
 
@@ -1425,8 +1534,8 @@ class IconListMultiSelectionComboBox(_SearchableMenuMixin, MultiSelectionComboBo
             + menu.layout().contentsMargins().left()
             + self.width() // 2
         )
-        pos_down = self.mapToGlobal(QPoint(x, self.height()))
-        pos_up = self.mapToGlobal(QPoint(x, 0))
+        pos_down = self.mapToGlobal(QPoint(x, self.height() - _MENU_DROP_DOWN_GAP))
+        pos_up = self.mapToGlobal(QPoint(x, _MENU_PULL_UP_GAP))
 
         if self._menu_should_open_above(menu):
             self._menuOpensAbove = True

@@ -55,17 +55,19 @@ class BossRuntimeConfig:
     @cached_property
     def bossName(self) -> list[str]:
         names = []
-        enemies = {v.key.name: v for v in EnemyGroup.ALL.values() if v and v.key}
         if self._cfg.bossName:
-            for name in self._cfg.bossName:
-                if name in enemies:
-                    names.append(name)
+            enemies = {v.key.name: v for v in EnemyGroup.ALL.values() if v and v.key}
+            for x in self._cfg.bossName:
+                if not x:
+                    pass
+                elif v := EnemyGroup.ALL.get(x):
+                    names.append(v.id)
                     continue
-                logger.warning(f"Invalid boss key: '{name}'")
-        if not names:
-            from src.gui.common.boss import BossNameEnum
-            names.append(BossNameEnum.Dreamless.name)
-        return names
+                elif v := enemies.get(x):
+                    names.append(v.id)
+                    continue
+                logger.warning(f"Invalid boss id: '{x}'")
+        return names or [I18nText.EnemyDreamless]
 
 
 class DailyRuntimeConfig:

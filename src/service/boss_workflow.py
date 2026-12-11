@@ -34,7 +34,7 @@ class TaskLocal:
         logger.debug(f"cfg: {cfg}")
 
         logger.info(f"Enemy: {cfg.bossName}")
-        self.enemy = Enemy.from_key(cfg.bossName[0])
+        self.enemy = Enemy.from_id(cfg.bossName[0])
         self.combat_count = ctx.ipc.combat_count
         self.absorb_count = ctx.ipc.absorb_count
 

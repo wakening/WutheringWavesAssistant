@@ -2,7 +2,6 @@ import logging
 from dataclasses import dataclass
 from typing import Optional
 
-import numpy as np
 from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication, QModelIndex
 from PySide6.QtGui import QIcon, QColor, QIntValidator
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QFrame, QVBoxLayout, QButtonGroup, QHBoxLayout,
@@ -28,7 +27,6 @@ from src.gui.common.task import TaskId, BaseTask, ValidationResult
 from src.gui.components.my_check_box import IconListComboBox, IconListMultiSelectionComboBox
 from src.gui.components.my_scroll_area import MyScrollArea
 from src.gui.components.my_tree_combo_box import IconTreeCoalescingMultiSelectionComboBox, IconTreeComboBox
-from src.gui.components.widgets.tree_combo_box import TreeComboBox
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +57,8 @@ class QBossChallenge:
     id: str
     name: str
     region: str
-    icons: list[QIcon]
+    iconMout: list[QIcon]
+    iconMonsterHead: list[QIcon]
     reward: str
     enable: bool
 
@@ -80,7 +79,8 @@ class QWeeklyChallenge:
     name: str
     enemy: str
     region: str
-    icons: list[QIcon]
+    iconMout: list[QIcon]
+    iconMonsterHead: list[QIcon]
     reward: str
     enable: bool
 
@@ -113,6 +113,7 @@ class QResonator:
     bossChallenge: str
     gather: str
     tacetDiscordNest: list[str]
+    tacetDiscordNestRegion: list[str]
     nightmarePurification: list[str]
     enable: bool
 
@@ -226,8 +227,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Ordinance of the Inevitable"),
                 enemy=self.tr("Suhsin the Inevitable"),
                 region=self.mengzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_031_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34033_1_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_031_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34033_1_UI.png")],
                 reward=self.tr("Remnant of the Wheel"),
                 enable=True,
             ),
@@ -236,8 +237,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Court of Shackled Souls"),
                 enemy=self.tr("Thousand-Puppet Pavilion"),
                 region=self.mengzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_028_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_028_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34031_UI.png")],
                 reward=self.tr("Skyward Glazed Heart"),
                 enable=True,
             ),
@@ -246,8 +247,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Seed of Illusory Origin"),
                 enemy=self.tr("Denia"),
                 region=self.lahaiRoi,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_026_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34028_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_026_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34028_UI.png")],
                 reward=self.tr("We Who Question"),
                 enable=True,
             ),
@@ -256,8 +257,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Gate of the Lost Star"),
                 enemy=self.tr("Sigillum"),
                 region=self.lahaiRoi,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_025_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_025_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34025_0_UI.png")],
                 reward=self.tr("Gold in Memory"),
                 enable=True,
             ),
@@ -266,8 +267,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Cindernite Apocalypse"),
                 enemy=self.tr("Threnodian: Leviathan"),
                 region=self.rinascita,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_021_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34020_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_021_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34020_UI.png")],
                 reward=self.tr("Curse of the Abyss"),
                 enable=True,
             ),
@@ -276,8 +277,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("The Wheel of Broken Fate"),
                 enemy=self.tr("Fleurdelys"),
                 region=self.rinascita,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_017_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_017_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34012_UI.png")],
                 reward=self.tr("When Irises Bloom"),
                 enable=True,
             ),
@@ -286,8 +287,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Beyond the Crimson Curtain"),
                 enemy=self.tr("Hecate"),
                 region=self.rinascita,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_007_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_007_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34010_1_UI.png")],
                 reward=self.tr("The Netherworld's Stare"),
                 enable=True,
             ),
@@ -296,8 +297,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("The Fated Confrontation"),
                 enemy=self.tr("Jué"),
                 region=self.jinzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_005_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_005_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_327_UI.png")],
                 reward=self.tr("Sentinel's Dagger"),
                 enable=True,
             ),
@@ -306,8 +307,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Statue of the Crownless"),
                 enemy=self.tr("Dreamless"),
                 region=self.jinzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_013_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_013_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_998_UI.png")],
                 reward=self.tr("Dreamless Feather"),
                 enable=True,
             ),
@@ -316,8 +317,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Chaotic Juncture"),
                 enemy=self.tr("Scar"),
                 region=self.jinzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_014_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_1004_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_014_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_1004_UI.png")],
                 reward=self.tr("Unending Destruction"),
                 enable=True,
             ),
@@ -326,8 +327,8 @@ class DailyWidget(MyScrollArea):
                 name=self.tr("Bell of Archaic Chants"),
                 enemy=self.tr("Bell-Borne Geochelone"),
                 region=self.jinzhou,
-                # icons=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_003_1_UI.png")],
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_992_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_003_1_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_992_UI.png")],
                 reward=self.tr("Monument Bell"),
                 enable=True,
             ),
@@ -548,7 +549,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyCalamityEffigy,
                 name=self.tr("Calamity Effigy"),
                 region=self.mengzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34032_UI.png")],
                 reward=self.tr("Forged Empyrean's Sigh"),
                 enable=True,
             ),
@@ -556,7 +558,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyMyriadSnareRustfireChassis,
                 name=self.tr("Myriad Snare: Rustfire Chassis"),
                 region=self.mengzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34030_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_SG_34030_UI.png")],
                 reward=self.tr("Solidarity's Loneflame"),
                 enable=True,
             ),
@@ -564,7 +567,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyNightmareAdamSmasher,
                 name=self.tr("Nightmare: Adam Smasher"),
                 region=self.lahaiRoi,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34029_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34029_UI.png")],
                 reward=self.tr("Nightmare Flashdrive"),
                 enable=True,
             ),
@@ -572,7 +576,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyNamelessExplorer,
                 name=self.tr("Nameless Explorer"),
                 region=self.lahaiRoi,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34026_UI.png")],
                 reward=self.tr("Our Choice"),
                 enable=True,
             ),
@@ -580,7 +585,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyHyvatia,
                 name=self.tr("Hyvatia"),
                 region=self.lahaiRoi,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34021_1_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34021_1_UI.png")],
                 reward=self.tr("Suncoveter's Reach"),
                 enable=True,
             ),
@@ -588,7 +594,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyReactorHusk,
                 name=self.tr("Reactor Husk"),
                 region=self.lahaiRoi,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34022_UI.png")],
                 reward=self.tr("Burning Judgment"),
                 enable=True,
             ),
@@ -596,7 +603,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyLadyOfTheSea,
                 name=self.tr("Lady of the Sea"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34018_UI.png")],
                 reward=self.tr("Abyssal Husk"),
                 enable=True,
             ),
@@ -604,7 +612,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyTheFalseSovereign,
                 name=self.tr("The False Sovereign"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34017_UI.png")],
                 reward=self.tr("Blighted Crown of Puppet King"),
                 enable=True,
             ),
@@ -612,7 +621,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyFenrico,
                 name=self.tr("Fenrico"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34015_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34015_UI.png")],
                 reward=self.tr("Truth in Lies"),
                 enable=True,
             ),
@@ -620,7 +630,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyLionessOfGlory,
                 name=self.tr("Lioness of Glory"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33022_UI.png")],
                 reward=self.tr("Unfading Glory"),
                 enable=True,
             ),
@@ -628,7 +639,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyDragonOfDirge,
                 name=self.tr("Dragon of Dirge"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33013_UI.png")],
                 reward=self.tr("Blazing Bone"),
                 enable=True,
             ),
@@ -636,7 +648,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyLorelei,
                 name=self.tr("Lorelei"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33011_UI.png")],
                 reward=self.tr("Cleansing Conch"),
                 enable=True,
             ),
@@ -644,7 +657,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemySentryConstruct,
                 name=self.tr("Sentry Construct"),
                 region=self.rinascita,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33012_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_33012_UI.png")],
                 reward=self.tr("Platinum Core"),
                 enable=True,
             ),
@@ -652,7 +666,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyFallacyOfNoReturn,
                 name=self.tr("Fallacy of No Return"),
                 region=self.theBlackShores,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_350_UI.png")],
                 reward=self.tr("Topological Confinement"),
                 enable=True,
             ),
@@ -660,7 +675,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyCrownless,
                 name=self.tr("Crownless"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_999_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_999_UI.png")],
                 reward=self.tr("Strife Tacet Core"),
                 enable=True,
             ),
@@ -668,7 +684,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyTempestMephis,
                 name=self.tr("Tempest Mephis"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_225_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_225_UI.png")],
                 reward=self.tr("Hidden Thunder Tacet Core"),
                 enable=True,
             ),
@@ -676,7 +693,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyThunderingMephis,
                 name=self.tr("Thundering Mephis"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_226_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_226_UI.png")],
                 reward=self.tr("Thundering Tacet Core"),
                 enable=True,
             ),
@@ -684,7 +702,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyInfernoRider,
                 name=self.tr("Inferno Rider"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_325_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_325_UI.png")],
                 reward=self.tr("Rage Tacet Core"),
                 enable=True,
             ),
@@ -692,7 +711,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyFeilianBeringal,
                 name=self.tr("Feilian Beringal"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_996_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_996_UI.png")],
                 reward=self.tr("Roaring Rock Fist"),
                 enable=True,
             ),
@@ -700,7 +720,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyMourningAix,
                 name=self.tr("Mourning Aix"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_997_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_997_UI.png")],
                 reward=self.tr("Elegy Tacet Core"),
                 enable=True,
             ),
@@ -708,7 +729,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyImpermanenceHeron,
                 name=self.tr("Impermanence Heron"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_995_UI.png")],
                 reward=self.tr("Gold-Dissolving Feather"),
                 enable=True,
             ),
@@ -716,7 +738,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyLampylumenMyriad,
                 name=self.tr("Lampylumen Myriad"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_994_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_994_UI.png")],
                 reward=self.tr("Sound-Keeping Tacet Core"),
                 enable=True,
             ),
@@ -724,7 +747,8 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.EnemyMechAbomination,
                 name=self.tr("Mech Abomination"),
                 region=self.jinzhou,
-                icons=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.png")],
+                iconMout=[ResourceIcon.qicon("Common/Image/IconMout80/T_IconMout80_L_030_UI.png")],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_993_UI.png")],
                 reward=self.tr("Group Abomination Tacet Core"),
                 enable=True,
             ),
@@ -1089,6 +1113,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1101,6 +1126,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1113,6 +1139,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Hyvatia"),
                 gather=self.tr("Reverie Lily"),
                 tacetDiscordNest=[self.tr("Simulacrum Nexus", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.mengzhou],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1125,6 +1152,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Calamity Effigy"),
                 gather=self.tr("Miasmic Branch"),
                 tacetDiscordNest=[self.tr("Simulacrum Nexus", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.mengzhou],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1137,6 +1165,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Myriad Snare: Rustfire Chassis"),
                 gather=self.tr("Bloom of Hearkening"),
                 tacetDiscordNest=[self.tr("Simulacrum Nexus", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.mengzhou],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1149,6 +1178,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1161,6 +1191,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1168,11 +1199,11 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.Suisui,
                 name=self.tr("Suisui"),
                 weeklyChallenge=self.tr("Thousand-Puppet Pavilion"),
-                tacetSuppression=[self.tr("Eastern Xuan Peaks", "Tacet Field"),
-                                  self.tr("Western Fang Peaks", "Tacet Field")],
+                tacetSuppression=[self.tr("Eastern Xuan Peaks", "Tacet Field"), self.tr("Western Fang Peaks", "Tacet Field")],
                 forgeryChallenge=[self.tr("Silent Chasm"), self.tr("Lesson in Sunset")],
                 bossChallenge=self.tr("Myriad Snare: Rustfire Chassis"),
                 gather=self.tr("Flowborne Dream"),
+                tacetDiscordNestRegion=[self.mengzhou],
                 tacetDiscordNest=[self.tr("Southern Yuan Hills", "Tacet Discord Nest")],
                 nightmarePurification=[],
                 enable=True,
@@ -1181,12 +1212,12 @@ class DailyWidget(MyScrollArea):
                 id=I18nText.YangyangXuanling,
                 name=self.tr("Yangyang: Xuanling"),
                 weeklyChallenge=self.tr("Thousand-Puppet Pavilion"),
-                tacetSuppression=[self.tr("Eastern Xuan Peaks", "Tacet Field"),
-                                  self.tr("Western Fang Peaks", "Tacet Field")],
+                tacetSuppression=[self.tr("Eastern Xuan Peaks", "Tacet Field"), self.tr("Western Fang Peaks", "Tacet Field")],
                 forgeryChallenge=[self.tr("Wingfall Chasm"), self.tr("Fallen Sanctum")],
                 bossChallenge=self.tr("Myriad Snare: Rustfire Chassis"),
                 gather=self.tr("Cloudperch Seed"),
                 tacetDiscordNest=[self.tr("Southern Yuan Hills", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.mengzhou],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1199,6 +1230,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1211,6 +1243,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1223,6 +1256,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Nameless Explorer"),
                 gather=self.tr("Redbell"),
                 tacetDiscordNest=[self.tr("Stagnant Run", "Tacet Discord Nest"), self.tr("Rebirth Uplands", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.lahaiRoi],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1235,6 +1269,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1247,6 +1282,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Nameless Explorer"),
                 gather=self.tr("Arithmetic Shell"),
                 tacetDiscordNest=[self.tr("Stagnant Run", "Tacet Discord Nest"), self.tr("Rebirth Uplands", "Tacet Discord Nest")],
+                tacetDiscordNestRegion=[self.lahaiRoi],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -1259,6 +1295,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1271,6 +1308,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1283,6 +1321,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1295,6 +1334,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1307,6 +1347,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1319,6 +1360,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge=self.tr("Fenrico"),
                 gather=self.tr("Wintry Bell"),
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[self.tr("Tideline Verge", "Nightmare Nest")],
                 enable=True,
             ),
@@ -1331,6 +1373,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1343,6 +1386,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1355,6 +1399,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1367,6 +1412,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1379,6 +1425,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1391,6 +1438,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1403,6 +1451,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1415,6 +1464,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1427,6 +1477,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1439,6 +1490,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1451,6 +1503,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1463,6 +1516,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1475,6 +1529,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1487,6 +1542,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1499,6 +1555,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1511,6 +1568,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1523,6 +1581,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1535,6 +1594,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1547,6 +1607,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1559,6 +1620,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1571,6 +1633,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1583,6 +1646,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1595,6 +1659,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1607,6 +1672,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1619,6 +1685,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1631,6 +1698,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1643,6 +1711,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1655,6 +1724,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1667,6 +1737,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1679,6 +1750,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1691,6 +1763,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1703,6 +1776,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1715,6 +1789,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1727,6 +1802,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1739,6 +1815,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1751,6 +1828,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1763,6 +1841,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1775,6 +1854,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1787,6 +1867,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1799,6 +1880,7 @@ class DailyWidget(MyScrollArea):
                 bossChallenge='',
                 gather='',
                 tacetDiscordNest=[],
+                tacetDiscordNestRegion=[],
                 nightmarePurification=[],
                 enable=False,
             ),
@@ -1814,8 +1896,7 @@ class DailyWidget(MyScrollArea):
         self.weeklyChallengeComboBox.setSearchEnabled(True)
         for item in self.weeklyChallengeList:
             text = self.tr("{name} - {enemy}").format(name=item.name, enemy=item.enemy)
-            self.weeklyChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
-            self.weeklyChallengeComboBox.setItemEnabled(self.weeklyChallengeComboBox.count() - 1, item.enable)
+            self.weeklyChallengeComboBox.addItem([*item.iconMonsterHead, *item.iconMout, text], userData=item.id, isEnabled=item.enable)
 
         self.tacetSuppressionCheckBox = CheckBox(self.tr("Echo Materials:"), self.container)
         self.tacetSuppressionCheckBox.installEventFilter(ToolTipFilter(self.tacetSuppressionCheckBox))
@@ -1844,8 +1925,7 @@ class DailyWidget(MyScrollArea):
             text = item.name
             if item.id != I18nText.ShellCredit:
                 text = self.tr("{name} - {desc}").format(name=item.name, desc=item.desc)
-            self.simulationChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
-            self.simulationChallengeComboBox.setItemEnabled(self.simulationChallengeComboBox.count() - 1, item.enable)
+            self.simulationChallengeComboBox.addItem(text, userData=item.id, icons=item.icons, isEnabled=item.enable)
 
         self.forgeryChallengeCheckBox = CheckBox(self.tr("Weapon and Skill Materials:"), self.container)
         self.forgeryChallengeCheckBox.installEventFilter(ToolTipFilter(self.forgeryChallengeCheckBox))
@@ -1874,8 +1954,7 @@ class DailyWidget(MyScrollArea):
         self.bossChallengeComboBox.setSearchEnabled(True)
         for item in self.bossChallengeList:
             text = self.tr("{name} - {reward}").format(name=item.name, reward=item.reward)
-            self.bossChallengeComboBox.addItem(text, userData=item.id, icons=item.icons)
-            self.bossChallengeComboBox.setItemEnabled(self.bossChallengeComboBox.count() - 1, item.enable)
+            self.bossChallengeComboBox.addItem(text, userData=item.id, icons=item.iconMonsterHead, isEnabled=item.enable)
 
         self.tacetDiscordNestCheckBox = CheckBox(self.tr("Tacet Discord Nest:"), self.container)
         self.tacetDiscordNestComboBox = IconTreeCoalescingMultiSelectionComboBox(self.container)
@@ -2041,10 +2120,10 @@ class DailyWidget(MyScrollArea):
         self.muteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         self.unmuteGameCheckBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
-        self.focusResonatorComboBox.setMinimumWidth(50)
-        self.focusResonatorComboBox.setMaximumWidth(150)
-        # self.focusResonatorComboBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
-
+        self.focusResonatorComboBox.setAutoWidth(True)
+        self.focusResonatorComboBox.setButtonTextAlignment(Qt.AlignHCenter)
+        self.focusResonatorComboBox.setMinimumWidth(150)
+        self.focusResonatorComboBox.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
         # self.focusWeeklyChallenge.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
 
         # initialize layout
@@ -2400,7 +2479,7 @@ class DailyWidget(MyScrollArea):
             self.focusForgeryChallenge.setText(", ".join(resonator.forgeryChallenge))
             self.focusBossChallenge.setText(resonator.bossChallenge)
             # self.focusGather.setText(self.tr(r"Gather: {}").format(resonator.gather))
-            self.focusTacetDiscordNest.setText(", ".join(resonator.tacetDiscordNest))
+            self.focusTacetDiscordNest.setText(", ".join(resonator.tacetDiscordNestRegion))
             self.focusNightmarePurification.setText(", ".join(resonator.nightmarePurification))
             return
 

@@ -95,6 +95,7 @@ class EnemyVersion(Enum):
     V3_5 = "v3.5"
     V3_6 = "v3.6"
     V3_7 = "v3.7"
+    V3_8 = "v3.8"
     # 4.x
     V4_0 = "v4.0"
     V4_1 = "v4.1"
@@ -103,6 +104,18 @@ class EnemyVersion(Enum):
     V4_4 = "v4.4"
     V4_5 = "v4.5"
     V4_6 = "v4.6"
+    V4_7 = "v4.7"
+    V4_8 = "v4.8"
+    # 5.x
+    V5_0 = "v5.0"
+    V5_1 = "v5.1"
+    V5_2 = "v5.2"
+    V5_3 = "v5.3"
+    V5_4 = "v5.4"
+    V5_5 = "v5.5"
+    V5_6 = "v5.6"
+    V5_7 = "v5.7"
+    V5_8 = "v5.8"
 
     @property
     def _sort_key(self):
@@ -123,17 +136,11 @@ class EnemyVersion(Enum):
     def __hash__(self):
         return hash(self._sort_key)
 
-    def is_v1(self) -> bool:
-        return self._sort_key[0] == 1
+    def major(self) -> int:
+        return self._sort_key[0]
 
-    def is_v2(self) -> bool:
-        return self._sort_key[0] == 2
-
-    def is_v3(self) -> bool:
-        return self._sort_key[0] == 3
-
-    def is_v4(self) -> bool:
-        return self._sort_key[0] == 4
+    def minor(self) -> int:
+        return self._sort_key[1]
 
 
 class SonataEffect(Enum):

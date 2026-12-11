@@ -156,8 +156,7 @@ class ParamConfig(QConfig):
     """ Config of parameters """
 
     # Boss
-    bossName = ConfigItem(
-        "BossRush", "BossName", [BossNameEnum.Dreamless], BossNameListValidator(BossNameEnum), BossNameListSerializer(BossNameEnum))
+    bossName = ConfigItem("BossRush", "BossName", None)
     # Weekly Challenge
     bossLevel = OptionsConfigItem(
         "BossRush", "BossLevel", "Auto", OptionsValidator(["40", "50", "60", "70", "80", "90", "Auto"]))

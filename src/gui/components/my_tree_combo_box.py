@@ -30,7 +30,7 @@ from __future__ import annotations
 from typing import Sequence
 
 from PySide6.QtCore import QModelIndex, QPersistentModelIndex, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QIcon, QPainter, QPalette, QStandardItemModel
+from PySide6.QtGui import QColor, QFontMetrics, QIcon, QPainter, QPalette, QStandardItemModel
 from PySide6.QtWidgets import QPushButton, QStyle, QStyleOptionViewItem
 
 from qfluentwidgets import isDarkTheme
@@ -102,6 +102,14 @@ def _legacy_index_parts(index: QModelIndex) -> list[_RowPart]:
 def _index_parts_or_legacy(index: QModelIndex) -> list[_RowPart]:
     parts = _index_parts(index)
     return parts if parts is not None else _legacy_index_parts(index)
+
+
+def _index_button_parts(index: QModelIndex) -> list[_RowPart]:
+    """收起后按钮上的内容：有 displayText 就只显示文本，否则用节点 parts。"""
+    display_text = index.data(BUTTON_TEXT_ROLE)
+    if display_text:
+        return [_RowPart(text=str(display_text))]
+    return _index_parts_or_legacy(index)
 
 
 def _join_part_groups(groups: Sequence[Sequence[_RowPart]]) -> list[_RowPart]:
@@ -185,6 +193,24 @@ class _TreePartsDelegate(_SearchTreeDelegate):
         hint.setHeight(max(hint.height(), self._combo.iconSize().height() + 8))
         return hint
 
+    def row_width(self, index: QModelIndex) -> int:
+        parts = _index_parts(index)
+        if parts is None:
+            return super().row_width(index)
+
+        depth = 0
+        parent = index.parent()
+        while parent.isValid():
+            depth += 1
+            parent = parent.parent()
+
+        indent = self.parent().indentation() * (depth + 1)
+        has_check = index.data(Qt.ItemDataRole.CheckStateRole) is not None
+        offset = _MULTI_TEXT_OFFSET if has_check else _SINGLE_TEXT_OFFSET
+        font = index.data(Qt.ItemDataRole.FontRole) or self._combo.font()
+        width = _parts_width(parts, self._combo.iconSize(), QFontMetrics(font))
+        return indent + offset + width + _TREE_RIGHT_PADDING
+
 
 class _PartsTreeMixin:
     """IconTreeComboBox / IconTreeMultiSelectionComboBox 共用的 parts 支持。"""
@@ -192,8 +218,28 @@ class _PartsTreeMixin:
     def __init__(self, *args, **kwargs):
         self._display_text = ""
         self._parts_icon_size = QSize(20, 20)
+        self._buttonTextAlignment = Qt.AlignmentFlag.AlignLeft
         super().__init__(*args, **kwargs)
         QPushButton.setIconSize(self, self._parts_icon_size)
+
+    def setButtonTextAlignment(self, alignment: Qt.AlignmentFlag):
+        """设置收起后按钮内容（图标 + 文本）的水平对齐，默认左对齐。"""
+        horizontal = alignment & Qt.AlignmentFlag.AlignHorizontal_Mask
+        if horizontal == Qt.AlignmentFlag.AlignLeading:
+            horizontal = Qt.AlignmentFlag.AlignLeft
+        elif horizontal == Qt.AlignmentFlag.AlignTrailing:
+            horizontal = Qt.AlignmentFlag.AlignRight
+        if horizontal not in (
+            Qt.AlignmentFlag.AlignLeft,
+            Qt.AlignmentFlag.AlignHCenter,
+            Qt.AlignmentFlag.AlignRight,
+        ):
+            raise ValueError("alignment must be AlignLeft/AlignHCenter/AlignRight")
+        self._buttonTextAlignment = horizontal
+        self.update()
+
+    def buttonTextAlignment(self) -> Qt.AlignmentFlag:
+        return self._buttonTextAlignment
 
     # ------------------------------------------------------------------ items
     def addItem(
@@ -205,6 +251,7 @@ class _PartsTreeMixin:
         *,
         parts: Sequence | None = None,
         icons=None,
+        displayText: str | None = None,
     ) -> QModelIndex:
         """添加节点；``text`` 传 list/tuple 时会当作 parts 列表。"""
         # 兼容 icon 直接传列表
@@ -237,9 +284,12 @@ class _PartsTreeMixin:
                     break
 
         index = super().addItem(display_text, parent, userData, first_icon)
-        if normalized:
+        if normalized is not None or displayText is not None:
             item = self._model.itemFromIndex(index)
-            item.setData(normalized, PARTS_ROLE)
+            if normalized is not None:
+                item.setData(normalized, PARTS_ROLE)
+            if displayText is not None:
+                item.setData(str(displayText), BUTTON_TEXT_ROLE)
         return index
 
     def setItemEnabled(self, index, enabled: bool = True):
@@ -392,9 +442,32 @@ class _PartsTreeMixin:
 
         parts = self._button_parts()
         if parts:
-            _paint_parts(painter, parts, content_rect, self.iconSize(), color)
+            content_width = _parts_width(parts, self.iconSize(), painter.fontMetrics())
+            _paint_parts(
+                painter,
+                parts,
+                self._alignedButtonRect(content_rect, content_width),
+                self.iconSize(),
+                color,
+            )
         elif getattr(self, "_display_text", ""):
-            _paint_text(painter, content_rect, self._display_text, color)
+            text_width = painter.fontMetrics().horizontalAdvance(self._display_text)
+            _paint_text(
+                painter,
+                self._alignedButtonRect(content_rect, text_width),
+                self._display_text,
+                color,
+            )
+
+    def _alignedButtonRect(self, rect: QRectF, content_width: float) -> QRectF:
+        width = max(0.0, min(content_width, rect.width()))
+        if self._buttonTextAlignment == Qt.AlignmentFlag.AlignHCenter:
+            left = rect.left() + (rect.width() - width) / 2
+        elif self._buttonTextAlignment == Qt.AlignmentFlag.AlignRight:
+            left = rect.right() - width
+        else:
+            left = rect.left()
+        return QRectF(left, rect.top(), width, rect.height())
 
     def sizeHint(self) -> QSize:
         base = super().sizeHint()
@@ -454,6 +527,10 @@ class IconTreeComboBox(_PartsTreeMixin, _TreeComboBox):
         if not index.isValid():
             return []
 
+        display_text = index.data(BUTTON_TEXT_ROLE)
+        if display_text:
+            return [_RowPart(text=str(display_text))]
+
         if not self._showParentPath:
             return _index_parts_or_legacy(index)
 
@@ -491,7 +568,7 @@ class IconTreeMultiSelectionComboBox(_PartsTreeMixin, _MultiSelectionTreeComboBo
             return []
 
         return _join_part_groups(
-            [_index_parts_or_legacy(index) for index in indexes]
+            [_index_button_parts(index) for index in indexes]
         )
 
 
