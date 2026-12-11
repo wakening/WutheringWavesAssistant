@@ -5,12 +5,12 @@
 
 ![license](https://img.shields.io/github/license/wakening/WutheringWavesAssistant)
 ![commit](https://img.shields.io/github/commit-activity/m/wakening/WutheringWavesAssistant?color=%23ff69b4)  
-[![QQ](https://img.shields.io/badge/QQ-加群-blue?logo=tencentqq)](https://qm.qq.com/q/tDWAi0LCj8)
+[![QQ](https://img.shields.io/badge/QQ-加群-blue?logo=tencentqq)](https://qm.qq.com/q/8B8ib2LOY8)
 [![Discord](https://img.shields.io/badge/Discord-加入社区-5865F2?logo=discord&logoColor=white)](https://discord.gg/Ug8aXjvp)  
 
 WWA鸣潮自动化助手
 
-**QQ群: 1039535103**
+**QQ群: 1039535103(已满)、1101902607**
 
 </div>
 
@@ -20,16 +20,10 @@ WWA鸣潮自动化助手
 
 ## 📌 使用指南
 
-- 点击转到 [下载页](https://github.com/wakening/WutheringWavesAssistant/releases/latest)，按描述选择合适的版本下载，看不懂就选300M左右那个，网速不行就去群里下  
-- 下载后解压，剪切到一个路径没有中文的目录  
-- 双击**WWA.exe**启动脚本  
-- Windows系统设置：关闭HDR，关闭显卡滤镜  
-- 游戏内设置：  
-  - **简体中文/English，重置滤镜**
-  - 控制 镜头设置：
-    - 镜头重置：开  
-    - 移动镜头修正：开  
-    - 战斗镜头修正：开  
+- 支持每日任务，包含周本、幻梦游园、无音区、材料本、聚落等
+- 支持刷4c声骸
+- 跳过剧情
+- [点击跳转到下载页](https://github.com/wakening/WutheringWavesAssistant/releases/latest)，按描述选择合适的版本，网速不行就去群里下  
 
 ---
 
@@ -37,7 +31,7 @@ WWA鸣潮自动化助手
 
 ### ⚠️ 运行时报错？
 
-加入我们的 **QQ群 (1039535103)** 交流或提交 Issue 反馈问题。
+加入我们的 **QQ群 1039535103(已满)、1101902607** 交流或提交 Issue 反馈问题。
 
 ---
 
@@ -45,6 +39,7 @@ WWA鸣潮自动化助手
 
 本项目为本人学习python所建，请下载后24小时内删除  
 项目基于OCR文字识别、YOLO目标检测，纯图像识别，完全开源，永久免费，禁止售卖  
-脚本是否有使用风险，一切解释权均由kuro所有，建议手刷不要使用脚本  
+图片资源来源于网络，若侵权请联系删除  
+脚本是否有使用风险，一切解释权均归kuro所有，建议不要使用脚本  
 
 
