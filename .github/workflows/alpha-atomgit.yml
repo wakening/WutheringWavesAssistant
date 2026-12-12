@@ -1,0 +1,387 @@
+name: Release Build - dml - atomgit
+
+on:
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  package:
+    runs-on: windows-latest  # 使用 Windows 环境
+
+    steps:
+      - name: 📥 检出代码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 📖 获取WWA版本号
+        id: get_version
+        shell: pwsh
+        run: |
+          $line = (Select-String -Path "src/__init__.py" -Pattern '__version__\s*=\s*"(.*?)"').Matches.Groups[1].Value
+          $version = $line.Trim() -split ' ' | Select-Object -First 1
+          Write-Output "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "WWA version: $version"
+
+      - name: 🗜️ 清理不用打包的项目文件
+        shell: pwsh
+        run: |
+          $tempWorkspace = "temp-workspace"
+          mkdir $tempWorkspace -Force
+          Write-Output "TEMP_WORKSPACE=$tempWorkspace" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          
+          # 复制当前目录内容，排除 temp-workspace
+          Get-ChildItem -Path . -Force | Where-Object { $_.Name -ne $tempWorkspace } | ForEach-Object {
+              Copy-Item -Path $_.FullName -Destination $tempWorkspace -Recurse -Force
+          }
+
+      - name: Install 7-Zip
+        shell: pwsh
+        run: |
+          $version = "1900"
+          $url = "https://www.7-zip.org/a/7z${version}-x64.exe"
+          $installer = "$env:RUNNER_TEMP\7z.exe"
+      
+          # 下载
+          Invoke-WebRequest $url -OutFile $installer
+      
+          # 静默安装（/S = silent）
+          Start-Process $installer -ArgumentList "/S" -Wait
+      
+          # 强制加入 PATH（覆盖/确保可用）
+          $sevenZipPath = "C:\Program Files\7-Zip"
+      
+          if (!(Test-Path $sevenZipPath)) {
+              $sevenZipPath = "C:\Program Files (x86)\7-Zip"
+          }
+      
+          # 写入环境变量（后续 step 可直接用 7z）
+          echo $sevenZipPath | Out-File -Append $env:GITHUB_PATH
+      
+          # 验证
+          & "$sevenZipPath\7z.exe" | Write-Host
+
+      - name: 🐍 下载 Python 3.12 完整 ZIP
+        shell: pwsh
+        run: |
+          $pyZipName = "python-3.12.6-amd64.zip"
+          $url = "https://www.python.org/ftp/python/3.12.6/$pyZipName"
+          Invoke-WebRequest -Uri $url -OutFile $pyZipName
+          Write-Output "PY_ZIP_NAME=$pyZipName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: ⬇️ 下载最小 MinGit
+        shell: pwsh
+        run: |
+          $gitUrl = "https://github.com/git-for-windows/git/releases/download/v2.51.0.windows.1/MinGit-2.51.0-64-bit.zip"
+          $gitFile = "MinGit.zip"
+          Invoke-WebRequest -Uri $gitUrl -OutFile $gitFile
+          Expand-Archive -Path $gitFile -DestinationPath "$env:TEMP_WORKSPACE\git"
+
+      - name: 🧑‍💻 wwa dml版本 安装依赖并打包
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          
+          # 设置pip临时目录到当前目录下
+          $dTempDir = ".\pip_temp"
+          New-Item -ItemType Directory -Force -Path $dTempDir | Out-Null
+          $absoluteTempPath = Resolve-Path $dTempDir
+          $env:TMP = $absoluteTempPath
+          $env:TEMP = $absoluteTempPath
+          Write-Host "Successfully set TMP/TEMP to current directory: $absoluteTempPath"
+          
+          # 解压 Python 到临时目录
+          Expand-Archive -Path $env:PY_ZIP_NAME -DestinationPath "$env:TEMP_WORKSPACE\py312"
+
+          # 切入临时目录
+          Push-Location "$env:TEMP_WORKSPACE"
+          
+          Remove-Item "py312\Doc" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # 安装依赖到便携 Python
+          & "py312\python.exe" -m pip install --upgrade pip
+          & "py312\python.exe" -m pip install setuptools wheel
+          & "py312\python.exe" -m pip install poetry==2.1.1
+          & "py312\python.exe" -m poetry config virtualenvs.create false
+          & "py312\python.exe" -m poetry install -E dml --no-root -v
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "py312\python.exe" -m pip list
+
+          # 打包到上一级目录
+          7z a "..\wwa-dml-${{ env.VERSION }}.7z" "*" -m0=lzma2 -mx=9 -md=128m -ms=64m -mmt=on
+
+          # 清理临时 Python
+          Remove-Item "py312" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # 回到原目录
+          Pop-Location
+          
+          # 清理pip临时目录
+          Remove-Item "pip_temp" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: 提取最新版本变更记录
+        id: extract_changelog
+        shell: pwsh
+        run: |
+          # 检查文件是否存在
+          if (-not (Test-Path "CHANGELOG.md")) {
+              Write-Output "CHANGELOG.md 文件不存在"
+              "" | Out-File -FilePath "release_body.txt"
+              exit 0
+          }
+
+          # 读取文件内容
+          $content = Get-Content -Path "CHANGELOG.md" -Raw
+
+          # 逐行处理，提取第一个版本块
+          $lines = $content -split "`n"
+          $firstBlock = @()
+          $foundFirst = $false
+          $collecting = $false
+
+          foreach ($line in $lines) {
+              if ($line -match '^[vV]\d+\.\d+\.\d+') {
+                  if (-not $foundFirst) {
+                      $foundFirst = $true
+                      $collecting = $true
+                      $firstBlock += $line
+                  } else {
+                      # 遇到第二个版本号，停止收集
+                      break
+                  }
+              } elseif ($collecting) {
+                  $firstBlock += $line
+              }
+          }
+
+          # 处理结果
+          if ($firstBlock.Count -gt 0) {
+              $result = ($firstBlock -join "`n").Trim()
+              Write-Output "提取变更记录："
+              Write-Output $result
+              # 保存到文件
+              $result | Out-File -FilePath "release_body.txt"
+          } else {
+              Write-Output "未提取到版本信息"
+              "" | Out-File -FilePath "release_body.txt"
+          }
+          
+          # 组合固定话术和动态版本记录
+          $fixedText = @"
+          #### 🎉 新版本发布！
+          
+          ⚡ 本次更新包含以下内容：
+          "@
+
+          $fixedDownloadText = @"
+          
+          #### 📦 下载说明：
+          - `wwa-dml-${{ env.VERSION }}.7z`   - 通用DirectML加速，适合所有显卡，如AMD、NVIDIA、INTEL  
+          - `wwa-cu118-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，适合旧N卡  
+          - `wwa-cu126-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，40系列显卡  
+          - `wwa-cu129-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，50系列显卡  
+            - wwa-cu129有001、002两个分卷，都要下载，对001进行解压即可  
+          - N卡可使用专版，5090请使用通用版  
+          - 仅支持windows系统  
+          
+          ##### 若看不懂，下载这个文件`wwa-dml-${{ env.VERSION }}.7z`错不了  
+          
+          #### ▶️ 使用说明：
+          **脚本免安装解压即可运行**  
+          - 下载后解压，剪切到一个**路径没有中文的目录**。若无法解压，[点击下载7z解压](https://www.7-zip.org/)  
+          - 双击**WWA.exe**启动脚本  
+          - Windows系统设置：关闭HDR，关闭显卡滤镜  
+          - 游戏内设置：
+            - **简体中文/English，重置滤镜**  
+            - 控制 镜头设置：  
+              - 镜头重置：开  
+              - 移动镜头修正：开  
+              - 战斗镜头修正：开  
+          
+          "@
+
+          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText + "`n`n" + "感谢使用！如有问题请提交 Issue。"
+    
+          # 保存到文件
+          $fullContent | Out-File -FilePath "release_body.txt"
+
+#      - name: 🚀 发布 GitHub Release（仅 main 分支）
+#        if: github.ref == 'refs/heads/main'
+#        uses: softprops/action-gh-release@v2
+#        with:
+#          tag_name: "v${{ env.VERSION }}"
+#          name: "Release ${{ env.VERSION }}"
+#          files: |
+#            wwa-dml-${{ env.VERSION }}.7z
+#          body_path: release_body.txt
+#        env:
+#          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🚀 同步发布到 AtomGit Release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          ATOMGIT_TOKEN: ${{ secrets.SYNC_ATOMGIT_TOKEN }}
+          ATOMGIT_OWNER: ${{ vars.SYNC_ATOMGIT_USERNAME }}
+          ATOMGIT_REPO: "WutheringWavesAssistant"
+          TAG_NAME: "v${{ env.VERSION }}"
+          TARGET_BRANCH: main
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $api   = "https://api.atomgit.com/api/v5"
+          $owner = $env:ATOMGIT_OWNER
+          $repo  = $env:ATOMGIT_REPO
+          $token = $env:ATOMGIT_TOKEN
+          $tag   = $env:TAG_NAME
+          $name  = "Release $($env.VERSION)"
+
+          foreach ($pair in @(
+            @{ Name="ATOMGIT_TOKEN"; Value=$token },
+            @{ Name="ATOMGIT_OWNER"; Value=$owner },
+            @{ Name="ATOMGIT_REPO";  Value=$repo  },
+            @{ Name="TAG_NAME";      Value=$tag   }
+          )) {
+            if ([string]::IsNullOrWhiteSpace($pair.Value)) { throw "缺少必需配置: $($pair.Name)" }
+          }
+          Write-Host "配置校验通过: owner=$owner repo=$repo tag=$tag"
+
+          # ---------- 读取 release body（与 GitHub Release 同源） ----------
+          $bodyFile = "release_body.txt"
+          if (-not (Test-Path $bodyFile)) { throw "找不到 $bodyFile，无法保持 body 一致。" }
+          $releaseBody = Get-Content -Path $bodyFile -Raw -Encoding utf8
+          if ($null -eq $releaseBody) { $releaseBody = "" }
+          Write-Host "已读取 release body，长度 $($releaseBody.Length) 字符。"
+
+          function Invoke-WithRetry {
+            param([scriptblock]$ScriptBlock, [int]$Retries = 3, [int]$DelaySec = 5)
+            for ($i = 1; $i -le $Retries; $i++) {
+              try { return & $ScriptBlock }
+              catch {
+                Write-Warning "Attempt $i/$Retries failed: $($_.Exception.Message)"
+                if ($i -eq $Retries) { throw }
+                Start-Sleep -Seconds $DelaySec
+              }
+            }
+          }
+
+          # ---------- 1) 创建或获取 Release ----------
+          Write-Host "[1/3] 创建或获取 AtomGit Release $tag ..."
+          $payload = @{
+            tag_name         = $tag
+            name             = $name
+            body             = $releaseBody
+            target_commitish = $env:TARGET_BRANCH
+          } | ConvertTo-Json
+
+          $release = $null
+          try {
+            $release = Invoke-WithRetry -ScriptBlock {
+              Invoke-RestMethod -Method Post `
+                -Uri "$api/repos/$owner/$repo/releases?access_token=$token" `
+                -Body $payload -ContentType "application/json" -TimeoutSec 30
+            }
+            Write-Host "  [OK] Release 已创建"
+          } catch {
+            Write-Warning "  创建失败: $($_.Exception.Message)，尝试获取已存在的 Release ..."
+            $release = Invoke-WithRetry -ScriptBlock {
+              Invoke-RestMethod -Method Get `
+                -Uri "$api/repos/$owner/$repo/releases/tags/$tag`?access_token=$token" `
+                -TimeoutSec 30
+            }
+            Write-Host "  [OK] 已获取现有 Release"
+          }
+
+          $releaseId = $release.id
+          if (-not $releaseId) { $releaseId = $release.release_id }
+          if (-not $releaseId) { throw "无法获取 Release ID，终止。" }
+          Write-Host "  [OK] Release ID = $releaseId"
+
+          # ---------- 2) 上传附件（与 GitHub Release 的 files 一致） ----------
+          $assetFile = "wwa-dml-$($env.VERSION).7z"
+          if (-not (Test-Path $assetFile)) { throw "找不到附件 $assetFile，终止。" }
+          $fileItem = Get-Item $assetFile
+          if ($fileItem.Length -le 0) { throw "附件 $assetFile 为空，终止。" }
+
+          $existingNames = @{}
+          try {
+            $existing = Invoke-RestMethod -Method Get `
+              -Uri "$api/repos/$owner/$repo/releases/$releaseId/assets?access_token=$token" `
+              -TimeoutSec 30
+            if ($existing) { $existing | ForEach-Object { $existingNames[$_.name] = $true } }
+          } catch { Write-Warning "  查询已有附件失败（非致命）: $($_.Exception.Message)" }
+
+          if ($existingNames.ContainsKey($fileItem.Name)) {
+            Write-Host "[2/3] [SKIP] 附件已存在: $($fileItem.Name)"
+          } else {
+            Write-Host "[2/3] 上传附件 $($fileItem.Name) ($($fileItem.Length) bytes) ..."
+            $escapedName = [uri]::EscapeDataString($fileItem.Name)
+            $uploaded = $false
+
+            try {
+              $result = Invoke-WithRetry -ScriptBlock {
+                Invoke-RestMethod -Method Post `
+                  -Uri "$api/repos/$owner/$repo/releases/$releaseId/assets?name=$escapedName&access_token=$token" `
+                  -ContentType "application/octet-stream" `
+                  -InFile $fileItem.FullName -TimeoutSec 600
+              }
+              if ($result -and ($result.name -eq $fileItem.Name -or $result.size -eq $fileItem.Length)) {
+                $uploaded = $true
+                Write-Host "  [OK] 方式A 上传成功"
+              } else { Write-Warning "  方式A 返回体异常" }
+            } catch { Write-Warning "  方式A 失败: $($_.Exception.Message)" }
+
+            if (-not $uploaded) {
+              try {
+                $info = Invoke-WithRetry -ScriptBlock {
+                  Invoke-RestMethod -Method Get `
+                    -Uri "$api/repos/$owner/$repo/releases/$tag/upload_url?access_token=$token&file_name=$escapedName" `
+                    -TimeoutSec 30
+                }
+                if (-not $info.url) { throw "未返回上传地址" }
+                $headers = @{}
+                if ($info.headers) { $info.headers.PSObject.Properties | ForEach-Object { $headers[$_.Name] = $_.Value } }
+                Invoke-WithRetry -ScriptBlock {
+                  Invoke-RestMethod -Method Put -Uri $info.url -Headers $headers `
+                    -ContentType "application/octet-stream" `
+                    -InFile $fileItem.FullName -TimeoutSec 600 | Out-Null
+                }
+                $uploaded = $true
+                Write-Host "  [OK] 方式B 上传成功"
+              } catch { Write-Warning "  方式B 失败: $($_.Exception.Message)" }
+            }
+
+            if (-not $uploaded) { throw "附件上传失败（两种方式均失败），终止。" }
+          }
+
+          # ---------- 3) 最终核对 ----------
+          Write-Host "[3/3] 核对远程附件与正文 ..."
+          $remote = Invoke-WithRetry -ScriptBlock {
+            Invoke-RestMethod -Method Get `
+              -Uri "$api/repos/$owner/$repo/releases/$releaseId/assets?access_token=$token" `
+              -TimeoutSec 30
+          }
+          $remoteNames = @()
+          if ($remote) { $remoteNames = @($remote | ForEach-Object { $_.name }) }
+          if ($remoteNames -notcontains $fileItem.Name) {
+            throw "远程附件列表缺少 $($fileItem.Name)，终止。"
+          }
+
+          $remoteRelease = Invoke-WithRetry -ScriptBlock {
+            Invoke-RestMethod -Method Get `
+              -Uri "$api/repos/$owner/$repo/releases/tags/$tag`?access_token=$token" `
+              -TimeoutSec 30
+          }
+          if ($remoteRelease.body -ne $releaseBody) {
+            Write-Warning "远程 body 与本地 release_body.txt 不完全一致（可能是换行符差异），请人工确认。"
+          } else {
+            Write-Host "  [OK] body 一致"
+          }
+
+          Write-Host "AtomGit Release 已同步完成 ✅"
+          Write-Host "URL: https://atomgit.com/$owner/$repo/releases/tag/$tag"
