@@ -188,10 +188,9 @@ jobs:
           #### 📦 下载说明：
           - `wwa-dml-${{ env.VERSION }}.7z`   - 通用DirectML加速，适合所有显卡，如AMD、NVIDIA、INTEL  
           
-          - 仅支持windows系统  
-
           #### ▶️ 使用说明：
           **脚本免安装解压即可运行**  
+          - 仅支持windows系统  
           - 下载后解压，剪切到一个**路径没有中文的目录**。若无法解压，[点击下载7z解压](https://www.7-zip.org/)  
           - 双击**WWA.exe**启动脚本  
           - Windows系统设置：关闭HDR，关闭显卡滤镜  
