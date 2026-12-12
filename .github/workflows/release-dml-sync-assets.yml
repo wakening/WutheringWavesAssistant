@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-latest
     outputs:
       # 把产物名字/内容作为 output 传给下游 job
-      version: ${{ steps.set.outputs.version }}
+      version: ${{ steps.get_version.outputs.version }}
     steps:
       - name: 📥 检出代码
         uses: actions/checkout@v7
