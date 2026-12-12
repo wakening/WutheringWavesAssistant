@@ -1,0 +1,307 @@
+name: Release Build - dml sync
+
+on:
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  # ---------- 阶段一：Windows ----------
+  stage1-windows:
+    runs-on: windows-latest
+    outputs:
+      # 把产物名字/内容作为 output 传给下游 job
+      version: ${{ steps.set.outputs.version }}
+    steps:
+      - name: 📥 检出代码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 📖 获取WWA版本号
+        id: get_version
+        shell: pwsh
+        run: |
+          $line = (Select-String -Path "src/__init__.py" -Pattern '__version__\s*=\s*"(.*?)"').Matches.Groups[1].Value
+          $version = $line.Trim() -split ' ' | Select-Object -First 1
+          Write-Output "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "WWA version: $version"
+          # 作为 output 传给下游 job
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: 🗜️ 清理不用打包的项目文件
+        shell: pwsh
+        run: |
+          $tempWorkspace = "temp-workspace"
+          mkdir $tempWorkspace -Force
+          Write-Output "TEMP_WORKSPACE=$tempWorkspace" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+          # 复制当前目录内容，排除 temp-workspace
+          Get-ChildItem -Path . -Force | Where-Object { $_.Name -ne $tempWorkspace } | ForEach-Object {
+              Copy-Item -Path $_.FullName -Destination $tempWorkspace -Recurse -Force
+          }
+
+      - name: Install 7-Zip
+        shell: pwsh
+        run: |
+          $version = "1900"
+          $url = "https://www.7-zip.org/a/7z${version}-x64.exe"
+          $installer = "$env:RUNNER_TEMP\7z.exe"
+
+          # 下载
+          Invoke-WebRequest $url -OutFile $installer
+
+          # 静默安装（/S = silent）
+          Start-Process $installer -ArgumentList "/S" -Wait
+
+          # 强制加入 PATH（覆盖/确保可用）
+          $sevenZipPath = "C:\Program Files\7-Zip"
+
+          if (!(Test-Path $sevenZipPath)) {
+              $sevenZipPath = "C:\Program Files (x86)\7-Zip"
+          }
+
+          # 写入环境变量（后续 step 可直接用 7z）
+          echo $sevenZipPath | Out-File -Append $env:GITHUB_PATH
+
+          # 验证
+          & "$sevenZipPath\7z.exe" | Write-Host
+
+      - name: 🐍 下载 Python 3.12 完整 ZIP
+        shell: pwsh
+        run: |
+          $pyZipName = "python-3.12.6-amd64.zip"
+          $url = "https://www.python.org/ftp/python/3.12.6/$pyZipName"
+          Invoke-WebRequest -Uri $url -OutFile $pyZipName
+          Write-Output "PY_ZIP_NAME=$pyZipName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: ⬇️ 下载最小 MinGit
+        shell: pwsh
+        run: |
+          $gitUrl = "https://github.com/git-for-windows/git/releases/download/v2.51.0.windows.1/MinGit-2.51.0-64-bit.zip"
+          $gitFile = "MinGit.zip"
+          Invoke-WebRequest -Uri $gitUrl -OutFile $gitFile
+          Expand-Archive -Path $gitFile -DestinationPath "$env:TEMP_WORKSPACE\git"
+
+      - name: 🧑‍💻 wwa dml版本 安装依赖并打包
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          # 设置pip临时目录到当前目录下
+          $dTempDir = ".\pip_temp"
+          New-Item -ItemType Directory -Force -Path $dTempDir | Out-Null
+          $absoluteTempPath = Resolve-Path $dTempDir
+          $env:TMP = $absoluteTempPath
+          $env:TEMP = $absoluteTempPath
+          Write-Host "Successfully set TMP/TEMP to current directory: $absoluteTempPath"
+
+          # 解压 Python 到临时目录
+          Expand-Archive -Path $env:PY_ZIP_NAME -DestinationPath "$env:TEMP_WORKSPACE\py312"
+
+          # 切入临时目录
+          Push-Location "$env:TEMP_WORKSPACE"
+
+          Remove-Item "py312\Doc" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # 安装依赖到便携 Python
+          & "py312\python.exe" -m pip install --upgrade pip
+          & "py312\python.exe" -m pip install setuptools wheel
+          & "py312\python.exe" -m pip install poetry==2.1.1
+          & "py312\python.exe" -m poetry config virtualenvs.create false
+          & "py312\python.exe" -m poetry install -E dml --no-root -v
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & "py312\python.exe" -m pip list
+
+          # 打包到上一级目录
+          7z a "..\wwa-dml-${{ env.VERSION }}.7z" "*" -m0=lzma2 -mx=9 -md=128m -ms=64m -mmt=on
+
+          # 清理临时 Python
+          Remove-Item "py312" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # 回到原目录
+          Pop-Location
+
+          # 清理pip临时目录
+          Remove-Item "pip_temp" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: 提取最新版本变更记录
+        id: extract_changelog
+        shell: pwsh
+        run: |
+          # 检查文件是否存在
+          if (-not (Test-Path "CHANGELOG.md")) {
+              Write-Output "CHANGELOG.md 文件不存在"
+              "" | Out-File -FilePath "release_body.txt"
+              exit 0
+          }
+
+          # 读取文件内容
+          $content = Get-Content -Path "CHANGELOG.md" -Raw
+
+          # 逐行处理，提取第一个版本块
+          $lines = $content -split "`n"
+          $firstBlock = @()
+          $foundFirst = $false
+          $collecting = $false
+
+          foreach ($line in $lines) {
+              if ($line -match '^[vV]\d+\.\d+\.\d+') {
+                  if (-not $foundFirst) {
+                      $foundFirst = $true
+                      $collecting = $true
+                      $firstBlock += $line
+                  } else {
+                      # 遇到第二个版本号，停止收集
+                      break
+                  }
+              } elseif ($collecting) {
+                  $firstBlock += $line
+              }
+          }
+
+          # 处理结果
+          if ($firstBlock.Count -gt 0) {
+              $result = ($firstBlock -join "`n").Trim()
+              Write-Output "提取变更记录："
+              Write-Output $result
+              # 保存到文件
+              $result | Out-File -FilePath "release_body.txt"
+          } else {
+              Write-Output "未提取到版本信息"
+              "" | Out-File -FilePath "release_body.txt"
+          }
+
+          # 组合固定话术和动态版本记录
+          $fixedText = @"
+          #### 🎉 新版本发布！
+
+          ⚡ 本次更新包含以下内容：
+          "@
+
+          $fixedDownloadText = @"
+
+          #### 📦 下载说明：
+          - `wwa-dml-${{ env.VERSION }}.7z`   - 通用DirectML加速，适合所有显卡，如AMD、NVIDIA、INTEL  
+          - `wwa-cu118-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，适合旧N卡  
+          - `wwa-cu126-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，40系列显卡  
+          - `wwa-cu129-${{ env.VERSION }}.7z` - NVIDIA显卡专属CUDA加速，50系列显卡  
+            - wwa-cu129有001、002两个分卷，都要下载，对001进行解压即可  
+          - N卡可使用专版，5090请使用通用版  
+          - 仅支持windows系统  
+
+          ##### 若看不懂，下载这个文件`wwa-dml-${{ env.VERSION }}.7z`错不了  
+
+          #### ▶️ 使用说明：
+          **脚本免安装解压即可运行**  
+          - 下载后解压，剪切到一个**路径没有中文的目录**。若无法解压，[点击下载7z解压](https://www.7-zip.org/)  
+          - 双击**WWA.exe**启动脚本  
+          - Windows系统设置：关闭HDR，关闭显卡滤镜  
+          - 游戏内设置：
+            - **简体中文/English，重置滤镜**  
+            - 控制 镜头设置：  
+              - 镜头重置：开  
+              - 移动镜头修正：开  
+              - 战斗镜头修正：开  
+
+          "@
+
+          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText + "`n`n" + "感谢使用！如有问题请提交 Issue。"
+
+          # 保存到文件
+          $fullContent | Out-File -FilePath "release_body.txt"
+
+      - name: 🚀 发布 GitHub Release（仅 main 分支）
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ env.VERSION }}"
+          name: "Release ${{ env.VERSION }}"
+          files: |
+            wwa-dml-${{ env.VERSION }}.7z
+          body_path: release_body.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 上传阶段一产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-output
+          path: |
+            wwa-dml-${{ env.VERSION }}.7z
+            release_body.txt
+
+  # ---------- 阶段二：Linux（依赖阶段一） ----------
+  stage2-linux:
+    needs: stage1-windows
+    if: github.ref == 'refs/heads/main' && github.repository_owner == 'wakening'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          path: cnb
+
+      - name: Sync to CNB Repository
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}/cnb:${{ github.workspace }}/cnb \
+            -w ${{ github.workspace }}/cnb \
+            -e PLUGIN_TARGET_URL="https://cnb.cool/github.wakening/WutheringWavesAssistant.git" \
+            -e PLUGIN_AUTH_TYPE="https" \
+            -e PLUGIN_USERNAME="cnb" \
+            -e PLUGIN_PASSWORD="${{ secrets.SYNC_CNB_TOKEN }}" \
+            -e PLUGIN_FORCE="true" \
+            -e PLUGIN_PUSH_TAGS="true" \
+            tencentcom/git-sync
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          path: atomgit
+
+      - name: Sync to AtomGit
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}/atomgit:${{ github.workspace }}/atomgit \
+            -w ${{ github.workspace }}/atomgit \
+            -e PLUGIN_TARGET_URL="https://atomgit.com/unwaking/WutheringWavesAssistant.git" \
+            -e PLUGIN_AUTH_TYPE="https" \
+            -e PLUGIN_USERNAME="${{ secrets.SYNC_ATOMGIT_USERNAME }}" \
+            -e PLUGIN_PASSWORD="${{ secrets.SYNC_ATOMGIT_TOKEN }}" \
+            -e PLUGIN_FORCE="true" \
+            -e PLUGIN_PUSH_TAGS="true" \
+            tencentcom/git-sync
+
+  # ---------- 阶段三：Windows（依赖阶段二） ----------
+  stage3-windows:
+    needs: [stage1-windows, stage2-linux]
+    runs-on: windows-latest
+    steps:
+      - name: 读阶段一的 output
+        shell: pwsh
+        run: |
+          Write-Host "阶段一output：${{ needs.stage1-windows.outputs.version }}"
+
+      - name: 下载阶段一产物
+        uses: actions/download-artifact@v4
+        with:
+          name: stage1-output
+#          path: ./from-stage1
+
+      - name: 🚀 同步发布到 AtomGit Release
+        if: github.ref == 'refs/heads/main' && github.repository_owner == 'wakening'
+        uses: ./.github/actions/sync-atomgit-release
+        with:
+          token: ${{ secrets.SYNC_ATOMGIT_TOKEN }}
+          owner: ${{ secrets.SYNC_ATOMGIT_USERNAME }}
+          tag: "v${{ needs.stage1-windows.outputs.version }}"
+          release_name: "Release ${{ needs.stage1-windows.outputs.version }}"
+          asset_file: "wwa-dml-${{ needs.stage1-windows.outputs.version }}.7z"
+          body_path: release_body.txt
+
+

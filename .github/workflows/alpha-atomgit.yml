@@ -303,18 +303,25 @@ jobs:
           # ---------- 1) 创建 Release（已存在则跳过） ----------
           Write-Host "[1/5] 检查/创建 AtomGit Release $tag ..."
           $releaseExists = $false
-          try {
-            $probe = Invoke-WithRetry -Retries 1 -ScriptBlock {
-              Invoke-RestMethod -Method Get `
-                -Uri "$api/repos/$owner/$repo/releases/$tag`?access_token=$token" `
-                -TimeoutSec 30
-            }
-            if ($probe) { $releaseExists = $true }
-          } catch { }
+          $probeUrl = "$api/repos/$owner/$repo/releases/$tag`?access_token=$token"
 
-          if ($releaseExists) {
+          try {
+            $probe = Invoke-RestMethod -Method Get -Uri $probeUrl -TimeoutSec 30
+            if ($probe) { $releaseExists = $true }
             Write-Host "  [OK] Release 已存在，跳过创建"
-          } else {
+          } catch {
+            $statusCode = $null
+            if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+              $statusCode = [int]$_.Exception.Response.StatusCode
+            }
+            if ($statusCode -eq 404) {
+              Write-Host "  [OK] Release 不存在（404，预期结果），将创建"
+            } else {
+              Write-Warning "  探测 Release 时出现非预期错误（状态码: $statusCode）: $($_.Exception.Message)"
+            }
+          }
+
+          if (-not $releaseExists) {
             $payload = @{
               tag_name       = $tag
               name           = $name
