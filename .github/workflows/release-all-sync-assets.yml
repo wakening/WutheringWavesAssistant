@@ -284,6 +284,12 @@ jobs:
     needs: [stage1-windows, stage2-linux]
     runs-on: windows-latest
     steps:
+      - name: 📥 检出代码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+
       - name: 读阶段一的 output
         shell: pwsh
         run: |
