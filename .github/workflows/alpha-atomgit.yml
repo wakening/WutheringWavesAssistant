@@ -222,7 +222,6 @@ jobs:
 #        env:
 #          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # ===================== 3. 同步到 AtomGit Release =====================
       - name: 🚀 同步发布到 AtomGit Release
         if: github.ref == 'refs/heads/main'
         shell: pwsh
@@ -231,26 +230,33 @@ jobs:
           ATOMGIT_OWNER: ${{ secrets.SYNC_ATOMGIT_USERNAME }}
           ATOMGIT_REPO: "WutheringWavesAssistant"
           TAG_NAME: "v${{ env.VERSION }}"
+          RELEASE_NAME: "Release ${{ env.VERSION }}"
+          ASSET_FILE: "wwa-dml-${{ env.VERSION }}.7z"
         run: |
           $ErrorActionPreference = "Stop"
 
-          $api   = "https://api.atomgit.com/api/v5"
-          $owner = $env:ATOMGIT_OWNER
-          $repo  = $env:ATOMGIT_REPO
-          $token = $env:ATOMGIT_TOKEN
-          $tag   = $env:TAG_NAME
-          $name  = "Release $($env.VERSION)"
+          $api       = "https://api.atomgit.com/api/v5"
+          $owner     = $env:ATOMGIT_OWNER
+          $repo      = $env:ATOMGIT_REPO
+          $token     = $env:ATOMGIT_TOKEN
+          $tag       = $env:TAG_NAME
+          $name      = $env:RELEASE_NAME
+          $assetFile = $env:ASSET_FILE
 
           # ---------- 前置校验 ----------
           foreach ($pair in @(
             @{ Name="ATOMGIT_TOKEN"; Value=$token },
             @{ Name="ATOMGIT_OWNER"; Value=$owner },
             @{ Name="ATOMGIT_REPO";  Value=$repo  },
-            @{ Name="TAG_NAME";      Value=$tag   }
+            @{ Name="TAG_NAME";      Value=$tag   },
+            @{ Name="RELEASE_NAME";  Value=$name  },
+            @{ Name="ASSET_FILE";    Value=$assetFile }
           )) {
             if ([string]::IsNullOrWhiteSpace($pair.Value)) { throw "缺少必需配置: $($pair.Name)" }
           }
           Write-Host "配置校验通过: owner=$owner repo=$repo tag=$tag"
+          Write-Host "  release name = $name"
+          Write-Host "  asset file   = $assetFile"
 
           $bodyFile = "release_body.txt"
           if (-not (Test-Path $bodyFile)) { throw "找不到 $bodyFile。" }
@@ -294,24 +300,37 @@ jobs:
           }
           Write-Host "  [OK] tag $tag 存在"
 
-          # ---------- 1) 创建 Release（不传 target_commitish） ----------
-          Write-Host "[1/5] 创建 AtomGit Release $tag ..."
-          $payload = @{
-            tag_name       = $tag
-            name           = $name
-            body           = $releaseBody
-            release_status = "latest"
-          } | ConvertTo-Json
-
+          # ---------- 1) 创建 Release（已存在则跳过） ----------
+          Write-Host "[1/5] 检查/创建 AtomGit Release $tag ..."
+          $releaseExists = $false
           try {
-            Invoke-WithRetry -ScriptBlock {
-              Invoke-RestMethod -Method Post `
-                -Uri "$api/repos/$owner/$repo/releases?access_token=$token" `
-                -Body $payload -ContentType "application/json" -TimeoutSec 30 | Out-Null
+            $probe = Invoke-WithRetry -Retries 1 -ScriptBlock {
+              Invoke-RestMethod -Method Get `
+                -Uri "$api/repos/$owner/$repo/releases/$tag`?access_token=$token" `
+                -TimeoutSec 30
             }
-            Write-Host "  [OK] Release 已创建"
-          } catch {
-            Write-Warning "  创建失败（可能已存在）: $($_.Exception.Message)"
+            if ($probe) { $releaseExists = $true }
+          } catch { }
+
+          if ($releaseExists) {
+            Write-Host "  [OK] Release 已存在，跳过创建"
+          } else {
+            $payload = @{
+              tag_name       = $tag
+              name           = $name
+              body           = $releaseBody
+              release_status = "latest"
+            } | ConvertTo-Json
+            try {
+              Invoke-WithRetry -ScriptBlock {
+                Invoke-RestMethod -Method Post `
+                  -Uri "$api/repos/$owner/$repo/releases?access_token=$token" `
+                  -Body $payload -ContentType "application/json" -TimeoutSec 30 | Out-Null
+              }
+              Write-Host "  [OK] Release 已创建"
+            } catch {
+              Write-Warning "  创建失败: $($_.Exception.Message)"
+            }
           }
 
           # ---------- 2) 获取 Release 对象 ----------
@@ -325,7 +344,6 @@ jobs:
           Write-Host "  [OK] Release 可查询，现有附件 $((@($release.assets)).Count) 个"
 
           # ---------- 3) 存在同名附件则删除 ----------
-          $assetFile = "wwa-dml-$($env.VERSION).7z"
           if (-not (Test-Path $assetFile)) { throw "找不到附件 $assetFile，终止。" }
           $fileItem = Get-Item $assetFile
           if ($fileItem.Length -le 0) { throw "附件 $assetFile 为空，终止。" }
