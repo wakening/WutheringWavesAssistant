@@ -207,10 +207,12 @@ jobs:
               - 镜头重置：开  
               - 移动镜头修正：开  
               - 战斗镜头修正：开  
-
+          
+          感谢使用！如有问题请提交 Issue。[国内下载](https://atomgit.com/unwaking/WutheringWavesAssistant/releases/latest)  
+          
           "@
 
-          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText + "`n`n" + "感谢使用！如有问题请提交 Issue。"
+          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText
 
           # 保存到文件
           $fullContent | Out-File -FilePath "release_body.txt"
@@ -615,9 +617,11 @@ jobs:
               - 移动镜头修正：开  
               - 战斗镜头修正：开  
           
+          感谢使用！如有问题请提交 Issue。[国内下载](https://atomgit.com/unwaking/WutheringWavesAssistant/releases/latest)  
+          
           "@
           
-          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText + "`n`n" + "感谢使用！如有问题请提交 Issue。"
+          $fullContent = $fixedText + "`n`n" + $result + "`n`n" + $fixedDownloadText
           
           # 保存到文件
           $fullContent | Out-File -FilePath "release_body.txt"
