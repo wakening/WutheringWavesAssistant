@@ -241,6 +241,7 @@ jobs:
           $tag   = $env:TAG_NAME
           $name  = "Release $($env.VERSION)"
 
+          # ---------- 前置校验 ----------
           foreach ($pair in @(
             @{ Name="ATOMGIT_TOKEN"; Value=$token },
             @{ Name="ATOMGIT_OWNER"; Value=$owner },
@@ -251,7 +252,7 @@ jobs:
           }
           Write-Host "配置校验通过: owner=$owner repo=$repo tag=$tag"
 
-          # ---------- 读取 release body（与 GitHub Release 同源） ----------
+          # ---------- 读取 release body ----------
           $bodyFile = "release_body.txt"
           if (-not (Test-Path $bodyFile)) { throw "找不到 $bodyFile，无法保持 body 一致。" }
           $releaseBody = Get-Content -Path $bodyFile -Raw -Encoding utf8
@@ -270,39 +271,54 @@ jobs:
             }
           }
 
-          # ---------- 1) 创建或获取 Release ----------
-          Write-Host "[1/3] 创建或获取 AtomGit Release $tag ..."
+          # ---------- 1) 创建 Release（不在此处取 id） ----------
+          Write-Host "[1/3] 创建 AtomGit Release $tag ..."
           $payload = @{
             tag_name         = $tag
             name             = $name
             body             = $releaseBody
             target_commitish = $env:TARGET_BRANCH
+            release_status   = "latest"
           } | ConvertTo-Json
 
-          $release = $null
           try {
-            $release = Invoke-WithRetry -ScriptBlock {
+            Invoke-WithRetry -ScriptBlock {
               Invoke-RestMethod -Method Post `
                 -Uri "$api/repos/$owner/$repo/releases?access_token=$token" `
-                -Body $payload -ContentType "application/json" -TimeoutSec 30
+                -Body $payload -ContentType "application/json" -TimeoutSec 30 | Out-Null
             }
             Write-Host "  [OK] Release 已创建"
           } catch {
-            Write-Warning "  创建失败: $($_.Exception.Message)，尝试获取已存在的 Release ..."
-            $release = Invoke-WithRetry -ScriptBlock {
-              Invoke-RestMethod -Method Get `
-                -Uri "$api/repos/$owner/$repo/releases/tags/$tag`?access_token=$token" `
-                -TimeoutSec 30
-            }
-            Write-Host "  [OK] 已获取现有 Release"
+            Write-Warning "  创建失败（可能已存在）: $($_.Exception.Message)"
           }
+
+          # ---------- 2) GET 拿完整对象，取 id ----------
+          Write-Host "[2/3] 获取 Release 详情以取得 id ..."
+          $release = Invoke-WithRetry -ScriptBlock {
+            Invoke-RestMethod -Method Get `
+              -Uri "$api/repos/$owner/$repo/releases/tags/$tag`?access_token=$token" `
+              -TimeoutSec 30
+          }
+
+          Write-Host "  DEBUG release 字段:"
+          $release.PSObject.Properties | ForEach-Object { Write-Host "    $($_.Name) = $($_.Value)" }
 
           $releaseId = $release.id
           if (-not $releaseId) { $releaseId = $release.release_id }
-          if (-not $releaseId) { throw "无法获取 Release ID，终止。" }
+          if (-not $releaseId) { $releaseId = $release.iid }
+
+          if (-not $releaseId) {
+            $u = $release.url; if (-not $u) { $u = $release.html_url }
+            if ($u -and $u -match '/releases/(\d+)') { $releaseId = [int]$Matches[1] }
+          }
+
+          if (-not $releaseId) {
+            Write-Host "  DEBUG raw: $($release | ConvertTo-Json -Depth 5 -Compress)"
+            throw "GET 返回体中也取不到 Release ID，终止。"
+          }
           Write-Host "  [OK] Release ID = $releaseId"
 
-          # ---------- 2) 上传附件（与 GitHub Release 的 files 一致） ----------
+          # ---------- 3) 上传附件 ----------
           $assetFile = "wwa-dml-$($env.VERSION).7z"
           if (-not (Test-Path $assetFile)) { throw "找不到附件 $assetFile，终止。" }
           $fileItem = Get-Item $assetFile
@@ -317,12 +333,13 @@ jobs:
           } catch { Write-Warning "  查询已有附件失败（非致命）: $($_.Exception.Message)" }
 
           if ($existingNames.ContainsKey($fileItem.Name)) {
-            Write-Host "[2/3] [SKIP] 附件已存在: $($fileItem.Name)"
+            Write-Host "[3/3] [SKIP] 附件已存在: $($fileItem.Name)"
           } else {
-            Write-Host "[2/3] 上传附件 $($fileItem.Name) ($($fileItem.Length) bytes) ..."
+            Write-Host "[3/3] 上传附件 $($fileItem.Name) ($($fileItem.Length) bytes) ..."
             $escapedName = [uri]::EscapeDataString($fileItem.Name)
             $uploaded = $false
 
+            # 方式 A：Gitea 风格 multipart
             try {
               $result = Invoke-WithRetry -ScriptBlock {
                 Invoke-RestMethod -Method Post `
@@ -336,6 +353,7 @@ jobs:
               } else { Write-Warning "  方式A 返回体异常" }
             } catch { Write-Warning "  方式A 失败: $($_.Exception.Message)" }
 
+            # 方式 B：预签名 upload_url
             if (-not $uploaded) {
               try {
                 $info = Invoke-WithRetry -ScriptBlock {
@@ -359,8 +377,8 @@ jobs:
             if (-not $uploaded) { throw "附件上传失败（两种方式均失败），终止。" }
           }
 
-          # ---------- 3) 最终核对 ----------
-          Write-Host "[3/3] 核对远程附件与正文 ..."
+          # ---------- 4) 最终核对 ----------
+          Write-Host "核对远程附件与正文 ..."
           $remote = Invoke-WithRetry -ScriptBlock {
             Invoke-RestMethod -Method Get `
               -Uri "$api/repos/$owner/$repo/releases/$releaseId/assets?access_token=$token" `
