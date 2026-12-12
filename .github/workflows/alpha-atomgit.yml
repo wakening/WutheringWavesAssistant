@@ -227,7 +227,7 @@ jobs:
         shell: pwsh
         env:
           ATOMGIT_TOKEN: ${{ secrets.SYNC_ATOMGIT_TOKEN }}
-          ATOMGIT_OWNER: ${{ vars.SYNC_ATOMGIT_USERNAME }}
+          ATOMGIT_OWNER: ${{ secrets.SYNC_ATOMGIT_USERNAME }}
           ATOMGIT_REPO: "WutheringWavesAssistant"
           TAG_NAME: "v${{ env.VERSION }}"
           TARGET_BRANCH: main
