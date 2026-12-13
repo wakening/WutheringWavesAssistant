@@ -116,6 +116,61 @@ jobs:
           & "py312\python.exe" -m poetry install -E dml --no-root -v
           if ($LASTEXITCODE -ne 0) { exit 1 }
           & "py312\python.exe" -m pip list
+          
+          # 删除无用依赖
+          $PySide6 = "py312/Lib/site-packages/PySide6"
+
+          $RemoveFiles = @(
+              "Qt6WebEngineCore.dll"
+              "Qt6Quick.dll"
+              "Qt6Pdf.dll"
+              "Qt6Designer.dll"
+              "Qt6Qml.dll"
+              "Qt6Quick3DRuntimeRender.dll"
+              "qmlls.exe"
+              "Qt6QuickControls2Imagine.dll"
+              "Qt6DesignerComponents.dll"
+              "Qt6QmlCompiler.dll"
+              "qmlformat.exe"
+              "Qt6QuickDialogs2QuickImpl.dll"
+              "Qt6QuickTemplates2.dll"
+              "assistant.exe"
+              "Qt6QuickControls2Basic.dll"
+              "Qt6QuickControls2Material.dll"
+              "Qt6Quick3D.dll"
+              "Qt6QuickControls2Fusion.dll"
+              "linguist.exe"
+              "Qt6QuickControls2Universal.dll"
+              "Qt6QmlModels.dll"
+              "designer.exe"
+              "QtWebEngineProcess.exe"
+              "Qt6QuickParticles.dll"
+              "Qt6WebEngineQuick.dll"
+              "Qt6PdfQuick.dll"
+              "uic.exe"
+              "lupdate.exe"
+              "lrelease.exe"
+              "lconvert.exe"
+          
+              "QtWebEngineCore.pyd"
+              "QtQuick.pyd"
+              "QtQml.pyd"
+              "QtPdf.pyd"
+              "QtDesigner.pyd"
+          
+              "translations/qtwebengine_locales"
+          
+              "resources/qtwebengine_devtools_resources.pak"
+              "resources/qtwebengine_resources.pak"
+              "resources/qtwebengine_resources_200p.pak"
+              "resources/qtwebengine_resources_100p.pak"
+          
+              "qml"
+          )
+          
+          foreach ($File in $RemoveFiles) {
+              Remove-Item -Path "$PySide6/$File" -Recurse -Force -ErrorAction SilentlyContinue
+          }
 
           # 打包到上一级目录
           7z a "..\wwa-dml-${{ env.VERSION }}.7z" "*" -m0=lzma2 -mx=9 -md=128m -ms=64m -mmt=on
