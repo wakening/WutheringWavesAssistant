@@ -14,10 +14,8 @@ import win32gui
 
 from src.config import logging_config
 from src.core import message
-from src.core.contexts import Context
 from src.core.exceptions import ScreenshotError, StopError
 from src.core.geometry import AnchorPoint, Align
-from src.core.interface import ImgService, OCRService, ControlService, PageEventService, WindowService
 from src.core.message import MsgSource, MsgTaskStatus, MsgType
 from src.core.runtime import RuntimeConfig
 from src.core.workflow import TaskSpec, IPCManager, NodeContext
@@ -286,90 +284,6 @@ def mouse_reset_task_run(event, spec, ipc, **kwargs):
         logger.info("鼠标重置任务结束")
 
 
-def auto_boss_task_run(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
-    try:
-        from src.core.injector import Container
-
-        logging_config.setup_logging(ipc.log_queue)
-        # logger.debug(f"spec: {json.dumps(spec.__dict__)}")
-        logger.info("刷boss任务进程开始运行")
-
-        context = Context()
-        context.spec = spec
-        # 从快照还原配置
-        context.param_config = spec.param_config
-        # 新旧配置兼容
-        context.app_config.TargetBoss = context.param_config.get_boss_name_list()
-        logger.info("Boss Rush: %s", context.app_config.TargetBoss)
-        context.app_config.DungeonWeeklyBossLevel = context.param_config.get_boss_level_int()
-
-        container = Container.build(context)
-        logger.debug("Create application context")
-        window_service: WindowService = container.window_service()
-        img_service: ImgService = container.img_service()
-        ocr_service: OCRService = container.ocr_service()
-        control_service: ControlService = container.control_service()
-
-        # 1. 先获取当前鼠标位置
-        original_x, original_y = keymouse_util.get_mouse_position()
-        # 2. 释放鼠标限制（如果有）
-        keymouse_util.set_mouse_unlocked()
-        # # 3. 取消游戏窗口的置顶状态
-        # hwnd_util.set_window_not_topmost(window_service.window)
-        # # 4. 移动窗口
-        gui_win_id = spec.gui_win_id
-        # hwnd_util.set_window_left_top_and_below_another(window_service.window, gui_win_id)
-        hwnd_util.set_window_left_top(window_service.window)
-        # 5. 将鼠标移回原位
-        keymouse_util.set_mouse_position(original_x, original_y)
-
-        context.boss_task_ctx.gui_win_id = gui_win_id
-
-        time.sleep(0.2)
-        logger.debug(spec.game_path)
-        create_parent_monitor(event, spec.leader_pid)
-        create_mouse_reset_monitor(event, spec, ipc, **kwargs)
-        clock_action = ClockAction(control_service.activate, 3.0)
-
-        logger.debug("-------- run ----------")
-        count = 0
-
-        page_event_service: PageEventService = container.auto_boss_service()
-
-        try:
-            while event.is_set():
-                try:
-                    count += 1
-                    # logger.info("count %s", count)
-                    clock_action.action()
-
-                    src_img = img_service.screenshot()
-                    img = img_service.resize(src_img)
-                    result = ocr_service.ocr(img)
-                    page_event_service.execute(src_img=src_img, img=img, ocr_results=result)
-                except ScreenshotError:
-                    try:
-                        logger.warning("截图异常，关闭游戏")
-                        hwnd_util.force_close_process(window_service.window)
-                    except Exception:
-                        logger.error("关闭游戏时异常")
-                    raise
-        except KeyboardInterrupt:
-            logger.warning("KeyboardInterrupt")
-        except Exception as e:
-            logger.exception(e)
-        finally:
-            try:
-                keymouse_util.mouse_left_up(window_service.window, 0, 0)
-                keymouse_util.mouse_right_up(window_service.window, 0, 0)
-                keymouse_util.key_up(window_service.window, "W")
-            except Exception:
-                pass
-            logger.info("刷boss任务进程结束")
-    except Exception as e:
-        logger.exception(e)
-
-
 def task_init(event, spec: TaskSpec, ipc: IPCManager, is_thread=False, source=None, **kwargs):
     """ 初始化任务运行环境，加载日志、上下文 """
 
@@ -384,12 +298,12 @@ def task_init(event, spec: TaskSpec, ipc: IPCManager, is_thread=False, source=No
     ctx.spec = spec
     ctx.ipc = ipc
     ctx.runtime.stop_event = event
-    ctx.runtime.cfg = RuntimeConfig(spec.user_config)
+    ctx.runtime.cfg = RuntimeConfig(spec.user_config.rebuild())
     ctx.runtime.send = message.make_sender(ipc.proc_queue, source, spec.task_id)
 
     container = Container.build(ctx)
     logger.debug("Create application context")
-    logger.debug(spec.game_path)
+    logger.debug(spec.game_launch.executable)
 
     if ctx.runtime.cfg and ctx.runtime.cfg.game:
         ctx.window_service.set_lang(ctx.runtime.cfg.game.gameLanguage)
@@ -414,7 +328,7 @@ def echo_merge_task_run(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
         ctx, container = task_init(event, spec, ipc, **kwargs)
         logger.info("声骸融合任务进程开始运行")
 
-        logger.debug(spec.game_path)
+        logger.debug(spec.game_launch.executable)
         create_parent_monitor(event, spec.leader_pid)
         create_mouse_reset_monitor(event, spec, ipc, **kwargs)
 
@@ -445,10 +359,10 @@ def soar_to_the_beat_macro_replay_task(event, spec: TaskSpec, ipc: IPCManager, *
     try:
         ctx, container = task_init(event, spec, ipc, is_thread=True, **kwargs)
         logger.info("自动音游任务线程开始运行")
-        logger.debug(spec.game_path)
+        logger.debug(spec.game_launch.executable)
         time.sleep(0.1)
 
-        config = ctx.spec.param_config
+        config = ctx.runtime.cfg.soarToTheBeat
 
         # 用户模板
         if config.useUserTemplate:
@@ -502,7 +416,7 @@ def soar_to_the_beat_macro_record_task(event, spec: TaskSpec, ipc: IPCManager, *
         logger.info("按键宏录制任务线程开始运行")
 
         time.sleep(0.2)
-        logger.debug(spec.game_path)
+        logger.debug(spec.game_launch.executable)
 
         filename = f"Record_{datetime.now().strftime('%Y%m%d%H%M%S_%f')[:19]}.txt"
         filename = str(file_util.get_assets_macro_SoarToTheBeat().joinpath(filename))
@@ -550,13 +464,13 @@ class PrepareTask:
     def start_game(self):
         """ 启动游戏 """
         try:
-            if hwnd_util.get_hwnd(self.spec.game_path, force=True):
+            if hwnd_util.get_hwnd(self.spec.game_launch.executable, force=True):
                 return True
 
             logger.info("Starting the game now")
-            popen_args = [self.spec.game_path]
-            if self.spec.launch_info.cmdline and len(self.spec.launch_info.cmdline) > 1:
-                popen_args.extend(self.spec.launch_info.cmdline[1:])
+            popen_args = [self.spec.game_launch.executable]
+            if self.spec.game_launch.cmdline and len(self.spec.game_launch.cmdline) > 1:
+                popen_args.extend(self.spec.game_launch.cmdline[1:])
             logger.debug(f"subprocess: {popen_args}")
 
             subprocess.Popen(
@@ -568,7 +482,7 @@ class PrepareTask:
             deadline = time.monotonic() + 4 * 60
             while time.monotonic() < deadline and self.event.is_set():
                 try:
-                    hwnd = hwnd_util.get_hwnd(self.spec.game_path, force=True)
+                    hwnd = hwnd_util.get_hwnd(self.spec.game_launch.executable, force=True)
                     if hwnd:
                         logger.info("The game has restarted")
                         self._sleep(10)
@@ -681,7 +595,7 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
             keymouse_util.set_mouse_position(original_x, original_y)
 
         time.sleep(0.2)
-        logger.debug(spec.game_path)
+        logger.debug(spec.game_launch.executable)
         create_parent_monitor(event, spec.leader_pid)
         create_mouse_reset_monitor(event, spec, ipc, **kwargs)
 
@@ -717,14 +631,6 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
 
 def boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
-    cfg = RuntimeConfig(spec.user_config)
-    boss_names = cfg.boss.bossName
-    if len(boss_names) > 1:
-        auto_boss_task_run(event, spec, ipc, **kwargs)
-        return
-    _boss_task(event, spec, ipc, **kwargs)
-
-def _boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
     try:
 
         ctx, container = task_init(event, spec, ipc, source=MsgSource.BOSS_TASK, **kwargs)
@@ -749,7 +655,7 @@ def _boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
             keymouse_util.set_mouse_position(original_x, original_y)
 
         time.sleep(0.2)
-        logger.debug(spec.game_path)
+        logger.debug(spec.game_launch.executable)
         create_parent_monitor(event, spec.leader_pid)
         create_mouse_reset_monitor(event, spec, ipc, **kwargs)
 

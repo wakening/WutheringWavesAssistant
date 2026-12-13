@@ -1,10 +1,9 @@
 import logging
 from threading import RLock
 
-from src.core.contexts import Context
 from src.core.exceptions import HwndError, raise_as
 from src.core.geometry import Scaler, BBox
-from src.core.i18n import I18nTr, I18N_TEXT, I18nText, Language
+from src.core.i18n import I18nTr, Language
 from src.core.interface import WindowService
 from src.util import hwnd_util
 
@@ -14,14 +13,14 @@ logger = logging.getLogger(__name__)
 class HwndServiceImpl(WindowService):
     """"Windows Handle to a Window"（窗口句柄）"""
 
-    def __init__(self, context: Context):
+    def __init__(self, context):
         hwnd_util.enable_dpi_awareness()
         super().__init__()
-        self._context: Context = context
-        if context.spec and context.spec.game_path:
+        self._context = context
+        if context.spec and context.spec.game_launch.executable:
             # 从gui提交的任务game_path必不为空（task monitor会为其赋值），选择强制模式用于兼容多游戏，
             # 当指定的那个游戏异常退出后，因为运行中优先原则，将会误选另一个，强制必须是这个路径的
-            self.game_path = context.spec.game_path
+            self.game_path = context.spec.game_launch.executable
             self._handle = hwnd_util.get_hwnd(self.game_path, bool(self.game_path))
         else:
             # 其他情况
@@ -35,14 +34,11 @@ class HwndServiceImpl(WindowService):
                 self.game_path = winreg_util.get_install_path()
                 self._handle = hwnd_util.get_hwnd(self.game_path, bool(self.game_path))
         logger.debug(f"WindowService hwnd: {self._handle}")
-        self._game_lang = None
-        if context.spec and context.spec.game_lang:
-            self._game_lang = context.spec.game_lang
+        self._game_lang = context.runtime.cfg.game.gameLanguage
         self._rlock: RLock = RLock()
 
         # runtime
         self._client_wh = None
-        self._lang = None
         self._dpt = None
 
     @property
@@ -79,10 +75,8 @@ class HwndServiceImpl(WindowService):
     def refresh(self) -> bool:
         with self._rlock:
             try:
-                # self._handle = hwnd_util.get_hwnd()
-
                 handle = None
-                if self._context.spec and self._context.spec.game_path:
+                if self._context.spec and self._context.spec.game_launch.executable:
                     handle = hwnd_util.get_hwnd(self.game_path, bool(self.game_path))
                 else:
                     # 其他情况
@@ -105,20 +99,7 @@ class HwndServiceImpl(WindowService):
 
     @raise_as(HwndError)
     def get_lang(self) -> Language:
-        if self._lang is None:
-            if self._game_lang:
-                self._lang = self._game_lang
-            else:
-                titles = I18N_TEXT.get(I18nText.WutheringWaves)
-                game_title = hwnd_util.get_hwnd_title(self.handle)
-                for lang, title in titles.items():
-                    if title == game_title:
-                        self._lang = lang
-                        logger.debug(f"Language: {self._lang.value}")
-                        break
-            if self._lang is None:
-                logger.error("Failed to get Language!")
-        return self._lang
+        return self._game_lang
 
     def set_lang(self, lang: Language):
         self._lang = lang

@@ -10,8 +10,6 @@ from typing import Dict, Optional, List
 import numpy as np
 
 from src.core.color import Color, RuleMode, ColorRule
-from src.core.combat.combat_core import Morph
-from src.core.exceptions import StopError
 from src.core.geometry import Scaler, AnchorPoint, Align, AnchorBBox
 from src.core.i18n import I18nText, Language, I18nTr
 from src.core.resource import Resource

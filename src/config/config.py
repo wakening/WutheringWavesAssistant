@@ -1,22 +1,9 @@
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from src.config.app_config import AppConfig
-from src.config.echo_config import EchoModel
-from src.config.gui_config import ParamConfig
-from src.config.keyboard_mapping_config import KeyboardMappingConfig
 from src.util import file_util
-
-
-class ConfigV1(BaseModel):
-    """ 所有的配置 """
-    model_config = {"arbitrary_types_allowed": True}
-    app: AppConfig = Field(default_factory=AppConfig.build, title="应用配置，旧版，仅旧版自动战斗在用")
-    echo: EchoModel = Field(default_factory=EchoModel.build, title="声骸词条配置",
-                            description="配置声骸合成和锁定需要的词条")
-    keyboard_mapping: KeyboardMappingConfig = Field(default_factory=KeyboardMappingConfig, title="游戏内按键映射")
-    param: ParamConfig = Field(default_factory=ParamConfig.build, title="新版参数配置")
 
 
 def alias_generator(name: str) -> str:
@@ -57,6 +44,10 @@ class ConfigBase(BaseModel):
         conf = cls.from_json(path.read_text(encoding="utf-8"))
         conf._path = path
         return conf
+
+    @classmethod
+    def read_text(cls, path: str | Path) -> str:
+        return Path(path).read_text(encoding="utf-8")
 
     # ---------- 导出 ----------
 
@@ -153,6 +144,17 @@ class ControlsConfig(ConfigBase):
     map: str | None = None
 
 
+@dataclass(frozen=True)
+class ConfigSnapshot:
+    path: str
+    content: str
+
+    def rebuild(self) -> "Config":
+        cfg = Config.from_json(self.content)
+        cfg._path = Path(self.path)
+        return cfg
+
+
 class Config(ConfigBase):
     bossRush: BossConfig = Field(default_factory=BossConfig)
     daily: DailyConfig = Field(default_factory=DailyConfig)
@@ -162,6 +164,14 @@ class Config(ConfigBase):
     controls: ControlsConfig = Field(default_factory=ControlsConfig)
 
     @classmethod
+    def _conf_path(cls) -> str:
+        return str(file_util.get_temp_config("param-config.json"))
+
+    @classmethod
     def load_user_config(cls) -> 'Config':
-        path = file_util.get_temp_config("param-config.json")
-        return cls.load(path)
+        return cls.load(cls._conf_path())
+
+    @classmethod
+    def snapshot(cls) -> ConfigSnapshot:
+        path = cls._conf_path()
+        return ConfigSnapshot(path, cls.read_text(path))

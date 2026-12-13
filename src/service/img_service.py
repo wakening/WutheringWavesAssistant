@@ -4,7 +4,6 @@ from enum import Enum
 
 import numpy as np
 
-from src.core.contexts import Context
 from src.core.exceptions import ForegroundScreenshotError, BackgroundScreenshotError, raise_as
 from src.core.interface import ImgService, WindowService
 from src.core.regions import Position, DynamicPosition
@@ -15,10 +14,10 @@ logger = logging.getLogger(__name__)
 
 class ImgServiceImpl(ImgService):
 
-    def __init__(self, context: Context, window_service: WindowService):
+    def __init__(self, context, window_service: WindowService):
         logger.debug("Initializing %s", self.__class__.__name__)
         super().__init__()
-        self._context: Context = context
+        self._context = context
         self._window_service: WindowService = window_service
         self._template_img_cache: dict[str, np.ndarray] = {}
         self._mss_camera = mss_util.create_mss()

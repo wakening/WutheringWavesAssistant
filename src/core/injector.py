@@ -27,9 +27,6 @@ def select_ocr_engine_impl():
 
 class Container(containers.DeclarativeContainer):
     from src.core.message import MessageBus, ProcessBridge
-    from src.service.auto_boss_service import AutoBossServiceImpl
-    from src.service.boss_info_service import BossInfoServiceImpl
-    from src.service.combat_service import CombatServiceImpl
     from src.service.control_service import Win32ControlServiceImpl
     from src.service.img_service import ImgServiceImpl
     # from src.service.ocr_service import PaddleOcrServiceImpl
@@ -70,27 +67,6 @@ class Container(containers.DeclarativeContainer):
         Win32ControlServiceImpl,
         context=context,
         window_service=window_service
-    )
-    boss_info_service = providers.Singleton(
-        BossInfoServiceImpl
-    )
-    combat_service = providers.Singleton(
-        CombatServiceImpl,
-        context=context,
-        window_service=window_service,
-        img_service=img_service,
-        control_service=control_service,
-        boss_info_service=boss_info_service,
-    )
-    auto_boss_service = providers.Singleton(
-        AutoBossServiceImpl,
-        context=context,
-        window_service=window_service,
-        img_service=img_service,
-        ocr_service=ocr_service,
-        control_service=control_service,
-        od_service=od_service,
-        boss_info_service=boss_info_service,
     )
 
     def __init__(self, **kwargs):

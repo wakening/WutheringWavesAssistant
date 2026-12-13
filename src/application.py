@@ -1,10 +1,9 @@
 import argparse
 import logging
-import sys
 import time
 
 from src import __version__
-from src.config import logging_config, gui_config
+from src.config import logging_config
 from src.controller.main_controller import MainController
 from src.core import environs
 from src.util import windows_util
@@ -72,13 +71,13 @@ def _run_gui():
     from src.gui.common.globals import globalSignal, globalParam
     globalParam.logFile = environs.get_log_path()
     globalParam.logQueue = logging_config.get_log_queue()
-    globalParam.gamePath = gui_config.ParamConfig.get_default_game_path()
+    # globalParam.gamePath = gui_config.ParamConfig.get_default_game_path()
 
     # 前端信号绑定后端函数
     globalSignal.executeTaskSignal.connect(server.execute)
     globalSignal.guiExistSignal.connect(gui_is_exist)
     globalSignal.closeMainWindowSignal.connect(server.stop)
-    globalSignal.paramConfigPathSignal.connect(server.set_param_config_path)  # 动态告诉后端配置文件的路径，要在emit前绑定好
+    # globalSignal.paramConfigPathSignal.connect(server.set_param_config_path)  # 动态告诉后端配置文件的路径，要在emit前绑定好
     globalSignal.guiWinId.connect(server.set_gui_win_id)
 
     # 启动qt

@@ -7,7 +7,6 @@ from abc import ABC
 import cv2
 import numpy as np
 
-from src.core.contexts import Context
 from src.core.geometry import TextBox, BBox, RapidocrTextBox, PaddleocrTextBox, RapidocrRecTextBox
 from src.core.interface import OCRService, ImgService, WindowService
 from src.core.pages import OcrResult
@@ -191,9 +190,9 @@ class ImageTransform:
 
 class AbstractOcrService(OCRService, ABC):
 
-    def __init__(self, context: Context, window_service: WindowService, img_service: ImgService):
+    def __init__(self, context, window_service: WindowService, img_service: ImgService):
         super().__init__()
-        self._context: Context = context
+        self._context = context
         self._window_service: WindowService = window_service
         self._img_service: ImgService = img_service
 
@@ -250,7 +249,7 @@ class AbstractOcrService(OCRService, ABC):
 
 class RapidOcrServiceImpl(AbstractOcrService):
 
-    def __init__(self, context: Context, window_service: WindowService, img_service: ImgService):
+    def __init__(self, context, window_service: WindowService, img_service: ImgService):
         logger.debug("Initializing %s", self.__class__.__name__)
         super().__init__(context, window_service, img_service)
 
@@ -366,7 +365,7 @@ class RapidOcrServiceImpl(AbstractOcrService):
 
 class PaddleOcrServiceImpl(AbstractOcrService):
 
-    def __init__(self, context: Context, window_service: WindowService, img_service: ImgService):
+    def __init__(self, context, window_service: WindowService, img_service: ImgService):
         logger.debug("Initializing %s", self.__class__.__name__)
         super().__init__(context, window_service, img_service)
 

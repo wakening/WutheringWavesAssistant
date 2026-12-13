@@ -4,7 +4,6 @@ from typing import Optional, overload
 
 import numpy as np
 
-from src.core.boss import RouteStep, RestartParam
 from src.core.geometry import BBox, Scaler, TextBox, Detection
 from src.core.i18n import I18nTr, Language
 from src.core.pages import Page, ConditionalAction, OcrResult
@@ -488,38 +487,4 @@ class ControlService(GameControlService, PlayerControlService, ExtendedControlSe
 
     @abstractmethod
     def extended(self) -> ExtendedControlService:
-        pass
-
-
-class BossInfoService(ABC):
-
-    @abstractmethod
-    def get_boss_name_zh_en(self, boss_name_zh: str) -> str:
-        pass
-
-    @abstractmethod
-    def is_nightmare(self, boss_name: str) -> bool:
-        pass
-
-    @abstractmethod
-    def is_auto_pickup(self, boss_name: str) -> bool:
-        pass
-
-    @abstractmethod
-    def get_fast_travel_routes(self) -> dict[str, list[RouteStep]]:
-        pass
-
-    @abstractmethod
-    def get_restart_params(self) -> dict[str, RestartParam]:
-        pass
-
-    @abstractmethod
-    def get_after_restart_routes(self) -> dict[str, list[RouteStep]]:
-        pass
-
-
-class CombatService(ABC):
-
-    @abstractmethod
-    def combat_system(self):
         pass

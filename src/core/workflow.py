@@ -3,7 +3,6 @@ import logging
 import multiprocessing
 import random
 import secrets
-import sys
 import time
 from abc import ABC, abstractmethod
 from collections import deque
@@ -12,12 +11,17 @@ from datetime import datetime
 from functools import singledispatchmethod
 from typing import Callable, Dict, Optional, Any, List, Tuple, Sequence
 
-from src.config.gui_config import ParamConfig
+from src.config.config import ConfigSnapshot
 from src.core.exceptions import StopError
 from src.core.geometry import Scaler
 from src.core.i18n import I18nTr
-from src.core.interface import WindowService, ImgService, OCRService, ControlService, ODService, BossInfoService, \
-    CombatService, PageEventService
+from src.core.interface import (
+    WindowService,
+    ImgService,
+    OCRService,
+    ControlService,
+    ODService,
+)
 from src.core.runtime import RuntimeConfig
 from src.core.task import TaskFSM
 
@@ -25,14 +29,14 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class LaunchInfo:
+class GameLaunch:
     executable: str | None
     cmdline: Sequence[str]
     # cwd: str | None = None
 
     def __str__(self) -> str:
         return (
-            f"LaunchInfo(\n"
+            f"GameLaunch(\n"
             f"  executable={self.executable!r},\n"
             f"  cmdline={self.cmdline!r},\n"
             # f"  cwd={self.cwd!r}\n"
@@ -102,22 +106,6 @@ class Services:
     def od_service(self) -> ODService:
         return self._c.od_service()
 
-    # ===== 页面 =====
-
-    @property
-    def page_event_service(self) -> PageEventService:
-        return self._c.page_event_service()
-
-    # ===== 其他 =====
-
-    @property
-    def boss_info_service(self) -> BossInfoService:
-        return self._c.boss_info_service()
-
-    @property
-    def combat_service(self) -> CombatService:
-        return self._c.combat_service()
-
 
 @dataclass
 class TaskSpec:
@@ -133,22 +121,10 @@ class TaskSpec:
     gui_win_id: Optional[int] = None
     # 启动参数
     cli_args: Optional[List[Any]] = None
-    # 系统
-    platform: str = sys.platform
-    device: Optional[str] = None
-    # 游戏路径，用于重启游戏
-    game_path: Optional[str] = None
     # 游戏参数（exe绝对路径、命令行参数），用于重启游戏
-    launch_info: Optional[LaunchInfo] = None
-    # 游戏文本语言
-    game_lang: Optional[str] = None
+    game_launch: Optional[GameLaunch] = None
     # 配置文件
-    param_config_path: Optional[str] = None
-    param_config_snapshot: Optional[str] = None
-    param_config: Optional[ParamConfig] = None
-    user_config: dict = field(default_factory=dict)
-    # ocr是否使用gpu
-    ocr_use_gpu: Optional[bool] = None
+    user_config: Optional[ConfigSnapshot] = None
 
     @staticmethod
     def create_task_id():
@@ -225,18 +201,6 @@ class NodeContext:
     @property
     def od_service(self) -> ODService:
         return self._container.od_service()
-
-    @property
-    def page_event_service(self) -> PageEventService:
-        return self._container.page_event_service()
-
-    @property
-    def boss_info_service(self) -> BossInfoService:
-        return self._container.boss_info_service()
-
-    @property
-    def combat_service(self) -> CombatService:
-        return self._container.combat_service()
 
     # --------------- runtime ------------------
 

@@ -622,7 +622,7 @@ class BossRushWidget(QWidget):
         if enemy:
             meta = Enemy.from_id(enemy) or Enemy.from_key(enemy)
             if meta:
-                logger.debug(f"enemy: {meta.localized_name}")
+                # logger.debug(f"enemy: {meta.localized_name}")
                 index = self.enemyNodes.get(meta.id)
 
         self.enemyComboBox.setCurrentModelIndex(index or self.enemyNodes[I18nText.EnemyDreamless])
