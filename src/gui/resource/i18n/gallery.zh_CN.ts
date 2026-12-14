@@ -1414,12 +1414,12 @@
     <message>
         <location filename="../../view/home/daily.py" line="1174"/>
         <source>Jingran</source>
-        <translation type="unfinished"></translation>
+        <translation>景燃</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1187"/>
         <source>Qingxiao</source>
-        <translation type="unfinished"></translation>
+        <translation>清宵</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1200"/>
@@ -1444,12 +1444,12 @@
     <message>
         <location filename="../../view/home/daily.py" line="1226"/>
         <source>Rebecca</source>
-        <translation type="unfinished"></translation>
+        <translation>丽贝卡</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1239"/>
         <source>Lucy</source>
-        <translation type="unfinished"></translation>
+        <translation>露西</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1252"/>
@@ -1459,12 +1459,12 @@
     <message>
         <location filename="../../view/home/daily.py" line="1257"/>
         <source>Redbell</source>
-        <translation type="unfinished"></translation>
+        <translation>赤铃兰</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1265"/>
         <source>Lucilla</source>
-        <translation type="unfinished"></translation>
+        <translation>洛瑟菈</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1278"/>
@@ -1479,22 +1479,22 @@
     <message>
         <location filename="../../view/home/daily.py" line="1304"/>
         <source>Mornye</source>
-        <translation type="unfinished"></translation>
+        <translation>莫宁</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1317"/>
         <source>Lynae</source>
-        <translation type="unfinished"></translation>
+        <translation>琳奈</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1330"/>
         <source>Buling</source>
-        <translation type="unfinished"></translation>
+        <translation>卜灵</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1343"/>
         <source>Chisa</source>
-        <translation type="unfinished"></translation>
+        <translation>千咲</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1356"/>
@@ -1515,202 +1515,202 @@
     <message>
         <location filename="../../view/home/daily.py" line="1369"/>
         <source>Galbrena</source>
-        <translation type="unfinished"></translation>
+        <translation>嘉贝莉娜</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1382"/>
         <source>Luuk Herssen</source>
-        <translation type="unfinished"></translation>
+        <translation>陆·赫斯</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1395"/>
         <source>Aemeath</source>
-        <translation type="unfinished"></translation>
+        <translation>爱弥斯</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1408"/>
         <source>Augusta</source>
-        <translation type="unfinished"></translation>
+        <translation>奥古斯塔</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1421"/>
         <source>Iuno</source>
-        <translation type="unfinished"></translation>
+        <translation>尤诺</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1434"/>
         <source>Lupa</source>
-        <translation type="unfinished"></translation>
+        <translation>露帕</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1447"/>
         <source>Phoebe</source>
-        <translation type="unfinished"></translation>
+        <translation>菲比</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1460"/>
         <source>Brant</source>
-        <translation type="unfinished"></translation>
+        <translation>布兰特</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1473"/>
         <source>Phrolova</source>
-        <translation type="unfinished"></translation>
+        <translation>弗洛洛</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1486"/>
         <source>Cartethyia</source>
-        <translation type="unfinished"></translation>
+        <translation>卡提希娅</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1499"/>
         <source>Zanni</source>
-        <translation type="unfinished"></translation>
+        <translation>赞妮</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1512"/>
         <source>Ciaccona</source>
-        <translation type="unfinished"></translation>
+        <translation>夏空</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1525"/>
         <source>Cantarella</source>
-        <translation type="unfinished"></translation>
+        <translation>坎特蕾拉</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1538"/>
         <source>Roccia</source>
-        <translation type="unfinished"></translation>
+        <translation>洛可可</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1551"/>
         <source>Carlotta</source>
-        <translation type="unfinished"></translation>
+        <translation>珂莱塔</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1564"/>
         <source>Youhu</source>
-        <translation type="unfinished"></translation>
+        <translation>釉瑚</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1577"/>
         <source>Lumi</source>
-        <translation type="unfinished"></translation>
+        <translation>灯灯</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1590"/>
         <source>Camellya</source>
-        <translation type="unfinished"></translation>
+        <translation>椿</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1603"/>
         <source>Shorekeeper</source>
-        <translation type="unfinished"></translation>
+        <translation>守岸人</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1616"/>
         <source>Zhezhi</source>
-        <translation type="unfinished"></translation>
+        <translation>折枝</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1629"/>
         <source>Changli</source>
-        <translation type="unfinished"></translation>
+        <translation>长离</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1642"/>
         <source>Xiangli Yao</source>
-        <translation type="unfinished"></translation>
+        <translation>相里要</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1655"/>
         <source>Jinhsi</source>
-        <translation type="unfinished"></translation>
+        <translation>今汐</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1668"/>
         <source>Jianxin</source>
-        <translation type="unfinished"></translation>
+        <translation>鉴心</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1681"/>
         <source>Calcharo</source>
-        <translation type="unfinished"></translation>
+        <translation>卡卡罗</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1694"/>
         <source>Yinlin</source>
-        <translation type="unfinished"></translation>
+        <translation>吟霖</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1707"/>
         <source>Yuanwu</source>
-        <translation type="unfinished"></translation>
+        <translation>渊武</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1720"/>
         <source>Lingyang</source>
-        <translation type="unfinished"></translation>
+        <translation>凌阳</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1733"/>
         <source>Mortefi</source>
-        <translation type="unfinished"></translation>
+        <translation>莫特斐</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1746"/>
         <source>Aalto</source>
-        <translation type="unfinished"></translation>
+        <translation>秋水</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1759"/>
         <source>Jiyan</source>
-        <translation type="unfinished"></translation>
+        <translation>忌炎</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1772"/>
         <source>Danjin</source>
-        <translation type="unfinished"></translation>
+        <translation>丹瑾</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1785"/>
         <source>Taoqi</source>
-        <translation type="unfinished"></translation>
+        <translation>桃祈</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1798"/>
         <source>Encore</source>
-        <translation type="unfinished"></translation>
+        <translation>安可</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1811"/>
         <source>Sanhua</source>
-        <translation type="unfinished"></translation>
+        <translation>散华</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1824"/>
         <source>Baizhi</source>
-        <translation type="unfinished"></translation>
+        <translation>白芷</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1837"/>
         <source>Rover</source>
-        <translation type="unfinished"></translation>
+        <translation>漂泊者</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1850"/>
         <source>Verina</source>
-        <translation type="unfinished"></translation>
+        <translation>维里奈</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1863"/>
         <source>Chixia</source>
-        <translation type="unfinished"></translation>
+        <translation>炽霞</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1876"/>
         <source>Yangyang</source>
-        <translation type="unfinished"></translation>
+        <translation>秧秧</translation>
     </message>
     <message>
         <location filename="../../view/home/daily.py" line="1893"/>
@@ -1865,6 +1865,154 @@
         <location filename="../../view/home/daily.py" line="2507"/>
         <source>If you encounter any issues, please report them in our group chat. Before using this feature, we recommend disabling mods and similar modifications to avoid interfering with recognition.</source>
         <translation>有问题及时在群里反馈。使用前建议关闭Mod等，避免影响识别。</translation>
+    </message>
+    <message>
+        <source>Blade Blossom</source>
+        <translation>白刃繁</translation>
+    </message>
+    <message>
+        <source>Past Reveries</source>
+        <translation>往昔幻梦</translation>
+    </message>
+    <message>
+        <source>Forget-Me-Not</source>
+        <translation>勿忘我</translation>
+    </message>
+    <message>
+        <source>Dream of Stars</source>
+        <translation>星之梦</translation>
+    </message>
+    <message>
+        <source>Gemini Spore</source>
+        <translation>双子蕈星</translation>
+    </message>
+    <message>
+        <source>Rimewisp</source>
+        <translation>霜信花</translation>
+    </message>
+    <message>
+        <source>Pecok Flower</source>
+        <translation>金阳凤</translation>
+    </message>
+    <message>
+        <source>Summer Flower</source>
+        <translation>长夏花</translation>
+    </message>
+    <message>
+        <source>Stone Rose</source>
+        <translation>石蔷薇</translation>
+    </message>
+    <message>
+        <source>Edelschnee</source>
+        <translation>雪抚绒</translation>
+    </message>
+    <message>
+        <source>Moss Amber</source>
+        <translation>时苔茧</translation>
+    </message>
+    <message>
+        <source>Luminous Calendula</source>
+        <translation>辉光金盏</translation>
+    </message>
+    <message>
+        <source>Sliverglow Bloom</source>
+        <translation>见月花</translation>
+    </message>
+    <message>
+        <source>Bloodleaf Viburnum</source>
+        <translation>血叶荚蒾</translation>
+    </message>
+    <message>
+        <source>Firecracker Jewelweed</source>
+        <translation>礼花蒴</translation>
+    </message>
+    <message>
+        <source>Golden Fleece</source>
+        <translation>“金羊毛”</translation>
+    </message>
+    <message>
+        <source>"Afterlife"</source>
+        <translation>“来生”</translation>
+    </message>
+    <message>
+        <source>Bamboo Iris</source>
+        <translation>扁竹花</translation>
+    </message>
+    <message>
+        <source>Sword Acorus</source>
+        <translation>剑菖蒲</translation>
+    </message>
+    <message>
+        <source>Seaside Cendrelis</source>
+        <translation>海浮棘</translation>
+    </message>
+    <message>
+        <source>Violet Coral</source>
+        <translation>紫珊瑚</translation>
+    </message>
+    <message>
+        <source>Terraspawn Fungus</source>
+        <translation>地涌莲</translation>
+    </message>
+    <message>
+        <source>Nova</source>
+        <translation>暂星</translation>
+    </message>
+    <message>
+        <source>Lanternberry</source>
+        <translation>灯笼果</translation>
+    </message>
+    <message>
+        <source>Pavo Plum</source>
+        <translation>雀翎果</translation>
+    </message>
+    <message>
+        <source>Loong's Pearl</source>
+        <translation>龙吐珠</translation>
+    </message>
+    <message>
+        <source>Iris</source>
+        <translation>鸢尾花</translation>
+    </message>
+    <message>
+        <source>Coriolus</source>
+        <translation>云芝</translation>
+    </message>
+    <message>
+        <source>Belle Poppy</source>
+        <translation>妙弋花</translation>
+    </message>
+    <message>
+        <source>Mysterious Code</source>
+        <translation>神秘密码</translation>
+    </message>
+    <message>
+        <source>Spectro</source>
+        <translation>衍射</translation>
+    </message>
+    <message>
+        <source>Havoc</source>
+        <translation>湮灭</translation>
+    </message>
+    <message>
+        <source>Aero</source>
+        <translation>气动</translation>
+    </message>
+    <message>
+        <source>Electro</source>
+        <translation>导电</translation>
+    </message>
+    <message>
+        <source>Spectro / Havoc / Aero</source>
+        <translation>衍射 / 湮灭 / 气动</translation>
+    </message>
+    <message>
+        <source>{} (manual)</source>
+        <translation>{}（手动）</translation>
+    </message>
+    <message>
+        <source>Gather: {}</source>
+        <translation>采集：{}</translation>
     </message>
 </context>
 <context>
