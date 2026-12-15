@@ -888,7 +888,7 @@ def doPhantasmaDreamlandRhapsody(ctx: NodeContext, local: TaskLocal, **kwargs) -
     ctx.spec = spec
     ctx.ipc = ipc
     ctx.runtime.stop_event = event
-    ctx.runtime.cfg = RuntimeConfig(spec.user_config)
+    ctx.runtime.cfg = RuntimeConfig(spec.user_config.rebuild())
     ctx.runtime.send = message.make_sender(ipc.proc_queue, source, spec.task_id)
 
     ctx._container = container

@@ -817,6 +817,7 @@ class ExploreWorkflow(AbstractWorkflow):
         ):
             logger.info(f"Autoplay")
             ui.click_point(icon_point)
+            ui.sleep(0.5)
             return True
         return False
 
@@ -837,6 +838,7 @@ class ExploreWorkflow(AbstractWorkflow):
             logger.info(f"Dialogue")
             ui.sleep(1.5)
             ui.pick_up()
+            ui.sleep(1.0)
             return True
         return False
 
