@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from PySide6.QtCore import Qt, Signal, QSize, QEvent, QCoreApplication, QModelIndex
-from PySide6.QtGui import QIcon, QColor, QIntValidator
+from PySide6.QtGui import QIcon, QColor, QIntValidator, QAction
 from PySide6.QtWidgets import (QWidget, QLabel, QFileDialog, QFrame, QVBoxLayout, QButtonGroup, QHBoxLayout,
                                QPushButton, QApplication, QSizePolicy, QFormLayout, QCheckBox, QGridLayout,
                                QGraphicsDropShadowEffect)
@@ -16,7 +16,8 @@ from qfluentwidgets import (FluentIcon as FIF, OptionsSettingCard, SwitchSetting
                             LineEdit, SettingCard, ComboBox, ConfigItem,
                             PushButton, ToolButton, MessageBox, ToggleToolButton, ToolTipFilter,
                             TransparentTogglePushButton, PrimarySplitToolButton, TransparentToggleToolButton,
-                            TransparentToolButton)
+                            TransparentToolButton, RoundMenu, TransparentDropDownToolButton,
+                            TransparentDropDownPushButton)
 
 from src.core.i18n import I18nText
 from src.core.resonator import Resonator
@@ -142,6 +143,61 @@ class FocusLabel(QWidget):
 
     def clear(self):
         self.label.clear()
+
+
+@dataclass
+class FocusData:
+    text: str
+    data: object
+
+
+class FocusWidget(QWidget):
+    """网格中的单元格，负责管理内部按钮。"""
+
+    itemClicked = Signal(object)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.layout = QHBoxLayout(self)
+        self.layout.setContentsMargins(0, 0, 0, 0)
+        self.layout.setSpacing(4)
+
+        self.layout.setAlignment(Qt.AlignLeft)
+
+        self.buttons = []
+
+    def setItem(self, items: list[FocusData]):
+
+        self.clear()
+
+        if not items:
+            return
+
+        for item in items:
+            action = QAction(FIF.UP.icon(), self.tr('选中'))
+            action.triggered.connect(
+                lambda checked=False, data=item.data: self.itemClicked.emit(data)
+            )
+
+            menu = RoundMenu(parent=self)
+            menu.addAction(action)
+
+            button = TransparentDropDownPushButton(item.text, self)
+            button.setProperty("data", item.data)
+            button.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+            button.setMenu(menu)
+
+            self.layout.addWidget(button)
+            self.buttons.append(button)
+
+    def clear(self):
+        """清空单元格。"""
+        for button in self.buttons:
+            self.layout.removeWidget(button)
+            button.deleteLater()
+
+        self.buttons.clear()
 
 
 class DailyTask(BaseTask):
@@ -2029,12 +2085,13 @@ class DailyWidget(MyScrollArea):
         self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound."))
 
         # 培养目标
-        self.focusWeeklyChallenge = FocusLabel(self.container)
-        self.focusTacetSuppression = FocusLabel(self.container)
-        self.focusForgeryChallenge = FocusLabel(self.container)
-        self.focusBossChallenge = FocusLabel(self.container)
+        # self.focusWeeklyChallenge = FocusLabel(self.container)
+        self.focusWeeklyChallenge = FocusWidget(self.container)
+        self.focusTacetSuppression = FocusWidget(self.container)
+        self.focusForgeryChallenge = FocusWidget(self.container)
+        self.focusBossChallenge = FocusWidget(self.container)
         self.focusGather = FocusLabel(self.container)
-        self.focusTacetDiscordNest = FocusLabel(self.container)
+        self.focusTacetDiscordNest = FocusWidget(self.container)
         self.focusNightmarePurification = FocusLabel(self.container)
 
         self.focusResonatorLayout = QHBoxLayout()
@@ -2318,8 +2375,15 @@ class DailyWidget(MyScrollArea):
         self.aboutButton.clicked.connect(self.__showAboutFlyout)
 
         self.focusResonatorComboBox.currentModelIndexChanged.connect(self.__onFocusResonatorIndexChanged)
-        # 仅主动点选（含重复点选）时应用推荐，加载配置时保留手动调整。
-        self.focusResonatorComboBox.activated.connect(self.__applyResonatorChallenges)
+        # # 仅主动点选（含重复点选）时应用推荐，加载配置时保留手动调整。
+        # self.focusResonatorComboBox.activated.connect(self.__applyResonatorChallenges)
+
+        self.focusWeeklyChallenge.itemClicked.connect(self.__applyFocusWeeklyChallenge)
+        self.focusTacetSuppression.itemClicked.connect(self.__applyFocusTacetSuppression)
+        self.focusForgeryChallenge.itemClicked.connect(self.__applyFocusForgeryChallenge)
+        self.focusBossChallenge.itemClicked.connect(self.__applyFocusBossChallenge)
+        self.focusTacetDiscordNest.itemClicked.connect(self.__applyFocusTacetDiscordNest)
+
 
         globalSignal.doubleDropSignal.connect(self.__onDoubleDrop)
 
@@ -2520,16 +2584,60 @@ class DailyWidget(MyScrollArea):
             self.simulationChallengeComboBox.setCurrentIndex(
                 self.simulationChallengeComboBox.findData(I18nText.ResonancePotion))
 
+    def __applyFocusWeeklyChallenge(self, data):
+        row = self.weeklyChallengeComboBox.findData(data.id) if data and data.enable else -1
+        self.weeklyChallengeComboBox.setCurrentIndex(row)
+        if row < 0:
+            # 列表控件清空时不会触发 currentIndexChanged。
+            paramConfig.set(paramConfig.weeklyChallenge, None)
+
+    def __applyFocusTacetSuppression(self, data):
+        index = self.tacetSuppressionNodes.get(data.id)
+        if index:
+            self.tacetSuppressionComboBox.setCurrentModelIndex(index)
+
+    def __applyFocusForgeryChallenge(self, data):
+        index = self.forgeryChallengeNodes.get(data.id)
+        if index:
+            self.forgeryChallengeComboBox.setCurrentModelIndex(index)
+
+    def __applyFocusBossChallenge(self, data):
+        row = self.bossChallengeComboBox.findData(data.id) if data and data.enable else -1
+        self.bossChallengeComboBox.setCurrentIndex(row)
+        if row < 0:
+            # 列表控件清空时不会触发 currentIndexChanged。
+            paramConfig.set(paramConfig.bossChallenge, None)
+
+    def __applyFocusTacetDiscordNest(self, data):
+        self.tacetDiscordNestComboBox.setSelectedData(data)
+
     def __updateFocusResonatorInfo(self, resonator_id: str | None):
         for resonator in self.resonatorList:
             if resonator.id != resonator_id:
                 continue
-            self.focusWeeklyChallenge.setText(resonator.weeklyChallenge.enemy if resonator.weeklyChallenge else "")
-            self.focusTacetSuppression.setText(", ".join(x.name for x in resonator.tacetSuppression) if resonator.tacetSuppression else "")
-            self.focusForgeryChallenge.setText(", ".join(x.name for x in resonator.forgeryChallenge) if resonator.forgeryChallenge else "")
-            self.focusBossChallenge.setText(resonator.bossChallenge.name if resonator.bossChallenge else "")
+            # self.focusWeeklyChallenge.setText(resonator.weeklyChallenge.enemy if resonator.weeklyChallenge else "")
+            # self.focusTacetSuppression.setText(", ".join(x.name for x in resonator.tacetSuppression) if resonator.tacetSuppression else "")
+            # self.focusForgeryChallenge.setText(", ".join(x.name for x in resonator.forgeryChallenge) if resonator.forgeryChallenge else "")
+            # self.focusBossChallenge.setText(resonator.bossChallenge.name if resonator.bossChallenge else "")
             # self.focusGather.setText(self.tr("Gather: {}").format(resonator.gather) if resonator.gather else "")
-            self.focusTacetDiscordNest.setText(resonator.tacetDiscordNest[0].region if resonator.tacetDiscordNest else "")
+            # self.focusTacetDiscordNest.setText(resonator.tacetDiscordNest[0].region if resonator.tacetDiscordNest else "")
+
+            self.focusWeeklyChallenge.setItem(
+                [FocusData(resonator.weeklyChallenge.enemy, resonator.weeklyChallenge)] if resonator.weeklyChallenge else [])
+
+            self.focusTacetSuppression.setItem(
+                [FocusData(x.name, x) for x in resonator.tacetSuppression] if resonator.tacetSuppression else [])
+
+            self.focusForgeryChallenge.setItem(
+                [FocusData(x.name, x) for x in resonator.forgeryChallenge] if resonator.forgeryChallenge else [])
+
+            self.focusBossChallenge.setItem(
+                [FocusData(resonator.bossChallenge.name, resonator.bossChallenge)] if resonator.bossChallenge else [])
+
+            regionIds = {(x.region, x.region_id) for x in resonator.tacetDiscordNest}
+            self.focusTacetDiscordNest.setItem(
+                [FocusData(x[0], x[1]) for x in regionIds] if resonator.tacetDiscordNest else [])
+
             self.focusNightmarePurification.setText(", ".join(x.name for x in resonator.nightmarePurification) if resonator.nightmarePurification else "")
             return
 
