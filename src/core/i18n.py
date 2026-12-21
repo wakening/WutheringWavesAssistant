@@ -119,6 +119,12 @@ class I18nText:
     Havoc = "Havoc"
     Glacio = "Glacio"
 
+    # ------- Rover -------
+    RoverSpectro = "RoverSpectro"
+    RoverHavoc = "RoverHavoc"
+    RoverAero = "RoverAero"
+    RoverElectro = "RoverElectro"
+
     # ------- Resonator -------
     Rover = "Rover"
     Generic = "Generic"
@@ -920,6 +926,24 @@ I18N_TEXT = {
     I18nText.Glacio: {
         Language.ZH: RegexStr(r"^冷凝$", raw="冷凝"),
         Language.EN: RegexStr(flex_ws(r"^Glacio$"), raw="Glacio"),
+    },
+
+    # ------- Rover -------
+    I18nText.RoverSpectro: {
+        Language.ZH: RegexStr(r"^漂泊者.?衍射$", raw="漂泊者·衍射"),
+        Language.EN: RegexStr(flex_ws(r"^Rover.*?Spectro"), raw=r"Rover: Spectro"),
+    },
+    I18nText.RoverHavoc: {
+        Language.ZH: RegexStr(r"^漂泊者.?湮灭$", raw="漂泊者·湮灭"),
+        Language.EN: RegexStr(flex_ws(r"^Rover.*?Havoc"), raw=r"Rover: Havoc"),
+    },
+    I18nText.RoverAero: {
+        Language.ZH: RegexStr(r"^漂泊者.?气动$", raw="漂泊者·气动"),
+        Language.EN: RegexStr(flex_ws(r"^Rover.*?Aero"), raw=r"Rover: Aero"),
+    },
+    I18nText.RoverElectro: {
+        Language.ZH: RegexStr(r"^漂泊者.?导电$", raw="漂泊者·导电"),
+        Language.EN: RegexStr(flex_ws(r"^Rover.*?Electro"), raw=r"Rover: Electro"),
     },
 
     # ------- Resonator -------

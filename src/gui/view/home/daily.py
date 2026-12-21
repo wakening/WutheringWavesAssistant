@@ -1,4 +1,5 @@
 import logging
+import random
 from dataclasses import dataclass
 from typing import Optional
 
@@ -115,8 +116,12 @@ class QResonator:
     tacetDiscordNest: list[QTacetDiscordNest]
     nightmarePurification: list[QNightmarePurification]
     enable: bool
-    avatarId: str | None = None
-    ascensionMaterial: str = ""
+
+
+@dataclass
+class QRover(QResonator):
+    element: QIcon
+    pid: str
 
 
 class FocusLabel(QWidget):
@@ -1113,40 +1118,8 @@ class DailyWidget(MyScrollArea):
         nest = {item.id: item for item in self.tacetDiscordNestMengzhou + self.tacetDiscordNestLahaiRoi}
         nightmare = {item.id: item for item in self.nightmarePurificationList}
 
-        def rover(element: str, name: str, challenge: str, fields: list[str]) -> QResonator:
-            electro = element == I18nText.Electro
-            return QResonator(
-                # 保留旧配置的 Rover 作为衍射选项。
-                id=I18nText.Rover if element == I18nText.Spectro else f"{I18nText.Rover}:{element}",
-                name=self.tr("Rover") + " · " + name,
-                avatarId=I18nText.Rover,
-                weeklyChallenge=weekly[challenge],
-                tacetSuppression=[field[key] for key in fields],
-                forgeryChallenge=(
-                    [forgery[I18nText.WingfallChasm], forgery[I18nText.FallenSanctum]] if electro else
-                    [forgery[I18nText.GardenOfSalvation], forgery[I18nText.FlamingRemnants]]
-                ),
-                bossChallenge=None,
-                ascensionMaterial=self.tr("Mysterious Code"),
-                gather=self.tr("Pecok Flower"),
-                tacetDiscordNest=[nest[I18nText.SimulacrumNexusTacetDiscordNest]] if electro else [],
-                nightmarePurification=[],
-                enable=True,
-            )
-
+        # 培养目标，保持与游戏内一致
         self.resonatorList = [
-            QResonator(
-                id=I18nText.Anna,
-                name=self.tr("Anna"),
-                weeklyChallenge=None,
-                tacetSuppression=[],
-                forgeryChallenge=[],
-                bossChallenge=None,
-                gather='',
-                tacetDiscordNest=[],
-                nightmarePurification=[],
-                enable=False,
-            ),
             QResonator(
                 id=I18nText.Lucielle,
                 name=self.tr("Lucielle"),
@@ -1158,6 +1131,18 @@ class DailyWidget(MyScrollArea):
                 tacetDiscordNest=[],
                 nightmarePurification=[],
                 enable=False,
+            ),
+            QResonator(
+                id=I18nText.Anna,
+                name=self.tr("Anna"),
+                weeklyChallenge=None,
+                tacetSuppression=[],
+                forgeryChallenge=[],
+                bossChallenge=None,
+                gather='',
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=True,
             ),
             QResonator(
                 id=I18nText.Lily,
@@ -1819,14 +1804,62 @@ class DailyWidget(MyScrollArea):
                 nightmarePurification=[],
                 enable=True,
             ),
-            rover(I18nText.Spectro, self.tr("Spectro"), I18nText.ChaoticJuncture,
-                  [I18nText.TacetFieldRiccioliIslands, I18nText.TacetFieldFagaceaePeninsula]),
-            rover(I18nText.Havoc, self.tr("Havoc"), I18nText.StatueOfTheCrownless,
-                  [I18nText.TacetFieldDimForest]),
-            rover(I18nText.Aero, self.tr("Aero"), I18nText.TheWheelOfBrokenFate,
-                  [I18nText.TacetFieldCentralPlains, I18nText.TacetFieldPortCityOfGuixu]),
-            rover(I18nText.Electro, self.tr("Electro"), I18nText.SeedOfIllusoryOrigin,
-                  [I18nText.TacetFieldHeartOfFlames]),
+            QRover(
+                id=I18nText.RoverElectro,
+                name=self.tr("Rover: Electro"),
+                weeklyChallenge=weekly[I18nText.SeedOfIllusoryOrigin],
+                tacetSuppression=[field[I18nText.TacetFieldHeartOfFlames]],
+                forgeryChallenge=[forgery[I18nText.WingfallChasm], forgery[I18nText.FallenSanctum]],
+                bossChallenge=None,
+                gather=self.tr("Pecok Flower"),
+                tacetDiscordNest=[nest[I18nText.SimulacrumNexusTacetDiscordNest]],
+                nightmarePurification=[],
+                enable=True,
+                element=ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementThunder.png"),
+                pid=I18nText.Rover,
+            ),
+            QRover(
+                id=I18nText.RoverAero,
+                name=self.tr("Rover: Aero"),
+                weeklyChallenge=weekly[I18nText.TheWheelOfBrokenFate],
+                tacetSuppression=[field[I18nText.TacetFieldBeohrWaters]],
+                forgeryChallenge=[forgery[I18nText.GardenOfSalvation], forgery[I18nText.FlamingRemnants]],
+                bossChallenge=None,
+                gather=self.tr("Pecok Flower"),
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=True,
+                element=ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementWind.png"),
+                pid=I18nText.Rover,
+            ),
+            QRover(
+                id=I18nText.RoverHavoc,
+                name=self.tr("Rover: Havoc"),
+                weeklyChallenge=weekly[I18nText.StatueOfTheCrownless],
+                tacetSuppression=[field[I18nText.TacetFieldDimForest]],
+                forgeryChallenge=[forgery[I18nText.GardenOfSalvation], forgery[I18nText.FlamingRemnants]],
+                bossChallenge=None,
+                gather=self.tr("Pecok Flower"),
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=True,
+                element=ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png"),
+                pid=I18nText.Rover,
+            ),
+            QRover(
+                id=I18nText.RoverSpectro,
+                name=self.tr("Rover: Spectro"),
+                weeklyChallenge=weekly[I18nText.ChaoticJuncture],
+                tacetSuppression=[field[I18nText.TacetFieldRiccioliIslands], field[I18nText.TacetFieldFagaceaePeninsula]],
+                forgeryChallenge=[forgery[I18nText.GardenOfSalvation], forgery[I18nText.FlamingRemnants]],
+                bossChallenge=None,
+                gather=self.tr("Pecok Flower"),
+                tacetDiscordNest=[],
+                nightmarePurification=[],
+                enable=True,
+                element=ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png"),
+                pid=I18nText.Rover,
+            ),
             QResonator(
                 id=I18nText.Verina,
                 name=self.tr("Verina"),
@@ -2012,10 +2045,18 @@ class DailyWidget(MyScrollArea):
         self.focusResonatorNodes["Not selected"] = self.focusResonatorComboBox.addItem(self.tr("Not selected"), userData=None)
         iam = Resonator.id_avatar_mappings()
         self.resonatorsById = {item.id: item for item in self.resonatorList}
+        roverAvatarIndex = -1
         for item in self.resonatorList:
+            if not item.enable:
+                continue
             avatar = None
-            if avatars := iam.get(item.avatarId or item.id):
-                avatar = ResourceIcon.qicon("Common/Image/IconRoleHead150", avatars[0])
+            if isinstance(item, QRover) and (avatars := iam.get(item.pid)):
+                if roverAvatarIndex < 0:
+                    roverAvatarIndex = random.randrange(len(avatars))
+                avatar = ResourceIcon.qicon("Common/Image/IconRoleHead150", avatars[roverAvatarIndex])
+            else:
+                if avatars := iam.get(item.id):
+                    avatar = ResourceIcon.qicon("Common/Image/IconRoleHead150", avatars[0])
             mi = self.focusResonatorComboBox.addItem(item.name, userData=item.id, icons=avatar)
             self.focusResonatorNodes[item.id] = mi
 
@@ -2480,20 +2521,16 @@ class DailyWidget(MyScrollArea):
                 self.simulationChallengeComboBox.findData(I18nText.ResonancePotion))
 
     def __updateFocusResonatorInfo(self, resonator_id: str | None):
-        resonator = self.resonatorsById.get(resonator_id)
-        if resonator and resonator.enable:
-            def names(challenges):
-                return ", ".join(item.name if item.enable else self.tr("{} (manual)").format(item.name)
-                                 for item in challenges)
-
-            self.focusWeeklyChallenge.setText(resonator.weeklyChallenge.enemy)
-            self.focusTacetSuppression.setText(names(resonator.tacetSuppression))
-            self.focusForgeryChallenge.setText(names(resonator.forgeryChallenge))
-            self.focusBossChallenge.setText(
-                resonator.bossChallenge.name if resonator.bossChallenge else resonator.ascensionMaterial)
-            self.focusGather.setText(self.tr("Gather: {}").format(resonator.gather) if resonator.gather else "")
-            self.focusTacetDiscordNest.setText(names(resonator.tacetDiscordNest))
-            self.focusNightmarePurification.setText(names(resonator.nightmarePurification))
+        for resonator in self.resonatorList:
+            if resonator.id != resonator_id:
+                continue
+            self.focusWeeklyChallenge.setText(resonator.weeklyChallenge.enemy if resonator.weeklyChallenge else "")
+            self.focusTacetSuppression.setText(", ".join(x.name for x in resonator.tacetSuppression) if resonator.tacetSuppression else "")
+            self.focusForgeryChallenge.setText(", ".join(x.name for x in resonator.forgeryChallenge) if resonator.forgeryChallenge else "")
+            self.focusBossChallenge.setText(resonator.bossChallenge.name if resonator.bossChallenge else "")
+            # self.focusGather.setText(self.tr("Gather: {}").format(resonator.gather) if resonator.gather else "")
+            self.focusTacetDiscordNest.setText(resonator.tacetDiscordNest[0].region if resonator.tacetDiscordNest else "")
+            self.focusNightmarePurification.setText(", ".join(x.name for x in resonator.nightmarePurification) if resonator.nightmarePurification else "")
             return
 
         self.focusWeeklyChallenge.clear()

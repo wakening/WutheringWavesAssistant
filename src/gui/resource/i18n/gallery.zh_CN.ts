@@ -9,7 +9,7 @@
         <translation>基础设置</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="396"/>
+        <location filename="../../view/home_interface.py" line="397"/>
         <source>Livestream Redeem Codes:</source>
         <translation>前瞻直播兑换码:</translation>
     </message>
@@ -265,28 +265,28 @@
 <context>
     <name>BottomWidget</name>
     <message>
-        <location filename="../../view/home_interface.py" line="498"/>
+        <location filename="../../view/home_interface.py" line="503"/>
         <source>Run</source>
         <translation>运行</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="567"/>
+        <location filename="../../view/home_interface.py" line="572"/>
         <source>Validate: </source>
         <translation>Validate: </translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="625"/>
-        <location filename="../../view/home_interface.py" line="628"/>
+        <location filename="../../view/home_interface.py" line="630"/>
+        <location filename="../../view/home_interface.py" line="633"/>
         <source>&lt;b&gt;&lt;font color=&quot;red&quot;&gt;{msg}&lt;/font&gt;&lt;/b&gt;</source>
         <translation>&lt;b&gt;&lt;font color=&quot;red&quot;&gt;{msg}&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="626"/>
+        <location filename="../../view/home_interface.py" line="631"/>
         <source>Today: Skill Materials Double Drop</source>
         <translation>今日：双倍养成材料</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="629"/>
+        <location filename="../../view/home_interface.py" line="634"/>
         <source>Today: Echo Materials Double Drop</source>
         <translation>今日：双倍声骸材料</translation>
     </message>
@@ -294,22 +294,22 @@
 <context>
     <name>ContentWidget</name>
     <message>
-        <location filename="../../view/home_interface.py" line="445"/>
+        <location filename="../../view/home_interface.py" line="450"/>
         <source>Daily</source>
         <translation>日常</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="446"/>
+        <location filename="../../view/home_interface.py" line="451"/>
         <source>Echo</source>
         <translation>声骸</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="447"/>
+        <location filename="../../view/home_interface.py" line="452"/>
         <source>Explore</source>
         <translation>探索</translation>
     </message>
     <message>
-        <location filename="../../view/home_interface.py" line="448"/>
+        <location filename="../../view/home_interface.py" line="453"/>
         <source>Events</source>
         <translation>活动</translation>
     </message>
@@ -410,7 +410,7 @@
 <context>
     <name>DailyTask</name>
     <message>
-        <location filename="../../view/home/daily.py" line="155"/>
+        <location filename="../../view/home/daily.py" line="162"/>
         <source>Task: </source>
         <translation>任务: </translation>
     </message>
@@ -418,1137 +418,1107 @@
 <context>
     <name>DailyWidget</name>
     <message>
-        <location filename="../../view/home/daily.py" line="184"/>
+        <location filename="../../view/home/daily.py" line="191"/>
         <source>Waveplates:</source>
         <translation>体力:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="185"/>
+        <location filename="../../view/home/daily.py" line="192"/>
         <source>Nest:</source>
         <translation>聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="186"/>
+        <location filename="../../view/home/daily.py" line="193"/>
         <source>Claim Rewards:</source>
         <translation>领取奖励:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="197"/>
+        <location filename="../../view/home/daily.py" line="204"/>
         <source>Reset</source>
         <translation>重置</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="198"/>
+        <location filename="../../view/home/daily.py" line="205"/>
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1891"/>
+        <location filename="../../view/home/daily.py" line="1851"/>
+        <source>Rover: Spectro</source>
+        <translation>漂泊者·衍射</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1837"/>
+        <source>Rover: Havoc</source>
+        <translation>漂泊者·湮灭</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1823"/>
+        <source>Rover: Aero</source>
+        <translation>漂泊者·气动</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1809"/>
+        <source>Rover: Electro</source>
+        <translation>漂泊者·导电</translation>
+    </message>
+    <message>
+        <location filename="../../view/home/daily.py" line="1903"/>
         <source>Weekly Challenge:</source>
         <translation>周本:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1895"/>
-        <location filename="../../view/home/daily.py" line="1906"/>
-        <location filename="../../view/home/daily.py" line="1923"/>
+        <location filename="../../view/home/daily.py" line="1907"/>
+        <location filename="../../view/home/daily.py" line="1918"/>
         <location filename="../../view/home/daily.py" line="1935"/>
-        <location filename="../../view/home/daily.py" line="1953"/>
-        <location filename="../../view/home/daily.py" line="1962"/>
-        <location filename="../../view/home/daily.py" line="1984"/>
-        <location filename="../../view/home/daily.py" line="2031"/>
-        <location filename="../../view/home/daily.py" line="2033"/>
+        <location filename="../../view/home/daily.py" line="1947"/>
+        <location filename="../../view/home/daily.py" line="1965"/>
+        <location filename="../../view/home/daily.py" line="1974"/>
+        <location filename="../../view/home/daily.py" line="1996"/>
+        <location filename="../../view/home/daily.py" line="2043"/>
+        <location filename="../../view/home/daily.py" line="2045"/>
         <source>Not selected</source>
         <translation>不选择</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1901"/>
+        <location filename="../../view/home/daily.py" line="1913"/>
         <source>Echo Materials:</source>
         <translation>声骸材料:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1903"/>
+        <location filename="../../view/home/daily.py" line="1915"/>
         <source>Tacet Suppression</source>
         <translation>无音清剿</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1919"/>
+        <location filename="../../view/home/daily.py" line="1931"/>
         <source>EXP Materials:</source>
         <translation>经验材料:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1921"/>
+        <location filename="../../view/home/daily.py" line="1933"/>
         <source>Simulation Challenge</source>
         <translation>模拟领域</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1944"/>
+        <location filename="../../view/home/daily.py" line="1956"/>
         <source>{name} - {weapon}</source>
         <translation>{name} - {weapon}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1981"/>
+        <location filename="../../view/home/daily.py" line="1993"/>
         <source>Nightmare Nest:</source>
         <translation>梦魇聚落:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1966"/>
-        <location filename="../../view/home/daily.py" line="1989"/>
+        <location filename="../../view/home/daily.py" line="1978"/>
+        <location filename="../../view/home/daily.py" line="2001"/>
         <source>Select all</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="187"/>
+        <location filename="../../view/home/daily.py" line="194"/>
         <source>Additional:</source>
         <translation>附加选项:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="209"/>
+        <location filename="../../view/home/daily.py" line="216"/>
         <source>Mengzhou</source>
         <translation>梦州</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="210"/>
+        <location filename="../../view/home/daily.py" line="217"/>
         <source>Lahai-Roi</source>
         <translation>拉海洛</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="211"/>
+        <location filename="../../view/home/daily.py" line="218"/>
         <source>Rinascita</source>
         <translation>黎那汐塔</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="212"/>
+        <location filename="../../view/home/daily.py" line="219"/>
         <source>The Black Shores</source>
         <translation>黑海岸</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="215"/>
+        <location filename="../../view/home/daily.py" line="222"/>
         <source>Jinzhou</source>
         <translation>今州</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="216"/>
+        <location filename="../../view/home/daily.py" line="223"/>
         <source>Sword</source>
         <translation>迅刀</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="217"/>
+        <location filename="../../view/home/daily.py" line="224"/>
         <source>Rectifier</source>
         <translation>音感仪</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="218"/>
+        <location filename="../../view/home/daily.py" line="225"/>
         <source>Broadblade</source>
         <translation>长刃</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="219"/>
+        <location filename="../../view/home/daily.py" line="226"/>
         <source>Gauntlets</source>
         <translation>臂铠</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="224"/>
+        <location filename="../../view/home/daily.py" line="231"/>
         <source>Pistols</source>
         <translation>佩枪</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="227"/>
+        <location filename="../../view/home/daily.py" line="234"/>
         <source>Ordinance of the Inevitable</source>
         <translation>定序诸理之律</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="228"/>
-        <location filename="../../view/home/daily.py" line="1149"/>
-        <location filename="../../view/home/daily.py" line="1162"/>
+        <location filename="../../view/home/daily.py" line="235"/>
         <source>Suhsin the Inevitable</source>
         <translation>天演溯心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="232"/>
+        <location filename="../../view/home/daily.py" line="239"/>
         <source>Remnant of the Wheel</source>
         <translation>演轮残蜕</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="237"/>
+        <location filename="../../view/home/daily.py" line="244"/>
         <source>Court of Shackled Souls</source>
         <translation>失坠困咎之庭</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="238"/>
-        <location filename="../../view/home/daily.py" line="1201"/>
-        <location filename="../../view/home/daily.py" line="1214"/>
+        <location filename="../../view/home/daily.py" line="245"/>
         <source>Thousand-Puppet Pavilion</source>
         <translation>千傀重楼</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="242"/>
+        <location filename="../../view/home/daily.py" line="249"/>
         <source>Skyward Glazed Heart</source>
         <translation>天衢琉璃之心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="247"/>
+        <location filename="../../view/home/daily.py" line="254"/>
         <source>Seed of Illusory Origin</source>
         <translation>虚妄诞生之种</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="248"/>
-        <location filename="../../view/home/daily.py" line="1253"/>
-        <location filename="../../view/home/daily.py" line="1291"/>
+        <location filename="../../view/home/daily.py" line="255"/>
+        <location filename="../../view/home/daily.py" line="1301"/>
         <source>Denia</source>
         <translation>达妮娅</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="252"/>
+        <location filename="../../view/home/daily.py" line="259"/>
         <source>We Who Question</source>
         <translation>质问的我们</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="257"/>
+        <location filename="../../view/home/daily.py" line="264"/>
         <source>Gate of the Lost Star</source>
         <translation>星海迷途之扉</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="258"/>
-        <location filename="../../view/home/daily.py" line="1136"/>
-        <location filename="../../view/home/daily.py" line="1279"/>
+        <location filename="../../view/home/daily.py" line="265"/>
         <source>Sigillum</source>
         <translation>辛吉勒姆</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="262"/>
+        <location filename="../../view/home/daily.py" line="269"/>
         <source>Gold in Memory</source>
         <translation>忆中沉金</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="267"/>
+        <location filename="../../view/home/daily.py" line="274"/>
         <source>Cindernite Apocalypse</source>
         <translation>烬夜天启之章</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="268"/>
-        <location filename="../../view/home/daily.py" line="1357"/>
+        <location filename="../../view/home/daily.py" line="275"/>
         <source>Threnodian: Leviathan</source>
         <translation>鸣式·利维亚坦</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="272"/>
+        <location filename="../../view/home/daily.py" line="279"/>
         <source>Curse of the Abyss</source>
         <translation>深洋的咒诅</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="277"/>
+        <location filename="../../view/home/daily.py" line="284"/>
         <source>The Wheel of Broken Fate</source>
         <translation>命途断章之轮</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="278"/>
+        <location filename="../../view/home/daily.py" line="285"/>
         <source>Fleurdelys</source>
         <translation>芙露德莉丝</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="282"/>
+        <location filename="../../view/home/daily.py" line="289"/>
         <source>When Irises Bloom</source>
         <translation>鸢尾盛开之日</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="287"/>
+        <location filename="../../view/home/daily.py" line="294"/>
         <source>Beyond the Crimson Curtain</source>
         <translation>彼世猩红之幕</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="288"/>
+        <location filename="../../view/home/daily.py" line="295"/>
         <source>Hecate</source>
         <translation>赫卡忒</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="292"/>
+        <location filename="../../view/home/daily.py" line="299"/>
         <source>The Netherworld&apos;s Stare</source>
         <translation>冥扉的欢觑</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="297"/>
+        <location filename="../../view/home/daily.py" line="304"/>
         <source>The Fated Confrontation</source>
         <translation>时序命定之争</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="298"/>
+        <location filename="../../view/home/daily.py" line="305"/>
         <source>Jué</source>
         <translation>角</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="302"/>
+        <location filename="../../view/home/daily.py" line="309"/>
         <source>Sentinel&apos;s Dagger</source>
         <translation>岁时之角刃</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="307"/>
+        <location filename="../../view/home/daily.py" line="314"/>
         <source>Statue of the Crownless</source>
         <translation>无冠巨像之心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="308"/>
+        <location filename="../../view/home/daily.py" line="315"/>
         <source>Dreamless</source>
         <translation>无妄者</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="312"/>
+        <location filename="../../view/home/daily.py" line="319"/>
         <source>Dreamless Feather</source>
         <translation>无妄之羽</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="317"/>
+        <location filename="../../view/home/daily.py" line="324"/>
         <source>Chaotic Juncture</source>
         <translation>无序边境之火</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="318"/>
+        <location filename="../../view/home/daily.py" line="325"/>
         <source>Scar</source>
         <translation>伤痕</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="322"/>
+        <location filename="../../view/home/daily.py" line="329"/>
         <source>Unending Destruction</source>
         <translation>不息坏灭</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="327"/>
+        <location filename="../../view/home/daily.py" line="334"/>
         <source>Bell of Archaic Chants</source>
         <translation>昔日咏叹之钟</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="328"/>
+        <location filename="../../view/home/daily.py" line="335"/>
         <source>Bell-Borne Geochelone</source>
         <translation>鸣钟之龟</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="332"/>
+        <location filename="../../view/home/daily.py" line="339"/>
         <source>Monument Bell</source>
         <translation>碑趺古钟</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="341"/>
+        <location filename="../../view/home/daily.py" line="348"/>
         <source>Resonance Potion</source>
         <translation>共鸣促剂</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="342"/>
+        <location filename="../../view/home/daily.py" line="349"/>
         <source>Resonator Experience</source>
         <translation>共鸣者经验</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="348"/>
+        <location filename="../../view/home/daily.py" line="355"/>
         <source>Energy Core</source>
         <translation>能源核心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="349"/>
+        <location filename="../../view/home/daily.py" line="356"/>
         <source>Weapon EXP</source>
         <translation>武器经验</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="355"/>
+        <location filename="../../view/home/daily.py" line="362"/>
         <source>Shell Credit</source>
         <translation>贝币</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="366"/>
-        <location filename="../../view/home/daily.py" line="1151"/>
-        <location filename="../../view/home/daily.py" line="1216"/>
-        <location filename="../../view/home/daily.py" line="1255"/>
+        <location filename="../../view/home/daily.py" line="373"/>
         <source>Wingfall Chasm</source>
         <translation>陨翼云渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="369"/>
-        <location filename="../../view/home/daily.py" line="414"/>
+        <location filename="../../view/home/daily.py" line="376"/>
+        <location filename="../../view/home/daily.py" line="421"/>
         <source>Polarizer</source>
         <translation>偏振体</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="375"/>
-        <location filename="../../view/home/daily.py" line="1164"/>
-        <location filename="../../view/home/daily.py" line="1203"/>
+        <location filename="../../view/home/daily.py" line="382"/>
         <source>Silent Chasm</source>
         <translation>静灭云渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="378"/>
-        <location filename="../../view/home/daily.py" line="423"/>
+        <location filename="../../view/home/daily.py" line="385"/>
+        <location filename="../../view/home/daily.py" line="430"/>
         <source>String</source>
         <translation>弦线</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="384"/>
+        <location filename="../../view/home/daily.py" line="391"/>
         <source>Split Chasm</source>
         <translation>裂斩云渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="387"/>
-        <location filename="../../view/home/daily.py" line="432"/>
+        <location filename="../../view/home/daily.py" line="394"/>
+        <location filename="../../view/home/daily.py" line="439"/>
         <source>Carved Crystal</source>
         <translation>切削晶块</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="393"/>
-        <location filename="../../view/home/daily.py" line="1281"/>
+        <location filename="../../view/home/daily.py" line="400"/>
         <source>Eroded Chasm</source>
         <translation>碎蚀云渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="396"/>
-        <location filename="../../view/home/daily.py" line="441"/>
+        <location filename="../../view/home/daily.py" line="403"/>
+        <location filename="../../view/home/daily.py" line="448"/>
         <source>Waveworn Shard</source>
         <translation>海蚀碎晶</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="402"/>
-        <location filename="../../view/home/daily.py" line="1138"/>
+        <location filename="../../view/home/daily.py" line="409"/>
         <source>Ashen Chasm</source>
         <translation>沉熄云渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="405"/>
-        <location filename="../../view/home/daily.py" line="450"/>
+        <location filename="../../view/home/daily.py" line="412"/>
+        <location filename="../../view/home/daily.py" line="457"/>
         <source>Combustor</source>
         <translation>聚燃体</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="411"/>
-        <location filename="../../view/home/daily.py" line="1151"/>
-        <location filename="../../view/home/daily.py" line="1216"/>
-        <location filename="../../view/home/daily.py" line="1255"/>
+        <location filename="../../view/home/daily.py" line="418"/>
         <source>Fallen Sanctum</source>
         <translation>荒萋旧殿</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="420"/>
-        <location filename="../../view/home/daily.py" line="1164"/>
-        <location filename="../../view/home/daily.py" line="1203"/>
+        <location filename="../../view/home/daily.py" line="427"/>
         <source>Lesson in Sunset</source>
         <translation>残照终课</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="429"/>
+        <location filename="../../view/home/daily.py" line="436"/>
         <source>Stricken Sanctum</source>
         <translation>灾逆旧殿</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="438"/>
-        <location filename="../../view/home/daily.py" line="1281"/>
+        <location filename="../../view/home/daily.py" line="445"/>
         <source>Lesson in Void</source>
         <translation>虚诞终课</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="447"/>
-        <location filename="../../view/home/daily.py" line="1138"/>
+        <location filename="../../view/home/daily.py" line="454"/>
         <source>Lesson in Embers</source>
         <translation>余烬终课</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="456"/>
-        <location filename="../../view/home/daily.py" line="1359"/>
+        <location filename="../../view/home/daily.py" line="463"/>
         <source>Garden of Salvation</source>
         <translation>赦罪庭园</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="459"/>
-        <location filename="../../view/home/daily.py" line="504"/>
+        <location filename="../../view/home/daily.py" line="466"/>
+        <location filename="../../view/home/daily.py" line="511"/>
         <source>Metallic Drip</source>
         <translation>金属液滴</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="465"/>
+        <location filename="../../view/home/daily.py" line="472"/>
         <source>Abyss of Initiation</source>
         <translation>浸礼海渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="468"/>
-        <location filename="../../view/home/daily.py" line="513"/>
+        <location filename="../../view/home/daily.py" line="475"/>
+        <location filename="../../view/home/daily.py" line="520"/>
         <source>Helix</source>
         <translation>涡流</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="474"/>
+        <location filename="../../view/home/daily.py" line="481"/>
         <source>Garden of Adoration</source>
         <translation>赞颂庭园</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="477"/>
-        <location filename="../../view/home/daily.py" line="522"/>
+        <location filename="../../view/home/daily.py" line="484"/>
+        <location filename="../../view/home/daily.py" line="529"/>
         <source>Waveworn Residue</source>
         <translation>海蚀嵌合体</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="483"/>
+        <location filename="../../view/home/daily.py" line="490"/>
         <source>Abyss of Sacrifice</source>
         <translation>祝祭海渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="486"/>
-        <location filename="../../view/home/daily.py" line="531"/>
+        <location filename="../../view/home/daily.py" line="493"/>
+        <location filename="../../view/home/daily.py" line="538"/>
         <source>Cadence</source>
         <translation>声律</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="492"/>
+        <location filename="../../view/home/daily.py" line="499"/>
         <source>Abyss of Confession</source>
         <translation>告解海渊</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="495"/>
-        <location filename="../../view/home/daily.py" line="540"/>
+        <location filename="../../view/home/daily.py" line="502"/>
+        <location filename="../../view/home/daily.py" line="547"/>
         <source>Phlogiston</source>
         <translation>晶化燃素</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="501"/>
-        <location filename="../../view/home/daily.py" line="1359"/>
+        <location filename="../../view/home/daily.py" line="508"/>
         <source>Flaming Remnants</source>
         <translation>熔毁废都</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="510"/>
+        <location filename="../../view/home/daily.py" line="517"/>
         <source>Misty Forest</source>
         <translation>旋雾之森</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="519"/>
+        <location filename="../../view/home/daily.py" line="526"/>
         <source>Eroded Ruins</source>
         <translation>侵蚀废都</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="528"/>
+        <location filename="../../view/home/daily.py" line="535"/>
         <source>Moonlit Groves</source>
         <translation>流月之森</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="537"/>
+        <location filename="../../view/home/daily.py" line="544"/>
         <source>Marigold Woods</source>
         <translation>欲燃之森</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="550"/>
-        <location filename="../../view/home/daily.py" line="1152"/>
+        <location filename="../../view/home/daily.py" line="557"/>
         <source>Calamity Effigy</source>
         <translation>天傀劫煞</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="554"/>
+        <location filename="../../view/home/daily.py" line="561"/>
         <source>Forged Empyrean&apos;s Sigh</source>
         <translation>赝仙的嗟叹</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="559"/>
-        <location filename="../../view/home/daily.py" line="1165"/>
-        <location filename="../../view/home/daily.py" line="1204"/>
-        <location filename="../../view/home/daily.py" line="1217"/>
+        <location filename="../../view/home/daily.py" line="566"/>
         <source>Myriad Snare: Rustfire Chassis</source>
         <translation>万囮牢·朽躯</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="563"/>
+        <location filename="../../view/home/daily.py" line="570"/>
         <source>Solidarity&apos;s Loneflame</source>
         <translation>孤焰酬义</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="568"/>
+        <location filename="../../view/home/daily.py" line="575"/>
         <source>Nightmare: Adam Smasher</source>
         <translation>梦魇亚当·重锤</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="572"/>
+        <location filename="../../view/home/daily.py" line="579"/>
         <source>Nightmare Flashdrive</source>
         <translation>梦魇烬枢</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="577"/>
-        <location filename="../../view/home/daily.py" line="1256"/>
-        <location filename="../../view/home/daily.py" line="1282"/>
+        <location filename="../../view/home/daily.py" line="584"/>
         <source>Nameless Explorer</source>
         <translation>无铭探索者</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="581"/>
+        <location filename="../../view/home/daily.py" line="588"/>
         <source>Our Choice</source>
         <translation>我们的选择</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="586"/>
-        <location filename="../../view/home/daily.py" line="1139"/>
+        <location filename="../../view/home/daily.py" line="593"/>
         <source>Hyvatia</source>
         <translation>海维夏</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="590"/>
+        <location filename="../../view/home/daily.py" line="597"/>
         <source>Suncoveter&apos;s Reach</source>
         <translation>觊日者的指尖</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="595"/>
+        <location filename="../../view/home/daily.py" line="602"/>
         <source>Reactor Husk</source>
         <translation>炉芯机骸</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="599"/>
+        <location filename="../../view/home/daily.py" line="606"/>
         <source>Burning Judgment</source>
         <translation>不熄的裁决</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="604"/>
+        <location filename="../../view/home/daily.py" line="611"/>
         <source>Lady of the Sea</source>
         <translation>海之女</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="608"/>
+        <location filename="../../view/home/daily.py" line="615"/>
         <source>Abyssal Husk</source>
         <translation>深海余蚀</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="613"/>
+        <location filename="../../view/home/daily.py" line="620"/>
         <source>The False Sovereign</source>
         <translation>伪作的神王</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="617"/>
+        <location filename="../../view/home/daily.py" line="624"/>
         <source>Blighted Crown of Puppet King</source>
         <translation>群儡的秽冕</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="622"/>
-        <location filename="../../view/home/daily.py" line="1360"/>
+        <location filename="../../view/home/daily.py" line="629"/>
         <source>Fenrico</source>
         <translation>芬莱克</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="626"/>
+        <location filename="../../view/home/daily.py" line="633"/>
         <source>Truth in Lies</source>
         <translation>箴言与谎言</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="631"/>
+        <location filename="../../view/home/daily.py" line="638"/>
         <source>Lioness of Glory</source>
         <translation>荣耀狮像</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="635"/>
+        <location filename="../../view/home/daily.py" line="642"/>
         <source>Unfading Glory</source>
         <translation>不朽荣耀</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="640"/>
+        <location filename="../../view/home/daily.py" line="647"/>
         <source>Dragon of Dirge</source>
         <translation>叹息古龙</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="644"/>
+        <location filename="../../view/home/daily.py" line="651"/>
         <source>Blazing Bone</source>
         <translation>焚磷厄骨</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="649"/>
+        <location filename="../../view/home/daily.py" line="656"/>
         <source>Lorelei</source>
         <translation>罗蕾莱</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="653"/>
+        <location filename="../../view/home/daily.py" line="660"/>
         <source>Cleansing Conch</source>
         <translation>涤罪音螺</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="658"/>
+        <location filename="../../view/home/daily.py" line="665"/>
         <source>Sentry Construct</source>
         <translation>异构武装</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="662"/>
+        <location filename="../../view/home/daily.py" line="669"/>
         <source>Platinum Core</source>
         <translation>白金机心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="667"/>
+        <location filename="../../view/home/daily.py" line="674"/>
         <source>Fallacy of No Return</source>
         <translation>无归的谬误</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="671"/>
+        <location filename="../../view/home/daily.py" line="678"/>
         <source>Topological Confinement</source>
         <translation>幽囚拓扑</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="676"/>
+        <location filename="../../view/home/daily.py" line="683"/>
         <source>Crownless</source>
         <translation>无冠者</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="680"/>
+        <location filename="../../view/home/daily.py" line="687"/>
         <source>Strife Tacet Core</source>
         <translation>纷争声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="712"/>
+        <location filename="../../view/home/daily.py" line="719"/>
         <source>Feilian Beringal</source>
         <translation>飞廉之猩</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="689"/>
+        <location filename="../../view/home/daily.py" line="696"/>
         <source>Hidden Thunder Tacet Core</source>
         <translation>隐雷声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="685"/>
+        <location filename="../../view/home/daily.py" line="692"/>
         <source>Tempest Mephis</source>
         <translation>朔雷之鳞</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="698"/>
+        <location filename="../../view/home/daily.py" line="705"/>
         <source>Thundering Tacet Core</source>
         <translation>霍闪声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="694"/>
+        <location filename="../../view/home/daily.py" line="701"/>
         <source>Thundering Mephis</source>
         <translation>云闪之鳞</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="707"/>
+        <location filename="../../view/home/daily.py" line="714"/>
         <source>Rage Tacet Core</source>
         <translation>怒号声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="721"/>
+        <location filename="../../view/home/daily.py" line="728"/>
         <source>Mourning Aix</source>
         <translation>哀声鸷</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="716"/>
+        <location filename="../../view/home/daily.py" line="723"/>
         <source>Roaring Rock Fist</source>
         <translation>呼啸岩拳</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="748"/>
+        <location filename="../../view/home/daily.py" line="755"/>
         <source>Mech Abomination</source>
         <translation>聚械机偶</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="725"/>
+        <location filename="../../view/home/daily.py" line="732"/>
         <source>Elegy Tacet Core</source>
         <translation>哀歌声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="730"/>
+        <location filename="../../view/home/daily.py" line="737"/>
         <source>Impermanence Heron</source>
         <translation>无常凶鹭</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="734"/>
+        <location filename="../../view/home/daily.py" line="741"/>
         <source>Gold-Dissolving Feather</source>
         <translation>销金之翎</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="703"/>
+        <location filename="../../view/home/daily.py" line="710"/>
         <source>Inferno Rider</source>
         <translation>燎照之骑</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="743"/>
+        <location filename="../../view/home/daily.py" line="750"/>
         <source>Sound-Keeping Tacet Core</source>
         <translation>留音声核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="739"/>
+        <location filename="../../view/home/daily.py" line="746"/>
         <source>Lampylumen Myriad</source>
         <translation>辉萤军势</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="752"/>
+        <location filename="../../view/home/daily.py" line="759"/>
         <source>Group Abomination Tacet Core</source>
         <translation>群孽异核</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="761"/>
-        <location filename="../../view/home/daily.py" line="1137"/>
-        <location filename="../../view/home/daily.py" line="1150"/>
-        <location filename="../../view/home/daily.py" line="1163"/>
+        <location filename="../../view/home/daily.py" line="768"/>
         <source>Heart of Stillness</source>
         <comment>Tacet Field</comment>
         <translation>沉心域无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="772"/>
-        <location filename="../../view/home/daily.py" line="1150"/>
-        <location filename="../../view/home/daily.py" line="1163"/>
+        <location filename="../../view/home/daily.py" line="779"/>
         <source>Heart of Flames</source>
         <comment>Tacet Field</comment>
         <translation>烬心域无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="783"/>
-        <location filename="../../view/home/daily.py" line="1202"/>
-        <location filename="../../view/home/daily.py" line="1215"/>
+        <location filename="../../view/home/daily.py" line="790"/>
         <source>Western Fang Peaks</source>
         <comment>Tacet Field</comment>
         <translation>方擎西峰无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="794"/>
-        <location filename="../../view/home/daily.py" line="1202"/>
-        <location filename="../../view/home/daily.py" line="1215"/>
+        <location filename="../../view/home/daily.py" line="801"/>
         <source>Eastern Xuan Peaks</source>
         <comment>Tacet Field</comment>
         <translation>玄幽东岳无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="805"/>
-        <location filename="../../view/home/daily.py" line="1254"/>
+        <location filename="../../view/home/daily.py" line="812"/>
         <source>Solisia Landing</source>
         <comment>Tacet Field</comment>
         <translation>落日堤屿无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="816"/>
-        <location filename="../../view/home/daily.py" line="1280"/>
+        <location filename="../../view/home/daily.py" line="823"/>
         <source>Frostlands Transit Port</source>
         <comment>Tacet Field</comment>
         <translation>冰原运输港无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="827"/>
+        <location filename="../../view/home/daily.py" line="834"/>
         <source>Mount Gjallar</source>
         <comment>Tacet Field</comment>
         <translation>加拉尔冠阶无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="838"/>
+        <location filename="../../view/home/daily.py" line="845"/>
         <source>Mawburrow Desert</source>
         <comment>Tacet Field</comment>
         <translation>隐喙深腹无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="849"/>
+        <location filename="../../view/home/daily.py" line="856"/>
         <source>Stagnant Run</source>
         <comment>Tacet Field</comment>
         <translation>陷足流川无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="860"/>
-        <location filename="../../view/home/daily.py" line="1358"/>
+        <location filename="../../view/home/daily.py" line="867"/>
         <source>Mournfell Canyon</source>
         <comment>Tacet Field</comment>
         <translation>哀恸谷无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="871"/>
+        <location filename="../../view/home/daily.py" line="878"/>
         <source>Beohr Waters</source>
         <comment>Tacet Field</comment>
         <translation>贝奥海域无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="882"/>
+        <location filename="../../view/home/daily.py" line="889"/>
         <source>Riccioli Islands</source>
         <comment>Tacet Field</comment>
         <translation>黎乔利群岛无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="893"/>
+        <location filename="../../view/home/daily.py" line="900"/>
         <source>Fagaceae Peninsula</source>
         <comment>Tacet Field</comment>
         <translation>槲生半岛无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="904"/>
+        <location filename="../../view/home/daily.py" line="911"/>
         <source>Penitent&apos;s End</source>
         <comment>Tacet Field</comment>
         <translation>悲叹墓岛无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="915"/>
+        <location filename="../../view/home/daily.py" line="922"/>
         <source>Central Plains</source>
         <comment>Tacet Field</comment>
         <translation>中曲台地无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="926"/>
+        <location filename="../../view/home/daily.py" line="933"/>
         <source>Desorock Highland I</source>
         <comment>Tacet Field</comment>
         <translation>荒石高地无音区Ⅰ</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="937"/>
+        <location filename="../../view/home/daily.py" line="944"/>
         <source>Tiger&apos;s Maw</source>
         <comment>Tacet Field</comment>
         <translation>虎口山脉无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="948"/>
+        <location filename="../../view/home/daily.py" line="955"/>
         <source>Whining Aix&apos;s Mire</source>
         <comment>Tacet Field</comment>
         <translation>怨鸟泽无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="959"/>
+        <location filename="../../view/home/daily.py" line="966"/>
         <source>Port City of Guixu</source>
         <comment>Tacet Field</comment>
         <translation>归墟港市无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="970"/>
+        <location filename="../../view/home/daily.py" line="977"/>
         <source>Desorock Highland II</source>
         <comment>Tacet Field</comment>
         <translation>荒石高地无音区Ⅱ</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="981"/>
+        <location filename="../../view/home/daily.py" line="988"/>
         <source>Dim Forest</source>
         <comment>Tacet Field</comment>
         <translation>无光之森无音区</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1004"/>
-        <location filename="../../view/home/daily.py" line="1141"/>
-        <location filename="../../view/home/daily.py" line="1154"/>
-        <location filename="../../view/home/daily.py" line="1167"/>
+        <location filename="../../view/home/daily.py" line="1011"/>
         <source>Simulacrum Nexus</source>
         <comment>Tacet Discord Nest</comment>
         <translation>梦枢天罗残象聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1019"/>
-        <location filename="../../view/home/daily.py" line="1207"/>
-        <location filename="../../view/home/daily.py" line="1219"/>
+        <location filename="../../view/home/daily.py" line="1026"/>
         <source>Southern Yuan Hills</source>
         <comment>Tacet Discord Nest</comment>
         <translation>落渊南丘残象聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1047"/>
+        <location filename="../../view/home/daily.py" line="1054"/>
         <source>Starblind Crashsite</source>
         <comment>Tacet Discord Nest</comment>
         <translation>盲望之塌残象聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1055"/>
-        <location filename="../../view/home/daily.py" line="1258"/>
-        <location filename="../../view/home/daily.py" line="1284"/>
+        <location filename="../../view/home/daily.py" line="1062"/>
         <source>Rebirth Uplands</source>
         <comment>Tacet Discord Nest</comment>
         <translation>复生丘原残象聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1063"/>
-        <location filename="../../view/home/daily.py" line="1258"/>
-        <location filename="../../view/home/daily.py" line="1284"/>
+        <location filename="../../view/home/daily.py" line="1070"/>
         <source>Stagnant Run</source>
         <comment>Tacet Discord Nest</comment>
         <translation>陷足流川残象聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1075"/>
+        <location filename="../../view/home/daily.py" line="1082"/>
         <source>Honami City Nightmare Nest</source>
         <comment>Nightmare Nest</comment>
         <translation>穂波市梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1081"/>
+        <location filename="../../view/home/daily.py" line="1088"/>
         <source>Three Heroes&apos; Crest: Nightmare Nest</source>
         <comment>Nightmare Nest</comment>
         <translation>三王峰梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1087"/>
+        <location filename="../../view/home/daily.py" line="1094"/>
         <source>Tideline Verge Nightmare Nest</source>
         <comment>Nightmare Nest</comment>
         <translation>潮痕岩滩梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1093"/>
+        <location filename="../../view/home/daily.py" line="1100"/>
         <source>The Wastelands Nightmare Nest</source>
         <comment>Nightmare Nest</comment>
         <translation>受蚀地梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1099"/>
+        <location filename="../../view/home/daily.py" line="1106"/>
         <source>Fallen Grave Nightmare Nest</source>
         <comment>Nightmare Nest</comment>
         <translation>千殁沉岛梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1109"/>
+        <location filename="../../view/home/daily.py" line="1137"/>
         <source>Anna</source>
         <translation>安娜</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1122"/>
+        <location filename="../../view/home/daily.py" line="1125"/>
         <source>Lucielle</source>
         <translation>露希尔</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1135"/>
+        <location filename="../../view/home/daily.py" line="1149"/>
         <source>Lily</source>
         <translation>莉莉</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1140"/>
+        <location filename="../../view/home/daily.py" line="1154"/>
         <source>Reverie Lily</source>
         <translation>绮梦百合</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1148"/>
+        <location filename="../../view/home/daily.py" line="1161"/>
         <source>Suoming</source>
         <translation>锁暝</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1153"/>
+        <location filename="../../view/home/daily.py" line="1166"/>
         <source>Miasmic Branch</source>
         <translation>瘴痕残株</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1161"/>
+        <location filename="../../view/home/daily.py" line="1173"/>
         <source>Hsin</source>
         <translation>心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1166"/>
+        <location filename="../../view/home/daily.py" line="1178"/>
         <source>Bloom of Hearkening</source>
         <translation>倾念华</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1174"/>
+        <location filename="../../view/home/daily.py" line="1185"/>
         <source>Jingran</source>
         <translation>景燃</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1187"/>
+        <location filename="../../view/home/daily.py" line="1197"/>
         <source>Qingxiao</source>
         <translation>清宵</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1200"/>
+        <location filename="../../view/home/daily.py" line="1209"/>
         <source>Suisui</source>
         <translation>穗穗</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1205"/>
+        <location filename="../../view/home/daily.py" line="1214"/>
         <source>Flowborne Dream</source>
         <translation>游霞惊梦</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1213"/>
+        <location filename="../../view/home/daily.py" line="1221"/>
         <source>Yangyang: Xuanling</source>
         <translation>秧秧·玄翎</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1218"/>
+        <location filename="../../view/home/daily.py" line="1190"/>
+        <location filename="../../view/home/daily.py" line="1226"/>
         <source>Cloudperch Seed</source>
         <translation>栖云翼</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1226"/>
+        <location filename="../../view/home/daily.py" line="1233"/>
         <source>Rebecca</source>
         <translation>丽贝卡</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1239"/>
+        <location filename="../../view/home/daily.py" line="1249"/>
         <source>Lucy</source>
         <translation>露西</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1252"/>
+        <location filename="../../view/home/daily.py" line="1265"/>
         <source>Hiyuki</source>
         <translation>绯雪</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1257"/>
+        <location filename="../../view/home/daily.py" line="1270"/>
         <source>Redbell</source>
         <translation>赤铃兰</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1265"/>
+        <location filename="../../view/home/daily.py" line="1277"/>
         <source>Lucilla</source>
         <translation>洛瑟菈</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1278"/>
+        <location filename="../../view/home/daily.py" line="1289"/>
         <source>Sigrika</source>
         <translation>西格莉卡</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1283"/>
+        <location filename="../../view/home/daily.py" line="1294"/>
         <source>Arithmetic Shell</source>
         <translation>螺算石母</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1304"/>
+        <location filename="../../view/home/daily.py" line="1317"/>
         <source>Mornye</source>
         <translation>莫宁</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1317"/>
+        <location filename="../../view/home/daily.py" line="1329"/>
         <source>Lynae</source>
         <translation>琳奈</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1330"/>
+        <location filename="../../view/home/daily.py" line="1341"/>
         <source>Buling</source>
         <translation>卜灵</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1343"/>
+        <location filename="../../view/home/daily.py" line="1353"/>
         <source>Chisa</source>
         <translation>千咲</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1356"/>
+        <location filename="../../view/home/daily.py" line="1365"/>
         <source>Qiuyuan</source>
         <translation>仇远</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1361"/>
+        <location filename="../../view/home/daily.py" line="1370"/>
+        <location filename="../../view/home/daily.py" line="1730"/>
+        <location filename="../../view/home/daily.py" line="1790"/>
+        <location filename="../../view/home/daily.py" line="1894"/>
         <source>Wintry Bell</source>
         <translation>傲寒钟</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1364"/>
         <source>Tideline Verge</source>
         <comment>Nightmare Nest</comment>
-        <translation>潮痕岩滩梦魇聚落</translation>
+        <translation type="vanished">潮痕岩滩梦魇聚落</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1369"/>
+        <location filename="../../view/home/daily.py" line="1377"/>
         <source>Galbrena</source>
         <translation>嘉贝莉娜</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1382"/>
+        <location filename="../../view/home/daily.py" line="1389"/>
         <source>Luuk Herssen</source>
         <translation>陆·赫斯</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1395"/>
+        <location filename="../../view/home/daily.py" line="1401"/>
         <source>Aemeath</source>
         <translation>爱弥斯</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1408"/>
+        <location filename="../../view/home/daily.py" line="1413"/>
         <source>Augusta</source>
         <translation>奥古斯塔</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1421"/>
+        <location filename="../../view/home/daily.py" line="1425"/>
         <source>Iuno</source>
         <translation>尤诺</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1434"/>
+        <location filename="../../view/home/daily.py" line="1437"/>
         <source>Lupa</source>
         <translation>露帕</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1447"/>
+        <location filename="../../view/home/daily.py" line="1449"/>
         <source>Phoebe</source>
         <translation>菲比</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1460"/>
+        <location filename="../../view/home/daily.py" line="1461"/>
         <source>Brant</source>
         <translation>布兰特</translation>
     </message>
@@ -1558,182 +1528,181 @@
         <translation>弗洛洛</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1486"/>
+        <location filename="../../view/home/daily.py" line="1485"/>
         <source>Cartethyia</source>
         <translation>卡提希娅</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1499"/>
+        <location filename="../../view/home/daily.py" line="1497"/>
         <source>Zanni</source>
         <translation>赞妮</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1512"/>
+        <location filename="../../view/home/daily.py" line="1509"/>
         <source>Ciaccona</source>
         <translation>夏空</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1525"/>
+        <location filename="../../view/home/daily.py" line="1521"/>
         <source>Cantarella</source>
         <translation>坎特蕾拉</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1538"/>
+        <location filename="../../view/home/daily.py" line="1533"/>
         <source>Roccia</source>
         <translation>洛可可</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1551"/>
+        <location filename="../../view/home/daily.py" line="1545"/>
         <source>Carlotta</source>
         <translation>珂莱塔</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1564"/>
+        <location filename="../../view/home/daily.py" line="1557"/>
         <source>Youhu</source>
         <translation>釉瑚</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1577"/>
+        <location filename="../../view/home/daily.py" line="1569"/>
         <source>Lumi</source>
         <translation>灯灯</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1590"/>
+        <location filename="../../view/home/daily.py" line="1581"/>
         <source>Camellya</source>
         <translation>椿</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1603"/>
+        <location filename="../../view/home/daily.py" line="1593"/>
         <source>Shorekeeper</source>
         <translation>守岸人</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1616"/>
+        <location filename="../../view/home/daily.py" line="1605"/>
         <source>Zhezhi</source>
         <translation>折枝</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1629"/>
+        <location filename="../../view/home/daily.py" line="1617"/>
         <source>Changli</source>
         <translation>长离</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1642"/>
+        <location filename="../../view/home/daily.py" line="1629"/>
         <source>Xiangli Yao</source>
         <translation>相里要</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1655"/>
+        <location filename="../../view/home/daily.py" line="1641"/>
         <source>Jinhsi</source>
         <translation>今汐</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1668"/>
+        <location filename="../../view/home/daily.py" line="1653"/>
         <source>Jianxin</source>
         <translation>鉴心</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1681"/>
+        <location filename="../../view/home/daily.py" line="1665"/>
         <source>Calcharo</source>
         <translation>卡卡罗</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1694"/>
+        <location filename="../../view/home/daily.py" line="1677"/>
         <source>Yinlin</source>
         <translation>吟霖</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1707"/>
+        <location filename="../../view/home/daily.py" line="1689"/>
         <source>Yuanwu</source>
         <translation>渊武</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1720"/>
+        <location filename="../../view/home/daily.py" line="1701"/>
         <source>Lingyang</source>
         <translation>凌阳</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1733"/>
+        <location filename="../../view/home/daily.py" line="1713"/>
         <source>Mortefi</source>
         <translation>莫特斐</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1746"/>
+        <location filename="../../view/home/daily.py" line="1725"/>
         <source>Aalto</source>
         <translation>秋水</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1759"/>
+        <location filename="../../view/home/daily.py" line="1737"/>
         <source>Jiyan</source>
         <translation>忌炎</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1772"/>
+        <location filename="../../view/home/daily.py" line="1749"/>
         <source>Danjin</source>
         <translation>丹瑾</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1785"/>
+        <location filename="../../view/home/daily.py" line="1761"/>
         <source>Taoqi</source>
         <translation>桃祈</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1798"/>
+        <location filename="../../view/home/daily.py" line="1773"/>
         <source>Encore</source>
         <translation>安可</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1811"/>
+        <location filename="../../view/home/daily.py" line="1785"/>
         <source>Sanhua</source>
         <translation>散华</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1824"/>
+        <location filename="../../view/home/daily.py" line="1797"/>
         <source>Baizhi</source>
         <translation>白芷</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1837"/>
         <source>Rover</source>
-        <translation>漂泊者</translation>
+        <translation type="vanished">漂泊者</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1850"/>
+        <location filename="../../view/home/daily.py" line="1865"/>
         <source>Verina</source>
         <translation>维里奈</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1863"/>
+        <location filename="../../view/home/daily.py" line="1877"/>
         <source>Chixia</source>
         <translation>炽霞</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1876"/>
+        <location filename="../../view/home/daily.py" line="1889"/>
         <source>Yangyang</source>
         <translation>秧秧</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1893"/>
+        <location filename="../../view/home/daily.py" line="1905"/>
         <source>Weekly Challenge</source>
         <translation>战歌重奏</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1898"/>
+        <location filename="../../view/home/daily.py" line="1910"/>
         <source>{name} - {enemy}</source>
         <translation>{name} - {enemy}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1927"/>
+        <location filename="../../view/home/daily.py" line="1939"/>
         <source>{name} - {desc}</source>
         <translation>{name} - {desc}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1930"/>
+        <location filename="../../view/home/daily.py" line="1942"/>
         <source>Weapon and Skill Materials:</source>
         <translation>武器及技能材料:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1932"/>
+        <location filename="../../view/home/daily.py" line="1944"/>
         <source>Forgery Challenge</source>
         <translation>凝素领域</translation>
     </message>
@@ -1742,22 +1711,22 @@
         <translation type="vanished">{name} - {weapon} - {region}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1949"/>
+        <location filename="../../view/home/daily.py" line="1961"/>
         <source>Ascension Materials:</source>
         <translation>突破材料:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1951"/>
+        <location filename="../../view/home/daily.py" line="1963"/>
         <source>Boss Challenge</source>
         <translation>讨伐强敌</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1956"/>
+        <location filename="../../view/home/daily.py" line="1968"/>
         <source>{name} - {reward}</source>
         <translation>{name} - {reward}</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1959"/>
+        <location filename="../../view/home/daily.py" line="1971"/>
         <source>Tacet Discord Nest:</source>
         <translation>残象聚落:</translation>
     </message>
@@ -1778,53 +1747,53 @@
         <translation type="vanished">拉海洛</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1995"/>
+        <location filename="../../view/home/daily.py" line="2007"/>
         <source>Activity:</source>
         <translation>活跃行迹:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1997"/>
+        <location filename="../../view/home/daily.py" line="2009"/>
         <source>Daily / Weekly Activity, Phantasma Dreamland</source>
         <translation>日活、周活、幻梦游园</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="1999"/>
+        <location filename="../../view/home/daily.py" line="2011"/>
         <source>Mail:</source>
         <translation>邮件:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2001"/>
-        <location filename="../../view/home/daily.py" line="2005"/>
+        <location filename="../../view/home/daily.py" line="2013"/>
+        <location filename="../../view/home/daily.py" line="2017"/>
         <source>Auto</source>
         <translation>自动</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2003"/>
+        <location filename="../../view/home/daily.py" line="2015"/>
         <source>Pioneer Podcast:</source>
         <translation>先约电台:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2007"/>
+        <location filename="../../view/home/daily.py" line="2019"/>
         <source>Start Game</source>
         <translation>运行前 启动游戏</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2009"/>
+        <location filename="../../view/home/daily.py" line="2021"/>
         <source>The game path can be adjusted in the settings</source>
         <translation>游戏路径可在设置里调整</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2011"/>
+        <location filename="../../view/home/daily.py" line="2023"/>
         <source>Mute Game</source>
         <translation>运行时 关闭游戏声音</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2013"/>
+        <location filename="../../view/home/daily.py" line="2025"/>
         <source>Mute the game when the task start. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound.</source>
         <translation>运行任务时将游戏静音。Win+Ctrl+V 打开系统音量合成器，点击游戏图标可恢复声音。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2017"/>
+        <location filename="../../view/home/daily.py" line="2029"/>
         <source>Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound.</source>
         <translation>任务结束后恢复游戏声音。Win+Ctrl+V 打开系统音量合成器，点击游戏图标可恢复声音。</translation>
     </message>
@@ -1833,7 +1802,7 @@
         <translation type="vanished">运行任务时将游戏静音。Win+Ctrl+V 打开系统音量合成器，找到游戏图标，点击即可恢复声音。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2015"/>
+        <location filename="../../view/home/daily.py" line="2027"/>
         <source>Unmute Game</source>
         <translation>结束后 打开游戏声音</translation>
     </message>
@@ -1842,177 +1811,226 @@
         <translation type="vanished">任务结束后恢复游戏声音</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2029"/>
+        <location filename="../../view/home/daily.py" line="2041"/>
         <source>Resonator: </source>
         <translation>培养目标: </translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2363"/>
+        <location filename="../../view/home/daily.py" line="2384"/>
         <source>Reset to defaults?</source>
         <translation>重置为默认？</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2364"/>
+        <location filename="../../view/home/daily.py" line="2385"/>
         <source>This will reset all settings to their defaults.</source>
         <translation>这将把所有设置重置为默认值。</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2506"/>
+        <location filename="../../view/home/daily.py" line="2556"/>
         <source>About:</source>
         <translation>关于:</translation>
     </message>
     <message>
-        <location filename="../../view/home/daily.py" line="2507"/>
+        <location filename="../../view/home/daily.py" line="2557"/>
         <source>If you encounter any issues, please report them in our group chat. Before using this feature, we recommend disabling mods and similar modifications to avoid interfering with recognition.</source>
         <translation>有问题及时在群里反馈。使用前建议关闭Mod等，避免影响识别。</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1202"/>
         <source>Blade Blossom</source>
         <translation>白刃繁</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1242"/>
+        <location filename="../../view/home/daily.py" line="1258"/>
         <source>Past Reveries</source>
         <translation>往昔幻梦</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1282"/>
         <source>Forget-Me-Not</source>
         <translation>勿忘我</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1306"/>
         <source>Dream of Stars</source>
         <translation>星之梦</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1322"/>
         <source>Gemini Spore</source>
         <translation>双子蕈星</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1334"/>
         <source>Rimewisp</source>
         <translation>霜信花</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1346"/>
+        <location filename="../../view/home/daily.py" line="1742"/>
+        <location filename="../../view/home/daily.py" line="1778"/>
+        <location filename="../../view/home/daily.py" line="1814"/>
+        <location filename="../../view/home/daily.py" line="1828"/>
+        <location filename="../../view/home/daily.py" line="1842"/>
+        <location filename="../../view/home/daily.py" line="1856"/>
         <source>Pecok Flower</source>
         <translation>金阳凤</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1358"/>
         <source>Summer Flower</source>
         <translation>长夏花</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1382"/>
         <source>Stone Rose</source>
         <translation>石蔷薇</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1394"/>
         <source>Edelschnee</source>
         <translation>雪抚绒</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1406"/>
         <source>Moss Amber</source>
         <translation>时苔茧</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1418"/>
         <source>Luminous Calendula</source>
         <translation>辉光金盏</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1430"/>
         <source>Sliverglow Bloom</source>
         <translation>见月花</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1442"/>
         <source>Bloodleaf Viburnum</source>
         <translation>血叶荚蒾</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1454"/>
+        <location filename="../../view/home/daily.py" line="1538"/>
         <source>Firecracker Jewelweed</source>
         <translation>礼花蒴</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1466"/>
+        <location filename="../../view/home/daily.py" line="1514"/>
         <source>Golden Fleece</source>
         <translation>“金羊毛”</translation>
     </message>
     <message>
-        <source>"Afterlife"</source>
+        <location filename="../../view/home/daily.py" line="1478"/>
+        <source>&quot;Afterlife&quot;</source>
         <translation>“来生”</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1490"/>
         <source>Bamboo Iris</source>
         <translation>扁竹花</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1502"/>
+        <location filename="../../view/home/daily.py" line="1550"/>
         <source>Sword Acorus</source>
         <translation>剑菖蒲</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1526"/>
         <source>Seaside Cendrelis</source>
         <translation>海浮棘</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1562"/>
+        <location filename="../../view/home/daily.py" line="1634"/>
         <source>Violet Coral</source>
         <translation>紫珊瑚</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1574"/>
+        <location filename="../../view/home/daily.py" line="1694"/>
         <source>Terraspawn Fungus</source>
         <translation>地涌莲</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1586"/>
+        <location filename="../../view/home/daily.py" line="1598"/>
         <source>Nova</source>
         <translation>暂星</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1610"/>
+        <location filename="../../view/home/daily.py" line="1658"/>
+        <location filename="../../view/home/daily.py" line="1802"/>
         <source>Lanternberry</source>
         <translation>灯笼果</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1622"/>
         <source>Pavo Plum</source>
         <translation>雀翎果</translation>
     </message>
     <message>
-        <source>Loong's Pearl</source>
+        <location filename="../../view/home/daily.py" line="1646"/>
+        <source>Loong&apos;s Pearl</source>
         <translation>龙吐珠</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1670"/>
+        <location filename="../../view/home/daily.py" line="1766"/>
         <source>Iris</source>
         <translation>鸢尾花</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1682"/>
+        <location filename="../../view/home/daily.py" line="1706"/>
+        <location filename="../../view/home/daily.py" line="1718"/>
         <source>Coriolus</source>
         <translation>云芝</translation>
     </message>
     <message>
+        <location filename="../../view/home/daily.py" line="1754"/>
+        <location filename="../../view/home/daily.py" line="1870"/>
+        <location filename="../../view/home/daily.py" line="1882"/>
         <source>Belle Poppy</source>
         <translation>妙弋花</translation>
     </message>
     <message>
         <source>Mysterious Code</source>
-        <translation>神秘密码</translation>
+        <translation type="vanished">神秘密码</translation>
     </message>
     <message>
         <source>Spectro</source>
-        <translation>衍射</translation>
+        <translation type="vanished">衍射</translation>
     </message>
     <message>
         <source>Havoc</source>
-        <translation>湮灭</translation>
+        <translation type="vanished">湮灭</translation>
     </message>
     <message>
         <source>Aero</source>
-        <translation>气动</translation>
+        <translation type="vanished">气动</translation>
     </message>
     <message>
         <source>Electro</source>
-        <translation>导电</translation>
+        <translation type="vanished">导电</translation>
     </message>
     <message>
         <source>Spectro / Havoc / Aero</source>
-        <translation>衍射 / 湮灭 / 气动</translation>
+        <translation type="vanished">衍射 / 湮灭 / 气动</translation>
     </message>
     <message>
         <source>{} (manual)</source>
-        <translation>{}（手动）</translation>
+        <translation type="vanished">{}（手动）</translation>
     </message>
     <message>
         <source>Gather: {}</source>
-        <translation>采集：{}</translation>
+        <translation type="vanished">采集：{}</translation>
     </message>
 </context>
 <context>
