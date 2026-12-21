@@ -139,7 +139,6 @@ jobs:
               "Qt6QuickControls2Material.dll"
               "Qt6Quick3D.dll"
               "Qt6QuickControls2Fusion.dll"
-              "linguist.exe"
               "Qt6QuickControls2Universal.dll"
               "Qt6QmlModels.dll"
               "designer.exe"
@@ -148,9 +147,6 @@ jobs:
               "Qt6WebEngineQuick.dll"
               "Qt6PdfQuick.dll"
               "uic.exe"
-              "lupdate.exe"
-              "lrelease.exe"
-              "lconvert.exe"
           
               "QtWebEngineCore.pyd"
               "QtQuick.pyd"
