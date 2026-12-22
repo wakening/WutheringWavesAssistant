@@ -2149,12 +2149,12 @@ class Enemy:
             localized_name=I18nTr.l10n(I18nText.EnemySatoris),
             register=[EnemyGroup.WeeklyChallenge],
             menu=I18nText.WeeklyChallenge,
-            dungeon_name=I18nText.EnemySatoris,
+            dungeon_name=I18nText.AnchorThatDefinesTheEra,
             auto_respawn=False,
             battle_text=[I18nText.DefeatTheEnemies],
             stop_text=[],
             routes=[],
-            absorb=AbsorbMode.OD,
+            absorb=AbsorbMode.Move,
         ),
     )
 

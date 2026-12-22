@@ -73,6 +73,76 @@ class Dungeon:
 class DungeonForgeryChallenge:
     # ------- ForgeryChallenge -------
 
+    MidnightReminiscence = ForgeryChallengeMeta(
+        id=I18nText.MidnightReminiscence,
+        localized_name=I18nTr.l10n(I18nText.MidnightReminiscence),
+        menu=I18nText.ForgeryChallenge,
+        register=[Dungeon.ForgeryChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[I18nText.Polarizer],
+        camera_reset=False,
+        weapon=I18nText.Sword,
+    )
+
+    MidnightTempest = ForgeryChallengeMeta(
+        id=I18nText.MidnightTempest,
+        localized_name=I18nTr.l10n(I18nText.MidnightTempest),
+        menu=I18nText.ForgeryChallenge,
+        register=[Dungeon.ForgeryChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[I18nText.Polarizer],
+        camera_reset=False,
+        weapon=I18nText.Rectifier,
+    )
+
+    MidnightPlume = ForgeryChallengeMeta(
+        id=I18nText.MidnightPlume,
+        localized_name=I18nTr.l10n(I18nText.MidnightPlume),
+        menu=I18nText.ForgeryChallenge,
+        register=[Dungeon.ForgeryChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[I18nText.Polarizer],
+        camera_reset=False,
+        weapon=I18nText.Broadblade,
+    )
+
+    MidnightDetonation = ForgeryChallengeMeta(
+        id=I18nText.MidnightDetonation,
+        localized_name=I18nTr.l10n(I18nText.MidnightDetonation),
+        menu=I18nText.ForgeryChallenge,
+        register=[Dungeon.ForgeryChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[I18nText.Polarizer],
+        camera_reset=False,
+        weapon=I18nText.Gauntlets,
+    )
+
+    MidnightMurmur = ForgeryChallengeMeta(
+        id=I18nText.MidnightMurmur,
+        localized_name=I18nTr.l10n(I18nText.MidnightMurmur),
+        menu=I18nText.ForgeryChallenge,
+        register=[Dungeon.ForgeryChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=40,
+        enemy_id=None,
+        rewards=[I18nText.Polarizer],
+        camera_reset=False,
+        weapon=I18nText.Pistols,
+    )
+
     WingfallChasm = ForgeryChallengeMeta(
         id=I18nText.WingfallChasm,
         localized_name=I18nTr.l10n(I18nText.WingfallChasm),
@@ -403,6 +473,32 @@ class DungeonSimulationChallenge:
 class DungeonBossChallenge:
     # ------- BossChallenge -------
 
+    EnemyPolemos = DungeonMeta(
+        id=I18nText.EnemyPolemos,
+        localized_name=I18nTr.l10n(I18nText.EnemyPolemos),
+        menu=I18nText.BossChallenge,
+        register=[Dungeon.BossChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=60,
+        enemy_id=I18nText.EnemyPolemos,
+        rewards=[I18nText.SilentIronHeart],
+        camera_reset=False,
+    )
+
+    EnemyCeto = DungeonMeta(
+        id=I18nText.EnemyCeto,
+        localized_name=I18nTr.l10n(I18nText.EnemyCeto),
+        menu=I18nText.BossChallenge,
+        register=[Dungeon.BossChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=60,
+        enemy_id=I18nText.EnemyCeto,
+        rewards=[I18nText.CagebreakersSlough],
+        camera_reset=False,
+    )
+
     EnemyCalamityEffigy = DungeonMeta(
         id=I18nText.EnemyCalamityEffigy,
         localized_name=I18nTr.l10n(I18nText.EnemyCalamityEffigy),
@@ -706,6 +802,19 @@ class DungeonBossChallenge:
 class DungeonTacetSuppression:
     # ------- TacetSuppression -------
 
+    TacetFieldTheLawlessZone = DungeonMeta(
+        id=I18nText.TacetFieldTheLawlessZone,
+        localized_name=I18nTr.l10n(I18nText.TacetFieldTheLawlessZone),
+        menu=I18nText.TacetSuppression,
+        register=[Dungeon.TacetSuppression],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=60,
+        enemy_id=None,
+        rewards=None,
+        camera_reset=False,
+    )
+
     TacetFieldHeartOfStillness = DungeonMeta(
         id=I18nText.TacetFieldHeartOfStillness,
         localized_name=I18nTr.l10n(I18nText.TacetFieldHeartOfStillness),
@@ -983,6 +1092,19 @@ class DungeonTacetSuppression:
 class DungeonWeeklyChallenge:
     # ------- WeeklyChallenge -------
 
+    AnchorThatDefinesTheEra = DungeonMeta(
+        id=I18nText.AnchorThatDefinesTheEra,
+        localized_name=I18nTr.l10n(I18nText.AnchorThatDefinesTheEra),
+        menu=I18nText.WeeklyChallenge,
+        register=[Dungeon.WeeklyChallenge],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=60,
+        enemy_id=I18nText.EnemySatoris,
+        rewards=[I18nText.ToTomorrow],
+        camera_reset=False,
+    )
+
     OrdinanceOfTheInevitable = DungeonMeta(
         id=I18nText.OrdinanceOfTheInevitable,
         localized_name=I18nTr.l10n(I18nText.OrdinanceOfTheInevitable),
@@ -1129,6 +1251,20 @@ class DungeonWeeklyChallenge:
 
 class DungeonTacetDiscordNest:
     # ------- TacetDiscordNest -------
+
+    DustPlainsTacetDiscordNest = TacetDiscordNestMeta(
+        id=I18nText.DustPlainsTacetDiscordNest,
+        localized_name=I18nTr.l10n(I18nText.DustPlainsTacetDiscordNest),
+        menu=I18nText.TacetDiscordNest,
+        register=[Dungeon.TacetDiscordNest],
+        icon=DungeonIcon.Icon1,
+        region=I18nText.GuidebookNewFederation,
+        waveplate=None,
+        enemy_id=None,
+        rewards=None,
+        camera_reset=False,
+        routes=[Run.forward(2.5)],
+    )
 
     SimulacrumNexusTacetDiscordNest = TacetDiscordNestMeta(
         id=I18nText.SimulacrumNexusTacetDiscordNest,

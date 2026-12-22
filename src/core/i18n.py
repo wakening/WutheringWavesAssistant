@@ -448,6 +448,7 @@ class I18nText:
     CannotPerformThisActionDuringBattle = "CannotPerformThisActionDuringBattle"
     CannotAdjustTheTeamLineupInTheCurrentState = "CannotAdjustTheTeamLineupInTheCurrentState"
     DoubleDropChancesToday = "DoubleDropChancesToday"
+    GuidebookNewFederation = "GuidebookNewFederation"
     GuidebookMengzhou = "GuidebookMengzhou"
     GuidebookLahaiRoi = "GuidebookLahaiRoi"
     GuidebookRinascita = "GuidebookRinascita"
@@ -2259,6 +2260,10 @@ I18N_TEXT = {
         ),
     },
     # 索拉指南内用到的地区
+    I18nText.GuidebookNewFederation: {
+        Language.ZH: RegexStr(r"^新联邦$", raw="新联邦"),
+        Language.EN: RegexStr(flex_ws(r"^New Federation$"), raw="New Federation"),
+    },
     I18nText.GuidebookMengzhou: {
         Language.ZH: RegexStr(r"梦州", raw="梦州", desc="瑝珑·梦州"),
         Language.EN: RegexStr(flex_ws(r"Mengzhou"), raw="Mengzhou", desc="Huanglong: Mengzhou"),

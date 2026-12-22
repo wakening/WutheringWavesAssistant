@@ -108,6 +108,7 @@ class DailyRuntimeConfig:
         self.__init_tacetDiscordNest()
 
     def __init_weeklyChallenge(self):
+        self.anchorThatDefinesTheEra: bool = self._cfg.weeklyChallenge == I18nText.AnchorThatDefinesTheEra
         self.ordinanceOfTheInevitable: bool = self._cfg.weeklyChallenge == I18nText.OrdinanceOfTheInevitable
         self.courtOfShackledSouls: bool = self._cfg.weeklyChallenge == I18nText.CourtOfShackledSouls
         self.seedOfIllusoryOrigin: bool = self._cfg.weeklyChallenge == I18nText.SeedOfIllusoryOrigin
@@ -121,6 +122,7 @@ class DailyRuntimeConfig:
         self.bellOfArchaicChants: bool = self._cfg.weeklyChallenge == I18nText.BellOfArchaicChants
 
     def __init_tacetSuppression(self):
+        self.tacetFieldTheLawlessZone: bool = self._cfg.tacetSuppression == I18nText.TacetFieldTheLawlessZone
         self.tacetFieldHeartOfStillness: bool = self._cfg.tacetSuppression == I18nText.TacetFieldHeartOfStillness
         self.tacetFieldHeartOfFlames: bool = self._cfg.tacetSuppression == I18nText.TacetFieldHeartOfFlames
         self.westernFangPeaksTacetField: bool = self._cfg.tacetSuppression == I18nText.WesternFangPeaksTacetField
@@ -144,6 +146,11 @@ class DailyRuntimeConfig:
         self.tacetFieldDimForest: bool = self._cfg.tacetSuppression == I18nText.TacetFieldDimForest
 
     def __init_forgeryChallenge(self):
+        self.midnightReminiscence: bool = self._cfg.forgeryChallenge == I18nText.MidnightReminiscence
+        self.midnightTempest: bool = self._cfg.forgeryChallenge == I18nText.MidnightTempest
+        self.midnightPlume: bool = self._cfg.forgeryChallenge == I18nText.MidnightPlume
+        self.midnightDetonation: bool = self._cfg.forgeryChallenge == I18nText.MidnightDetonation
+        self.midnightMurmur: bool = self._cfg.forgeryChallenge == I18nText.MidnightMurmur
         self.wingfallChasm: bool = self._cfg.forgeryChallenge == I18nText.WingfallChasm
         self.silentChasm: bool = self._cfg.forgeryChallenge == I18nText.SilentChasm
         self.splitChasm: bool = self._cfg.forgeryChallenge == I18nText.SplitChasm
@@ -171,6 +178,8 @@ class DailyRuntimeConfig:
         self.shellCredit: bool = self._cfg.simulationChallenge == I18nText.ShellCredit
 
     def __init_bossChallenge(self):
+        self.enemyPolemos: bool = self._cfg.bossChallenge == I18nText.EnemyPolemos
+        self.enemyCeto: bool = self._cfg.bossChallenge == I18nText.EnemyCeto
         self.enemyCalamityEffigy: bool = self._cfg.bossChallenge == I18nText.EnemyCalamityEffigy
         self.enemyMyriadSnareRustfireChassis: bool = self._cfg.bossChallenge == I18nText.EnemyMyriadSnareRustfireChassis
         self.enemyNightmareAdamSmasher: bool = self._cfg.bossChallenge == I18nText.EnemyNightmareAdamSmasher
@@ -219,6 +228,8 @@ class DailyRuntimeConfig:
         else:
             nests = []
         _all = "All"
+        self.dustPlainsTacetDiscordNest: bool = any(
+            x in nests for x in [_all, I18nText.NewFederation, I18nText.DustPlainsTacetDiscordNest])
         self.simulacrumNexusTacetDiscordNest: bool = any(
             x in nests for x in [_all, I18nText.Mengzhou, I18nText.SimulacrumNexusTacetDiscordNest])
         self.southernYuanHillsTacetDiscordNest: bool = any(

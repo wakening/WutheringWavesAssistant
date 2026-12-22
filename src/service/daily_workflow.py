@@ -34,6 +34,11 @@ class TaskLocal:
 
     def __init__(self):
         ### ------- Guidebook MaterialCollection ForgeryChallenge -------
+        self.midnightReminiscenceFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MidnightReminiscence, count=6)
+        self.midnightTempestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MidnightTempest, count=6)
+        self.midnightPlumeFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MidnightPlume, count=6)
+        self.midnightDetonationFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MidnightDetonation, count=6)
+        self.midnightMurmurFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.MidnightMurmur, count=6)
         self.wingfallChasmFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.WingfallChasm, count=6)
         self.silentChasmFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SilentChasm, count=6)
         self.splitChasmFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SplitChasm, count=6)
@@ -62,6 +67,8 @@ class TaskLocal:
 
         ### ------- Guidebook MaterialCollection BossChallenge -------
         # 连战掉落的声骸可能挡住领取奖励，增加离开重试次数，减少副本内重新挑战次数
+        self.enemyPolemosFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyPolemos, count=6)
+        self.enemyCetoFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCeto, count=6)
         self.enemyCalamityEffigyFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyCalamityEffigy, count=6)
         self.enemyMyriadSnareRustfireChassisFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyMyriadSnareRustfireChassis, count=6)
         self.enemyNightmareAdamSmasherFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyNightmareAdamSmasher, count=6)
@@ -87,6 +94,7 @@ class TaskLocal:
         self.enemyLampylumenMyriadFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.EnemyLampylumenMyriad, count=6)
 
         ### ------- Guidebook MaterialCollection TacetSuppression -------
+        self.tacetFieldTheLawlessZoneFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldTheLawlessZone)
         self.tacetFieldHeartOfStillnessFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldHeartOfStillness)
         self.tacetFieldHeartOfFlamesFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldHeartOfFlames)
         self.westernFangPeaksTacetFieldFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.WesternFangPeaksTacetField)
@@ -110,6 +118,7 @@ class TaskLocal:
         self.tacetFieldDimForestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.TacetFieldDimForest)
 
         ### ------- Guidebook MaterialCollection WeeklyChallenge -------
+        self.anchorThatDefinesTheEraFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.AnchorThatDefinesTheEra, count=6)
         self.ordinanceOfTheInevitableFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.OrdinanceOfTheInevitable, count=6)
         self.courtOfShackledSoulsFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.CourtOfShackledSouls, count=6)
         self.seedOfIllusoryOriginFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SeedOfIllusoryOrigin, count=6)
@@ -130,6 +139,7 @@ class TaskLocal:
         self.fallenGraveNightmareNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.FallenGraveNightmareNest)
 
         ### ------- Guidebook MaterialCollection TacetDiscordNest -------
+        self.dustPlainsTacetDiscordNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.DustPlainsTacetDiscordNest)
         self.simulacrumNexusTacetDiscordNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SimulacrumNexusTacetDiscordNest)
         self.southernYuanHillsTacetDiscordNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.SouthernYuanHillsTacetDiscordNest)
         self.starblindCrashsiteTacetDiscordNestFSM: LatchTaskFSM = LatchTaskFSM(name=I18nText.StarblindCrashsiteTacetDiscordNest)
@@ -142,6 +152,11 @@ class TaskLocal:
 
         ## ------- Guidebook MaterialCollection -------
         self.forgeryChallengeFSM: TaskFSMGroup = TaskFSMGroup(
+            self.midnightReminiscenceFSM,
+            self.midnightTempestFSM,
+            self.midnightPlumeFSM,
+            self.midnightDetonationFSM,
+            self.midnightMurmurFSM,
             self.wingfallChasmFSM,
             self.silentChasmFSM,
             self.splitChasmFSM,
@@ -171,6 +186,8 @@ class TaskLocal:
             name=I18nText.SimulationChallenge
         )
         self.bossChallengeFSM: TaskFSMGroup = TaskFSMGroup(
+            self.enemyPolemosFSM,
+            self.enemyCetoFSM,
             self.enemyCalamityEffigyFSM,
             self.enemyMyriadSnareRustfireChassisFSM,
             self.enemyNightmareAdamSmasherFSM,
@@ -197,6 +214,7 @@ class TaskLocal:
             name=I18nText.BossChallenge
         )
         self.tacetSuppressionFSM: TaskFSMGroup = TaskFSMGroup(
+            self.tacetFieldTheLawlessZoneFSM,
             self.tacetFieldHeartOfStillnessFSM,
             self.tacetFieldHeartOfFlamesFSM,
             self.westernFangPeaksTacetFieldFSM,
@@ -221,6 +239,7 @@ class TaskLocal:
             name=I18nText.TacetSuppression
         )
         self.weeklyChallengeFSM: TaskFSMGroup = TaskFSMGroup(
+            self.anchorThatDefinesTheEraFSM,
             self.ordinanceOfTheInevitableFSM,
             self.courtOfShackledSoulsFSM,
             self.seedOfIllusoryOriginFSM,
@@ -243,6 +262,7 @@ class TaskLocal:
             name=I18nText.NightmarePurification
         )
         self.tacetDiscordNestFSM: TaskFSMGroup = TaskFSMGroup(
+            self.dustPlainsTacetDiscordNestFSM,
             self.simulacrumNexusTacetDiscordNestFSM,
             self.southernYuanHillsTacetDiscordNestFSM,
             self.starblindCrashsiteTacetDiscordNestFSM,
@@ -3144,6 +3164,12 @@ class DailyWorkflow(AbstractWorkflow):
         ## ------- Guidebook PathOfGrowth -------
 
         ### ------- Guidebook MaterialCollection ForgeryChallenge -------
+        self.local.midnightReminiscenceFSM.set_enabled(cfg.midnightReminiscence)
+        self.local.midnightTempestFSM.set_enabled(cfg.midnightTempest)
+        self.local.midnightPlumeFSM.set_enabled(cfg.midnightPlume)
+        self.local.midnightDetonationFSM.set_enabled(cfg.midnightDetonation)
+        self.local.midnightMurmurFSM.set_enabled(cfg.midnightMurmur)
+        self.local.wingfallChasmFSM.set_enabled(cfg.wingfallChasm)
         self.local.wingfallChasmFSM.set_enabled(cfg.wingfallChasm)
         self.local.silentChasmFSM.set_enabled(cfg.silentChasm)
         self.local.splitChasmFSM.set_enabled(cfg.splitChasm)
@@ -3171,6 +3197,8 @@ class DailyWorkflow(AbstractWorkflow):
         self.local.shellCreditFSM.set_enabled(cfg.shellCredit)
 
         ### ------- Guidebook MaterialCollection BossChallenge -------
+        self.local.enemyPolemosFSM.set_enabled(cfg.enemyPolemos)
+        self.local.enemyCetoFSM.set_enabled(cfg.enemyCeto)
         self.local.enemyCalamityEffigyFSM.set_enabled(cfg.enemyCalamityEffigy)
         self.local.enemyMyriadSnareRustfireChassisFSM.set_enabled(cfg.enemyMyriadSnareRustfireChassis)
         self.local.enemyNightmareAdamSmasherFSM.set_enabled(cfg.enemyNightmareAdamSmasher)
@@ -3196,6 +3224,7 @@ class DailyWorkflow(AbstractWorkflow):
         self.local.enemyLampylumenMyriadFSM.set_enabled(cfg.enemyLampylumenMyriad)
 
         ### ------- Guidebook MaterialCollection TacetSuppression -------
+        self.local.tacetFieldTheLawlessZoneFSM.set_enabled(cfg.tacetFieldTheLawlessZone)
         self.local.tacetFieldHeartOfStillnessFSM.set_enabled(cfg.tacetFieldHeartOfStillness)
         self.local.tacetFieldHeartOfFlamesFSM.set_enabled(cfg.tacetFieldHeartOfFlames)
         self.local.westernFangPeaksTacetFieldFSM.set_enabled(cfg.westernFangPeaksTacetField)
@@ -3219,6 +3248,7 @@ class DailyWorkflow(AbstractWorkflow):
         self.local.tacetFieldDimForestFSM.set_enabled(cfg.tacetFieldDimForest)
 
         ### ------- Guidebook MaterialCollection WeeklyChallenge -------
+        self.local.anchorThatDefinesTheEraFSM.set_enabled(cfg.anchorThatDefinesTheEra)
         self.local.ordinanceOfTheInevitableFSM.set_enabled(cfg.ordinanceOfTheInevitable)
         self.local.courtOfShackledSoulsFSM.set_enabled(cfg.courtOfShackledSouls)
         self.local.seedOfIllusoryOriginFSM.set_enabled(cfg.seedOfIllusoryOrigin)
@@ -3239,6 +3269,7 @@ class DailyWorkflow(AbstractWorkflow):
         self.local.fallenGraveNightmareNestFSM.set_enabled(cfg.fallenGraveNightmareNest)
 
         ### ------- Guidebook MaterialCollection TacetDiscordNest -------
+        self.local.dustPlainsTacetDiscordNestFSM.set_enabled(cfg.dustPlainsTacetDiscordNest)
         self.local.simulacrumNexusTacetDiscordNestFSM.set_enabled(cfg.simulacrumNexusTacetDiscordNest)
         self.local.southernYuanHillsTacetDiscordNestFSM.set_enabled(cfg.southernYuanHillsTacetDiscordNest)
         self.local.starblindCrashsiteTacetDiscordNestFSM.set_enabled(cfg.starblindCrashsiteTacetDiscordNest)
