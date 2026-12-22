@@ -56,3 +56,6 @@ class BossNameEnum(Enum):
     ThousandPuppetPavilion = "千傀重楼"
     CalamityEffigy = "天傀劫煞"
     SuhsinTheInevitable = "天演溯心"
+    Polemos = "波莱莫斯"
+    Ceto = "刻托"
+    Satoris = "沙多里斯"

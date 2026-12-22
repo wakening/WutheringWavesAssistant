@@ -116,6 +116,36 @@ class BossRushWidget(QWidget):
 
         self.enemyList = [
             QEnemy(
+                id=I18nText.EnemySatoris,
+                name=self.tr("Satoris"),
+                iconMonsterHead=[],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
+                version=EnemyVersion.V4_0,
+                desc="",
+                background=False,
+                enable=True,
+            ),
+            QEnemy(
+                id=I18nText.EnemyCeto,
+                name=self.tr("Ceto"),
+                iconMonsterHead=[],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
+                version=EnemyVersion.V4_0,
+                desc="",
+                background=False,
+                enable=True,
+            ),
+            QEnemy(
+                id=I18nText.EnemyPolemos,
+                name=self.tr("Polemos"),
+                iconMonsterHead=[],
+                elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
+                version=EnemyVersion.V4_0,
+                desc="",
+                background=False,
+                enable=False,
+            ),
+            QEnemy(
                 id=I18nText.EnemySuhsinTheInevitable,
                 name=self.tr("Suhsin the Inevitable"),
                 iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34033_1_UI.png")],

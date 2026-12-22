@@ -290,6 +290,7 @@ class DailyWidget(MyScrollArea):
         #------- 通用参数 -------
 
         # 地区
+        self.newFederation = self.tr("New Federation")
         self.mengzhou = self.tr("Mengzhou")
         self.lahaiRoi = self.tr("Lahai-Roi")
         self.rinascita = self.tr("Rinascita")
@@ -307,6 +308,16 @@ class DailyWidget(MyScrollArea):
 
         # 周本
         self.weeklyChallengeList = [
+            QWeeklyChallenge(
+                id=I18nText.AnchorThatDefinesTheEra,
+                name=self.tr("Anchor That Defines the Era"),
+                enemy=self.tr("Satoris"),
+                region=self.newFederation,
+                iconMout=[],
+                iconMonsterHead=[],
+                reward=self.tr("To Tomorrow"),
+                enable=True,
+            ),
             QWeeklyChallenge(
                 id=I18nText.OrdinanceOfTheInevitable,
                 name=self.tr("Ordinance of the Inevitable"),
@@ -446,6 +457,51 @@ class DailyWidget(MyScrollArea):
 
         # 武器、角色升级素材
         self.forgeryChallengeList = [
+            QForgeryChallenge(
+                id=I18nText.MidnightReminiscence,
+                name=self.tr("Midnight Reminiscence"),
+                region=self.newFederation,
+                icons=[],
+                reward=self.tr("Storm-Etched Stone"),
+                weapon=self.sword,
+                enable=False,
+            ),
+            QForgeryChallenge(
+                id=I18nText.MidnightTempest,
+                name=self.tr("Midnight Tempest"),
+                region=self.newFederation,
+                icons=[],
+                reward=self.tr("Blighted Bonewings"),
+                weapon=self.rectifier,
+                enable=False,
+            ),
+            QForgeryChallenge(
+                id=I18nText.MidnightPlume,
+                name=self.tr("Midnight Plume"),
+                region=self.newFederation,
+                icons=[],
+                reward=self.tr("Annihilating Fire"),
+                weapon=self.broadblade,
+                enable=False,
+            ),
+            QForgeryChallenge(
+                id=I18nText.MidnightDetonation,
+                name=self.tr("Midnight Detonation"),
+                region=self.newFederation,
+                icons=[],
+                reward=self.tr("Blade of the Present"),
+                weapon=self.gauntlets,
+                enable=False,
+            ),
+            QForgeryChallenge(
+                id=I18nText.MidnightMurmur,
+                name=self.tr("Midnight Murmur"),
+                region=self.newFederation,
+                icons=[],
+                reward=self.tr("Reverb Shell"),
+                weapon=self.pistols,
+                enable=False,
+            ),
             QForgeryChallenge(
                 id=I18nText.WingfallChasm,
                 name=self.tr("Wingfall Chasm"),
@@ -630,6 +686,24 @@ class DailyWidget(MyScrollArea):
 
         # 共鸣者突破材料
         self.bossChallengeList = [
+            QBossChallenge(
+                id=I18nText.EnemyPolemos,
+                name=self.tr("Polemos"),
+                region=self.newFederation,
+                iconMout=[],
+                iconMonsterHead=[],
+                reward=self.tr("Silent Iron Heart"),
+                enable=False,
+            ),
+            QBossChallenge(
+                id=I18nText.EnemyCeto,
+                name=self.tr("Ceto"),
+                region=self.newFederation,
+                iconMout=[],
+                iconMonsterHead=[],
+                reward=self.tr("Cagebreaker's Slough"),
+                enable=True,
+            ),
             QBossChallenge(
                 id=I18nText.EnemyCalamityEffigy,
                 name=self.tr("Calamity Effigy"),
@@ -841,6 +915,14 @@ class DailyWidget(MyScrollArea):
 
         # 无音区
         self.tacetSuppressionList = [
+            QTacetSuppression(
+                id=I18nText.TacetFieldTheLawlessZone,
+                name=self.tr("Tacet Field: The Lawless Zone"),
+                region=self.newFederation,
+                icons=[],
+                rewards=[I18nText.ThornsOfAmbition, I18nText.VowForTomorrow],
+                enable=True,
+            ),
             QTacetSuppression(
                 id=I18nText.TacetFieldHeartOfStillness,
                 name=self.tr("Heart of Stillness", "Tacet Field"),
@@ -1075,6 +1157,20 @@ class DailyWidget(MyScrollArea):
         ]
 
         # 残象聚落
+        self.tacetDiscordNestNewFederationIcons = [
+        ]
+        self.tacetDiscordNestNewFederation = [
+            QTacetDiscordNest(
+                id=I18nText.DustPlainsTacetDiscordNest,
+                name=self.tr("Dust Plains", "Tacet Discord Nest"),
+                region_id=I18nText.NewFederation,
+                region=self.newFederation,
+                icons=[
+                ],
+                enable=True,
+            ),
+        ]
+
         self.tacetDiscordNestMengzhouIcons = [
             ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriCureA.png"),
             ResourceIcon.qicon("Common/Image/IconElementAttri/T_IconElementAttriXin.png"),
@@ -1193,7 +1289,7 @@ class DailyWidget(MyScrollArea):
         field = {item.id: item for item in self.tacetSuppressionList}
         forgery = {item.id: item for item in self.forgeryChallengeList}
         boss = {item.id: item for item in self.bossChallengeList}
-        nest = {item.id: item for item in self.tacetDiscordNestMengzhou + self.tacetDiscordNestLahaiRoi}
+        nest = {item.id: item for item in self.tacetDiscordNestNewFederation + self.tacetDiscordNestMengzhou + self.tacetDiscordNestLahaiRoi}
         nightmare = {item.id: item for item in self.nightmarePurificationList}
 
         # 培养目标，保持与游戏内一致
@@ -1201,24 +1297,24 @@ class DailyWidget(MyScrollArea):
             QResonator(
                 id=I18nText.Lucielle,
                 name=self.tr("Lucielle"),
-                weeklyChallenge=None,
-                tacetSuppression=[],
-                forgeryChallenge=[],
-                bossChallenge=None,
-                gather='',
-                tacetDiscordNest=[],
+                weeklyChallenge=weekly[I18nText.AnchorThatDefinesTheEra],
+                tacetSuppression=[field[I18nText.TacetFieldTheLawlessZone]],
+                forgeryChallenge=[forgery[I18nText.MidnightMurmur]],
+                bossChallenge=boss[I18nText.EnemyPolemos],
+                gather=self.tr("Lucky Gold"),
+                tacetDiscordNest=[nest[I18nText.DustPlainsTacetDiscordNest]],
                 nightmarePurification=[],
-                enable=False,
+                enable=True,
             ),
             QResonator(
                 id=I18nText.Anna,
                 name=self.tr("Anna"),
-                weeklyChallenge=None,
-                tacetSuppression=[],
-                forgeryChallenge=[],
-                bossChallenge=None,
-                gather='',
-                tacetDiscordNest=[],
+                weeklyChallenge=weekly[I18nText.AnchorThatDefinesTheEra],
+                tacetSuppression=[field[I18nText.TacetFieldTheLawlessZone]],
+                forgeryChallenge=[forgery[I18nText.MidnightTempest]],
+                bossChallenge=boss[I18nText.EnemyCeto],
+                gather=self.tr("Blood and Marrow"),
+                tacetDiscordNest=[nest[I18nText.DustPlainsTacetDiscordNest]],
                 nightmarePurification=[],
                 enable=True,
             ),
@@ -2052,15 +2148,25 @@ class DailyWidget(MyScrollArea):
         self.tacetDiscordNestComboBox.setPlaceholderText(self.tr("Not selected"))
         # self.tacetDiscordNestComboBox.setSearchPlaceholderText(self.tr("Echoes dropped in the same region are the same"))
         self.tacetDiscordNestNodes: dict[str, QModelIndex] = {}
+
         # 根节点
         tacetDiscordNestAllModelIndex = self.tacetDiscordNestComboBox.addItem(self.tr("Select all"), userData="All")
         self.tacetDiscordNestNodes["All"] = tacetDiscordNestAllModelIndex
+
+        # 新联邦节点树
+        tacetDiscordNestNewFederationModelIndex = self.tacetDiscordNestComboBox.addItem([self.newFederation] + self.tacetDiscordNestNewFederationIcons, userData=I18nText.NewFederation, parent=tacetDiscordNestAllModelIndex, displayText=self.newFederation)
+        self.tacetDiscordNestNodes[I18nText.NewFederation] = tacetDiscordNestNewFederationModelIndex
+        for item in self.tacetDiscordNestNewFederation:
+            mi = self.tacetDiscordNestComboBox.addItem(item.name, userData=item.id, parent=tacetDiscordNestNewFederationModelIndex)
+            self.tacetDiscordNestNodes[item.id] = mi
+
         # 梦州节点树
         tacetDiscordNestMengzhouModelIndex = self.tacetDiscordNestComboBox.addItem([self.mengzhou] + self.tacetDiscordNestMengzhouIcons, userData=I18nText.Mengzhou, parent=tacetDiscordNestAllModelIndex, displayText=self.mengzhou)
         self.tacetDiscordNestNodes[I18nText.Mengzhou] = tacetDiscordNestMengzhouModelIndex
         for item in self.tacetDiscordNestMengzhou:
             mi = self.tacetDiscordNestComboBox.addItem(item.name, userData=item.id, parent=tacetDiscordNestMengzhouModelIndex)
             self.tacetDiscordNestNodes[item.id] = mi
+
         # 拉海洛节点树
         tacetDiscordNestLahaiRoiModelIndex = self.tacetDiscordNestComboBox.addItem([self.lahaiRoi] + self.tacetDiscordNestLahaiRoiIcons, userData=I18nText.LahaiRoi, parent=tacetDiscordNestAllModelIndex, displayText=self.lahaiRoi)
         self.tacetDiscordNestNodes[I18nText.LahaiRoi] = tacetDiscordNestLahaiRoiModelIndex
@@ -2565,11 +2671,14 @@ class DailyWidget(MyScrollArea):
                 saved.append(region)
             return ids
 
+        newFederation = _filter(self.tacetDiscordNestNewFederation, I18nText.NewFederation)
         mengzhou = _filter(self.tacetDiscordNestMengzhou, I18nText.Mengzhou)
         lahaiRoi = _filter(self.tacetDiscordNestLahaiRoi, I18nText.LahaiRoi)
-        if all(x in saved for x in [I18nText.Mengzhou, I18nText.LahaiRoi]):
+        if all(x in saved for x in [I18nText.NewFederation, I18nText.Mengzhou, I18nText.LahaiRoi]):
             saved = ["All"]
         else:
+            if I18nText.NewFederation not in saved:
+                saved.extend(newFederation)
             if I18nText.Mengzhou not in saved:
                 saved.extend(mengzhou)
             if I18nText.LahaiRoi not in saved:

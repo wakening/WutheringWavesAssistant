@@ -182,6 +182,8 @@ class SonataEffect(Enum):
     HeartOfSwornVigil = "Heart of Sworn Vigil"  # 衔梦照世之心
     FlashOfElectricReflection = "Flash of Electric Reflection"  # 镜影流电之瞬
     FlowerOfTingedYearning = "Flower of Tinged Yearning"  # 茜染怀想之花
+    ThornsOfAmbition = "Thorns of Ambition"  # 血棘权欲之路
+    VowForTomorrow = "Vow for Tomorrow"  # 心怀明日之誓
 
 
 class AbsorbMode(Enum):
@@ -2041,6 +2043,121 @@ class Enemy:
             absorb=AbsorbMode.Move,
         ),
     )
+
+    Polemos = EnemyMeta(
+        id=I18nText.EnemyPolemos,
+        key=BossNameEnum.Polemos,
+        localized_name=I18nTr.l10n(I18nText.EnemyPolemos),
+        species=EnemySpecies.Special,
+        rank=EnemyRank.OverlordClass,
+        cost=EnemyCost.Cost4,
+        icon=EnemyIcon.Icon1,
+        version=EnemyVersion.V4_0,
+        sonata=[SonataEffect.ThornsOfAmbition, SonataEffect.VowForTomorrow],
+        elements=[EnemyElement.Havoc],
+        prefer_quick=True,
+        boss_meta=BossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemyPolemos),
+            register=[EnemyGroup.EnemyTracing],
+            is_dungeon=False,
+            dungeon_name=None,
+            auto_respawn=False,
+            enter_text=None,
+            battle_text=[I18nText.CombatDefeat],
+            stop_text=[],
+            routes=[],
+            absorb=None,
+            restart=None,
+        ),
+        quick_boss_meta=QuickBossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemyPolemos),
+            register=[EnemyGroup.BossChallenge],
+            menu=I18nText.BossChallenge,
+            dungeon_name=I18nText.EnemyPolemos,
+            auto_respawn=False,
+            battle_text=[I18nText.DefeatTheEnemies],
+            stop_text=[],
+            routes=[],
+            absorb=AbsorbMode.OD,
+        ),
+    )
+
+    Ceto = EnemyMeta(
+        id=I18nText.EnemyCeto,
+        key=BossNameEnum.Ceto,
+        localized_name=I18nTr.l10n(I18nText.EnemyCeto),
+        species=EnemySpecies.Special,
+        rank=EnemyRank.OverlordClass,
+        cost=EnemyCost.Cost4,
+        icon=EnemyIcon.Icon1,
+        version=EnemyVersion.V4_0,
+        sonata=[SonataEffect.ThornsOfAmbition, SonataEffect.VowForTomorrow],
+        elements=[EnemyElement.Spectro],
+        prefer_quick=True,
+        boss_meta=BossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemyCeto),
+            register=[EnemyGroup.EnemyTracing],
+            is_dungeon=False,
+            dungeon_name=None,
+            auto_respawn=False,
+            enter_text=None,
+            battle_text=[I18nText.CombatDefeat],
+            stop_text=[],
+            routes=[],
+            absorb=None,
+            restart=None,
+        ),
+        quick_boss_meta=QuickBossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemyCeto),
+            register=[EnemyGroup.BossChallenge],
+            menu=I18nText.BossChallenge,
+            dungeon_name=I18nText.EnemyCeto,
+            auto_respawn=False,
+            battle_text=[I18nText.DefeatTheEnemies],
+            stop_text=[],
+            routes=[],
+            absorb=AbsorbMode.OD,
+        ),
+    )
+
+    Satoris = EnemyMeta(
+        id=I18nText.EnemySatoris,
+        key=BossNameEnum.Satoris,
+        localized_name=I18nTr.l10n(I18nText.EnemySatoris),
+        species=EnemySpecies.Special,
+        rank=EnemyRank.CalamityClass,
+        cost=EnemyCost.Cost4,
+        icon=EnemyIcon.Icon1,
+        version=EnemyVersion.V4_0,
+        sonata=[SonataEffect.ThornsOfAmbition, SonataEffect.VowForTomorrow],
+        elements=[EnemyElement.Fusion],
+        prefer_quick=True,
+        boss_meta=BossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemySatoris),
+            register=[EnemyGroup.EnemyTracing],
+            is_dungeon=False,
+            dungeon_name=None,
+            auto_respawn=False,
+            enter_text=None,
+            battle_text=[I18nText.CombatDefeat],
+            stop_text=[],
+            routes=[],
+            absorb=None,
+            restart=None,
+        ),
+        quick_boss_meta=QuickBossMeta(
+            localized_name=I18nTr.l10n(I18nText.EnemySatoris),
+            register=[EnemyGroup.WeeklyChallenge],
+            menu=I18nText.WeeklyChallenge,
+            dungeon_name=I18nText.EnemySatoris,
+            auto_respawn=False,
+            battle_text=[I18nText.DefeatTheEnemies],
+            stop_text=[],
+            routes=[],
+            absorb=AbsorbMode.OD,
+        ),
+    )
+
 
     @classmethod
     def from_key(cls, key: str):

@@ -388,6 +388,10 @@ class BasicSettingWidget(QWidget):
             scrollbar.setValue(scrollbar.maximum())
 
     def __updateNotice(self):
+
+        for _ in range(3):
+            self.messageEdit.append(f"过完剧情才解锁的副本暂时都不支持")
+
         deadline = date(2026, 12, 11) + timedelta(days=4)
         today = date.today()
         if today > deadline:

@@ -248,6 +248,9 @@ class I18nText:
     EnemyThousandPuppetPavilion = "EnemyThousandPuppetPavilion"
     EnemyCalamityEffigy = "EnemyCalamityEffigy"
     EnemySuhsinTheInevitable = "EnemySuhsinTheInevitable"
+    EnemySatoris = "EnemySatoris"
+    EnemyCeto = "EnemyCeto"
+    EnemyPolemos = "EnemyPolemos"
 
     EnemyScar = "EnemyScar"
 
@@ -263,6 +266,8 @@ class I18nText:
     LeaveTheTemporalLoop = "LeaveTheTemporalLoop"
 
     # ------- Resonator Ascension Material -------
+    SilentIronHeart = "SilentIronHeart"
+    CagebreakersSlough = "CagebreakersSlough"
     ForgedEmpyreansSigh = "ForgedEmpyreansSigh"
     SolidaritysLoneflame = "SolidaritysLoneflame"
     NightmareFlashdrive = "NightmareFlashdrive"
@@ -288,6 +293,7 @@ class I18nText:
     GroupAbominationTacetCore = "GroupAbominationTacetCore"
 
     # ------- Skill Upgrade Material -------
+    ToTomorrow = "ToTomorrow"
     RemnantOfTheWheel = "RemnantOfTheWheel"
     SkywardGlazedHeart = "SkywardGlazedHeart"
     WeWhoQuestion = "WeWhoQuestion"
@@ -338,6 +344,8 @@ class I18nText:
     HeartOfSwornVigil = "HeartOfSwornVigil"
     FlashOfElectricReflection = "FlashOfElectricReflection"
     FlowerOfTingedYearning = "FlowerOfTingedYearning"
+    ThornsOfAmbition = "ThornsOfAmbition"
+    VowForTomorrow = "VowForTomorrow"
 
     # ------- Login -------
     Bulletin = "Bulletin"
@@ -355,6 +363,7 @@ class I18nText:
     SwitchMap = "SwitchMap"
     RoyaFrostlands = "RoyaFrostlands"
     LahaiRoi = "LahaiRoi"
+    NewFederation = "NewFederation"
     Rinascita = "Rinascita"
     TheBlackShores = "TheBlackShores"
     Huanglong = "Huanglong"
@@ -481,6 +490,11 @@ class I18nText:
     SimulationExit = "SimulationExit"
 
     ### ------- Guidebook MaterialCollection ForgeryChallenge -------
+    MidnightReminiscence = "MidnightReminiscence"
+    MidnightTempest = "MidnightTempest"
+    MidnightPlume = "MidnightPlume"
+    MidnightDetonation = "MidnightDetonation"
+    MidnightMurmur = "MidnightMurmur"
     WingfallChasm = "WingfallChasm"
     SilentChasm = "SilentChasm"
     SplitChasm = "SplitChasm"
@@ -518,6 +532,31 @@ class I18nText:
     WavewornResidue = "WavewornResidue"
     Cadence = "Cadence"
     Phlogiston = "Phlogiston"
+
+    StormEtchedStone = "StormEtchedStone"
+    ShowerEtchedStone = "ShowerEtchedStone"
+    DrizzleEtchedStone = "DrizzleEtchedStone"
+    RainEtchedStone = "RainEtchedStone"
+
+    BlightedBonewings = "BlightedBonewings"
+    EncroachingPlumes = "EncroachingPlumes"
+    TatteredWing = "TatteredWing"
+    QuiveringFeather = "QuiveringFeather"
+
+    AnnihilatingFire = "AnnihilatingFire"
+    ThunderousBlast = "ThunderousBlast"
+    ShellburstHaze = "ShellburstHaze"
+    StilledMuzzleFlash = "StilledMuzzleFlash"
+
+    BladeOfThePresent = "BladeOfThePresent"
+    BygoneBullet = "BygoneBullet"
+    AncientArrow = "AncientArrow"
+    PrimalFang = "PrimalFang"
+
+    ReverbShell = "ReverbShell"
+    RemnantShell = "RemnantShell"
+    AftertuneShell = "AftertuneShell"
+    FracturedShell = "FracturedShell"
 
     BrokenWingPolarizer = "BrokenWingPolarizer"
     MonowingPolarizer = "MonowingPolarizer"
@@ -574,6 +613,7 @@ class I18nText:
     ForgeryExit = "ForgeryExit"
 
     ### ------- Guidebook MaterialCollection TacetSuppression -------
+    TacetFieldTheLawlessZone = "TacetFieldTheLawlessZone"
     TacetFieldHeartOfStillness = "TacetFieldHeartOfStillness"
     TacetFieldHeartOfFlames = "TacetFieldHeartOfFlames"
     WesternFangPeaksTacetField = "WesternFangPeaksTacetField"
@@ -618,6 +658,7 @@ class I18nText:
     LimitedTimeEarlyAccess = "LimitedTimeEarlyAccess"
     ArrivingAtTheDestination = "ArrivingAtTheDestination"
     # 周本关卡名
+    AnchorThatDefinesTheEra = "AnchorThatDefinesTheEra"
     OrdinanceOfTheInevitable = "OrdinanceOfTheInevitable"
     CourtOfShackledSouls = "CourtOfShackledSouls"
     SeedOfIllusoryOrigin = "SeedOfIllusoryOrigin"
@@ -659,7 +700,7 @@ class I18nText:
     ### ------- Guidebook MaterialCollection TacetDiscordNest -------
     TacetDiscordNestTacetDiscordNest = "TacetDiscordNestTacetDiscordNest"
     SonataSetFilter = "SonataSetFilter"
-    # LahaiRoi = "LahaiRoi"
+    DustPlainsTacetDiscordNest = "DustPlainsTacetDiscordNest"
     SimulacrumNexusTacetDiscordNest = "SimulacrumNexusTacetDiscordNest"
     SouthernYuanHillsTacetDiscordNest = "SouthernYuanHillsTacetDiscordNest"
     StarblindCrashsiteTacetDiscordNest = "StarblindCrashsiteTacetDiscordNest"
@@ -804,6 +845,17 @@ class I18nText:
     PickBloomOfHearkening = "PickBloomOfHearkening"
     PickMiasmicBranch = "PickMiasmicBranch"
     PickReverieLily = "PickReverieLily"
+    PickCaltropUrchin = "PickCaltropUrchin"
+    PickTumbleglobe = "PickTumbleglobe"
+    PickTongueBloomstalk = "PickTongueBloomstalk"
+    PickCoralSalt = "PickCoralSalt"
+    PickButterfruit = "PickButterfruit"
+    PickNightwatchGinseng = "PickNightwatchGinseng"
+    PickAbyssalHorror = "PickAbyssalHorror"
+    PickAngelMirage = "PickAngelMirage"
+    PickBloodAndMarrow = "PickBloodAndMarrow"
+    PickLuckyGold = "PickLuckyGold"
+    PickInverseCrystal = "PickInverseCrystal"
     PickSilverBandedLizard = "PickSilverBandedLizard"
     PickAzureLizard = "PickAzureLizard"
     PickGreenPitLizard = "PickGreenPitLizard"
@@ -1402,6 +1454,18 @@ I18N_TEXT = {
         Language.ZH: RegexStr(r"^天演.?心$", raw="天演溯心"),
         Language.EN: RegexStr(flex_ws(r"^Suhsin the Inevitable$"), raw="Suhsin the Inevitable"),
     },
+    I18nText.EnemySatoris: {
+        Language.ZH: RegexStr(r"^沙多里斯$", raw="沙多里斯"),
+        Language.EN: RegexStr(flex_ws(r"^Satoris$"), raw="Satoris"),
+    },
+    I18nText.EnemyCeto: {
+        Language.ZH: RegexStr(r"^刻托$", raw="刻托"),
+        Language.EN: RegexStr(flex_ws(r"^Ceto$"), raw="Ceto"),
+    },
+    I18nText.EnemyPolemos: {
+        Language.ZH: RegexStr(r"^波.?莫斯$", raw="波莱莫斯"),
+        Language.EN: RegexStr(flex_ws(r"^Polemos$"), raw="Polemos"),
+    },
 
     # 战斗文本
     I18nText.CombatDefeat: {
@@ -1463,9 +1527,17 @@ I18N_TEXT = {
     },
 
     # ------- Resonator Ascension Material -------
+    I18nText.SilentIronHeart: {
+        Language.ZH: RegexStr(r"^缄默的铁心$", raw="缄默的铁心"),
+        Language.EN: RegexStr(flex_ws(r"^Silent Iron Heart$"), raw=r"Silent Iron Heart"),
+    },
+    I18nText.CagebreakersSlough: {
+        Language.ZH: RegexStr(r"^挣开牢笼的鳞蜕$", raw="挣开牢笼的鳞蜕"),
+        Language.EN: RegexStr(flex_ws(r"^Cagebreaker.?s Slough$"), raw=r"Cagebreaker's Slough"),
+    },
     I18nText.ForgedEmpyreansSigh: {
         Language.ZH: RegexStr(r"^赝仙的嗟叹$", raw="赝仙的嗟叹"),
-        Language.EN: RegexStr(flex_ws(r"Forged Empyrean.?s Sigh$"), raw=r"Forged Empyrean's Sigh"),
+        Language.EN: RegexStr(flex_ws(r"^Forged Empyrean.?s Sigh$"), raw=r"Forged Empyrean's Sigh"),
     },
     I18nText.SolidaritysLoneflame: {
         Language.ZH: RegexStr(r"^孤焰酬义$", raw="孤焰酬义"),
@@ -1557,6 +1629,10 @@ I18N_TEXT = {
     },
 
     # ------- Skill Upgrade Material -------
+    I18nText.ToTomorrow: {
+        Language.ZH: RegexStr(r"^敬明日$", raw="敬明日"),
+        Language.EN: RegexStr(flex_ws(r"^To Tomorrow$"), raw=r"To Tomorrow"),
+    },
     I18nText.RemnantOfTheWheel: {
         Language.ZH: RegexStr(r"^演轮残蜕$", raw="演轮残蜕"),
         Language.EN: RegexStr(flex_ws(r"^Remnant of the Wheel$"), raw=r"Remnant of the Wheel"),
@@ -1751,6 +1827,14 @@ I18N_TEXT = {
         Language.ZH: RegexStr(r"^茜染怀想之花$", raw="茜染怀想之花"),
         Language.EN: RegexStr(flex_ws(r"^Flower of Tinged Yearning$"), raw="Flower of Tinged Yearning"),
     },
+    I18nText.ThornsOfAmbition: {
+        Language.ZH: RegexStr(r"^血棘权欲之路$", raw="血棘权欲之路"),
+        Language.EN: RegexStr(flex_ws(r"^Thorns of Ambition$"), raw="Thorns of Ambition"),
+    },
+    I18nText.VowForTomorrow: {
+        Language.ZH: RegexStr(r"^心怀明日之誓$", raw="心怀明日之誓"),
+        Language.EN: RegexStr(flex_ws(r"^Vow for Tomorrow$"), raw="Vow for Tomorrow"),
+    },
 
     # ------- Login -------
     I18nText.Bulletin: {
@@ -1833,6 +1917,10 @@ I18N_TEXT = {
     I18nText.LahaiRoi: {
         Language.ZH: RegexStr(r"^拉海洛$", raw="拉海洛"),
         Language.EN: RegexStr(flex_ws(r"^Lahai.*?Roi$"), raw="Lahai-Roi"),
+    },
+    I18nText.NewFederation: {
+        Language.ZH: RegexStr(r"^新联邦$", raw="新联邦"),
+        Language.EN: RegexStr(flex_ws(r"^New Federation$"), raw="New Federation"),
     },
 
     # ------- Notice -------
@@ -2324,6 +2412,26 @@ I18N_TEXT = {
     },
 
     ### ------- Guidebook MaterialCollection ForgeryChallenge -------
+    I18nText.MidnightReminiscence: {
+        Language.ZH: RegexStr(r"^午夜的追忆$", raw="午夜的追忆"),
+        Language.EN: RegexStr(flex_ws(r"^Midnight Reminiscence$"), raw=r"Midnight Reminiscence"),
+    },
+    I18nText.MidnightTempest: {
+        Language.ZH: RegexStr(r"^午夜的暴雨$", raw="午夜的暴雨"),
+        Language.EN: RegexStr(flex_ws(r"^Midnight Tempest$"), raw=r"Midnight Tempest"),
+    },
+    I18nText.MidnightPlume: {
+        Language.ZH: RegexStr(r"^午夜的污羽$", raw="午夜的污羽"),
+        Language.EN: RegexStr(flex_ws(r"^Midnight Plume$"), raw=r"Midnight Plume"),
+    },
+    I18nText.MidnightDetonation: {
+        Language.ZH: RegexStr(r"^午夜的.?[燃然]$", raw="午夜的轰燃"),
+        Language.EN: RegexStr(flex_ws(r"^Midnight Detonation$"), raw=r"Midnight Detonation"),
+    },
+    I18nText.MidnightMurmur: {
+        Language.ZH: RegexStr(r"^午夜的低鸣$", raw="午夜的低鸣"),
+        Language.EN: RegexStr(flex_ws(r"^Midnight Murmur$"), raw=r"Midnight Murmur"),
+    },
     I18nText.WingfallChasm: {
         Language.ZH: RegexStr(r"^.?翼云渊$", raw="陨翼云渊"),
         Language.EN: RegexStr(flex_ws(r"^Wingfall Chasm$"), raw=r"Wingfall Chasm"),
@@ -2468,6 +2576,91 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"Phlogiston$"), raw=r"Phlogiston"),
     },
     # 奖励细分
+    I18nText.StormEtchedStone: {
+        Language.ZH: RegexStr(r"^暴雨蚀岩$", raw="暴雨蚀岩"),
+        Language.EN: RegexStr(flex_ws(r"^Storm-Etched Stone$"), raw=r"Storm-Etched Stone"),
+    },
+    I18nText.ShowerEtchedStone: {
+        Language.ZH: RegexStr(r"^阵雨蚀岩$", raw="阵雨蚀岩"),
+        Language.EN: RegexStr(flex_ws(r"^Shower-Etched Stone$"), raw=r"Shower-Etched Stone"),
+    },
+    I18nText.DrizzleEtchedStone: {
+        Language.ZH: RegexStr(r"^细雨蚀岩$", raw="细雨蚀岩"),
+        Language.EN: RegexStr(flex_ws(r"^Drizzle-Etched Stone$"), raw=r"Drizzle-Etched Stone"),
+    },
+    I18nText.RainEtchedStone: {
+        Language.ZH: RegexStr(r"^雨滴蚀岩$", raw="雨滴蚀岩"),
+        Language.EN: RegexStr(flex_ws(r"^Rain-Etched Stone$"), raw=r"Rain-Etched Stone"),
+    },
+
+    I18nText.BlightedBonewings: {
+        Language.ZH: RegexStr(r"^孽生的骸翼$", raw="孽生的骸翼"),
+        Language.EN: RegexStr(flex_ws(r"^Blighted Bonewings$"), raw=r"Blighted Bonewings"),
+    },
+    I18nText.EncroachingPlumes: {
+        Language.ZH: RegexStr(r"^蔓延的羽簇$", raw="蔓延的羽簇"),
+        Language.EN: RegexStr(flex_ws(r"^Encroaching Plumes$"), raw=r"Encroaching Plumes"),
+    },
+    I18nText.TatteredWing: {
+        Language.ZH: RegexStr(r"^残存的片翼$", raw="残存的片翼"),
+        Language.EN: RegexStr(flex_ws(r"^Tattered Wing$"), raw=r"Tattered Wing"),
+    },
+    I18nText.QuiveringFeather: {
+        Language.ZH: RegexStr(r"^微颤的片羽$", raw="微颤的片羽"),
+        Language.EN: RegexStr(flex_ws(r"^Quivering Feather$"), raw=r"Quivering Feather"),
+    },
+
+    I18nText.AnnihilatingFire: {
+        Language.ZH: RegexStr(r"^毁灭的轰燃$", raw="毁灭的轰燃"),
+        Language.EN: RegexStr(flex_ws(r"^Annihilating Fire$"), raw=r"Annihilating Fire"),
+    },
+    I18nText.ThunderousBlast: {
+        Language.ZH: RegexStr(r"^震栗的爆破$", raw="震栗的爆破"),
+        Language.EN: RegexStr(flex_ws(r"^Thunderous Blast$"), raw=r"Thunderous Blast"),
+    },
+    I18nText.ShellburstHaze: {
+        Language.ZH: RegexStr(r"^恍惚的烟尘$", raw="恍惚的烟尘"),
+        Language.EN: RegexStr(flex_ws(r"^Shellburst Haze$"), raw=r"Shellburst Haze"),
+    },
+    I18nText.StilledMuzzleFlash: {
+        Language.ZH: RegexStr(r"^凝滞的枪焰$", raw="凝滞的枪焰"),
+        Language.EN: RegexStr(flex_ws(r"^Stilled Muzzle Flash$"), raw=r"Stilled Muzzle Flash"),
+    },
+
+    I18nText.BladeOfThePresent: {
+        Language.ZH: RegexStr(r"^此际的锋刃$", raw="此际的锋刃"),
+        Language.EN: RegexStr(flex_ws(r"^Blade of the Present$"), raw=r"Blade of the Present"),
+    },
+    I18nText.BygoneBullet: {
+        Language.ZH: RegexStr(r"^旧日的飞弹$", raw="旧日的飞弹"),
+        Language.EN: RegexStr(flex_ws(r"^Bygone Bullet$"), raw=r"Bygone Bullet"),
+    },
+    I18nText.AncientArrow: {
+        Language.ZH: RegexStr(r"^亘古的箭矢$", raw="亘古的箭矢"),
+        Language.EN: RegexStr(flex_ws(r"^Ancient Arrow$"), raw=r"Ancient Arrow"),
+    },
+    I18nText.PrimalFang: {
+        Language.ZH: RegexStr(r"^蛮荒的獠牙$", raw="蛮荒的獠牙"),
+        Language.EN: RegexStr(flex_ws(r"^Primal Fang$"), raw=r"Primal Fang"),
+    },
+
+    I18nText.ReverbShell: {
+        Language.ZH: RegexStr(r"^回音壳体$", raw="回音壳体"),
+        Language.EN: RegexStr(flex_ws(r"^Reverb Shell$"), raw=r"Reverb Shell"),
+    },
+    I18nText.RemnantShell: {
+        Language.ZH: RegexStr(r"^残响壳体$", raw="残响壳体"),
+        Language.EN: RegexStr(flex_ws(r"^Remnant Shell$"), raw=r"Remnant Shell"),
+    },
+    I18nText.AftertuneShell: {
+        Language.ZH: RegexStr(r"^余音壳体$", raw="余音壳体"),
+        Language.EN: RegexStr(flex_ws(r"^Aftertune Shell$"), raw=r"Aftertune Shell"),
+    },
+    I18nText.FracturedShell: {
+        Language.ZH: RegexStr(r"^缺损壳体$", raw="缺损壳体"),
+        Language.EN: RegexStr(flex_ws(r"^Fractured Shell$"), raw=r"Fractured Shell"),
+    },
+
     I18nText.BrokenWingPolarizer: {
         Language.ZH: RegexStr(r"^残翼偏振体$", raw="残翼偏振体"),
         Language.EN: RegexStr(flex_ws(r"^Broken Wing Polarizer$"), raw=r"Broken Wing Polarizer"),
@@ -2680,6 +2873,10 @@ I18N_TEXT = {
     },
 
     ### ------- Guidebook MaterialCollection TacetSuppression -------
+    I18nText.TacetFieldTheLawlessZone: {
+        Language.ZH: RegexStr(r"^无法地带无音区$", raw="无法地带无音区"),
+        Language.EN: RegexStr(flex_ws(r"Tacet Field.*?The Lawless$"), raw=r"Tacet Field: The Lawless Zone"),
+    },
     I18nText.TacetFieldHeartOfStillness: {
         Language.ZH: RegexStr(r"^沉心域无音区$", raw="沉心域无音区"),
         Language.EN: RegexStr(flex_ws(r"Stillness$"), raw=r"Tacet Field: Heart of Stillness"),
@@ -2853,6 +3050,10 @@ I18N_TEXT = {
             raw=r"Arriving at the destination in advance may influence your story experience")
     },
     # 周本关卡名
+    I18nText.AnchorThatDefinesTheEra: {
+        Language.ZH: RegexStr(r"^划定时代之", raw="划定时代之锚", desc="划定时代之锚·战歌重奏"),
+        Language.EN: RegexStr(flex_ws(r"Anchor That Defines"), raw=r"Anchor That Defines the Era"),
+    },
     I18nText.OrdinanceOfTheInevitable: {
         Language.ZH: RegexStr(r"^定序.?理之律", raw="定序诸理之律", desc="定序诸理之律·战歌重奏"),
         Language.EN: RegexStr(flex_ws(r"Ordinance of the Inevitable$"), raw=r"Ordinance of the Inevitable"),
@@ -3014,6 +3215,10 @@ I18N_TEXT = {
     I18nText.SonataSetFilter: {
         Language.ZH: RegexStr(r"^合鸣套装.?选$", raw="合鸣套装筛选"),
         Language.EN: RegexStr(flex_ws(r"^Sonata set filter$"), raw="Sonata set filter"),
+    },
+    I18nText.DustPlainsTacetDiscordNest: {
+        Language.ZH: RegexStr(r"荒弃平原残象聚落$", raw="荒弃平原残象聚落"),
+        Language.EN: RegexStr(flex_ws(r"^Dust Plains Tacet"), raw=r"Dust Plains Tacet Discord Nest"),
     },
     I18nText.SimulacrumNexusTacetDiscordNest: {
         Language.ZH: RegexStr(r"梦.?天罗残象聚落$", raw="梦枢天罗残象聚落"),
@@ -3541,6 +3746,51 @@ I18N_TEXT = {
     I18nText.PickReverieLily: {
         Language.ZH: RegexStr(r"绮梦百合$", raw="绮梦百合"),
         Language.EN: RegexStr(flex_ws(r"Reverie Lily$"), raw="Reverie Lily"),
+    },
+    # 4.0
+    I18nText.PickCaltropUrchin: {
+        Language.ZH: RegexStr(r"^.?.?.?海胆$", raw="蒺藜海胆"),
+        Language.EN: RegexStr(flex_ws(r"Caltrop Urchin$"), raw="Caltrop Urchin"),
+    },
+    I18nText.PickTumbleglobe: {
+        Language.ZH: RegexStr(r"风追.?$", raw="风追蓟"),
+        Language.EN: RegexStr(flex_ws(r"Tumbleglobe$"), raw="Tumbleglobe"),
+    },
+    I18nText.PickTongueBloomstalk: {
+        Language.ZH: RegexStr(r"舌花.?$", raw="舌花薹"),
+        Language.EN: RegexStr(flex_ws(r"Tongue Bloomstalk$"), raw="Tongue Bloomstalk"),
+    },
+    I18nText.PickCoralSalt: {
+        Language.ZH: RegexStr(r"珊瑚盐$", raw="珊瑚盐"),
+        Language.EN: RegexStr(flex_ws(r"Coral Salt$"), raw="Coral Salt"),
+    },
+    I18nText.PickButterfruit: {
+        Language.ZH: RegexStr(r"油棘果$", raw="油棘果"),
+        Language.EN: RegexStr(flex_ws(r"Butterfruit$"), raw="Butterfruit"),
+    },
+    I18nText.PickNightwatchGinseng: {
+        Language.ZH: RegexStr(r"守夜参$", raw="守夜参"),
+        Language.EN: RegexStr(flex_ws(r"Nightwatch Ginseng$"), raw="Nightwatch Ginseng"),
+    },
+    I18nText.PickAbyssalHorror: {
+        Language.ZH: RegexStr(r"海底谭.?$", raw="海底谭"),
+        Language.EN: RegexStr(flex_ws(r"Abyssal Horror.?$"), raw="Abyssal Horror"),
+    },
+    I18nText.PickAngelMirage: {
+        Language.ZH: RegexStr(r"天使.?影$", raw="天使蜃影"),
+        Language.EN: RegexStr(flex_ws(r"Angel Mirage$"), raw="Angel Mirage"),
+    },
+    I18nText.PickBloodAndMarrow: {
+        Language.ZH: RegexStr(r"血与.?.?$", raw="血与髓"),
+        Language.EN: RegexStr(flex_ws(r"Blood and Marrow.?$"), raw="Blood and Marrow"),
+    },
+    I18nText.PickLuckyGold: {
+        Language.ZH: RegexStr(r"好运金.?$", raw="好运金"),
+        Language.EN: RegexStr(flex_ws(r"Lucky Gold.?$"), raw="Lucky Gold"),
+    },
+    I18nText.PickInverseCrystal: {
+        Language.ZH: RegexStr(r"相流晶$", raw="相流晶"),
+        Language.EN: RegexStr(flex_ws(r"Inverse Crystal$"), raw="Inverse Crystal"),
     },
     # 通用
     I18nText.PickSilverBandedLizard: {
