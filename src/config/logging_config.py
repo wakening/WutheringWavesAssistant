@@ -36,7 +36,7 @@ def _custom_logging_format(formatter: logging.Formatter, record: logging.LogReco
     width_filename = 18
     if len(custom_filename) > width_filename:
         custom_filename = f"{custom_filename[:width_filename - 4]}...{custom_filename[-1]}"
-    record.customLineno = f"{custom_filename}.{custom_func_name}:{str(record.lineno).ljust(4)}"
+    record.customLineno = f"{custom_filename}.{custom_func_name}:{record.lineno}"
     return record
 
 

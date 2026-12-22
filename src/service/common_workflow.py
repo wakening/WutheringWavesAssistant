@@ -866,6 +866,26 @@ def search_icon_guidebook(ctx: NodeContext, *, icon: np.ndarray) -> tuple[int, i
     return bbox.near
 
 
+def search_icon_terminal_bottom_toolbar(ctx: NodeContext, *, icon: np.ndarray) -> tuple[int, int] | None:
+    roi = ctx.scaler.as_bbox(AnchorBBox(
+        AnchorPoint(500, 620, Align.Right | Align.Bottom),
+        AnchorPoint(1280, 720, Align.Right | Align.Bottom),
+    )).as_tuple()
+    img = ctx.img_service.screenshot()
+    bbox = img_template_util.find_icon_in_roi_accelerated(
+        img,
+        icon,
+        roi=roi,
+        scale_min=0.3,
+        scale_max=2.0,
+        scale_step=0.03,
+    )
+    logger.debug(f"bbox: {bbox}")
+    if bbox is None or bbox.score < 0.7:
+        return None
+    return bbox.near
+
+
 def is_white_text(img: np.ndarray, bbox: BBox, *, min_ratio: float = 0.1) -> bool:
     img = img[bbox.as_slice()]
     mask = np.all(img > 210, axis=2)

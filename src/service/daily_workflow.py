@@ -22,6 +22,7 @@ from src.service.common_workflow import (
     absorb_around_variant_blind, move_and_scan_dialogue, match_remaining_attempts, linear_spacing,
     query_waveplate_guidebook, query_waveplate_claim_rewards,
     object_detection, search_icon_guidebook, AsyncPickup, RoiEx, Slider, is_white_text, ObjectDetector,
+    search_icon_terminal_bottom_toolbar,
 )
 from src.util import img_util
 from src.util.img_sift_util import SIFTFeatureMatcher
@@ -2495,6 +2496,12 @@ def doNightmarePurification(ctx: NodeContext, local: TaskLocal, **kwargs) -> boo
                     pass
                 logger.info(f"{fsm.name}: {match.group(0)}")
 
+                # 检查是否解锁
+                if challenge_text and not re.search(ctx.tr(I18nText.Challenge), challenge_text.text, re.I):
+                    logger.warning(f"Unlock dungeon: {dungeon_name.raw}")
+                    fsm.complete()
+                    break
+
                 # 点击直接挑战
                 ui.sleep(0.2)
                 for _ in range(2):
@@ -2584,7 +2591,7 @@ def doNightmarePurification(ctx: NodeContext, local: TaskLocal, **kwargs) -> boo
                     absorbed = ObjectDetector(ctx).try_pickup()
                 if not absorbed:
                     absorbed = ObjectDetector(ctx).absorb_echoes(
-                        timeout=40, enemy=Enemy.ImpermanenceHeron, confidence=0.4, absorb_mode=AbsorbMode.OD)
+                        timeout=50, enemy=Enemy.ImpermanenceHeron, confidence=0.4, absorb_mode=AbsorbMode.OD)
                     logger.debug(f"NightmarePurification absorbed: {absorbed}")
                 # 防漏
                 absorb_around_variant_blind(ctx)
@@ -2630,7 +2637,7 @@ def doTacetDiscordNest(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
         return False
 
     ui.sleep(0.3)
-    slider_points = Slider.points(ui.grap())
+    slider_points = Slider.points(ui.grap(), rate=0.3)
 
     # fsm的name = 副本id
     for fsm in local.tacetDiscordNestFSM.children:
@@ -2700,16 +2707,22 @@ def doTacetDiscordNest(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
                     pass
                 logger.info(f"{fsm.name}: {match.group(0)}")
 
-                # 点击前往
+                # 检查是否解锁
+                if challenge_text and not re.search(ctx.tr(I18nText.Challenge), challenge_text.text, re.I):
+                    logger.warning(f"Unlock dungeon: {dungeon_name.raw}")
+                    fsm.complete()
+                    break
+
+                # 点击直接挑战
                 ui.sleep(0.2)
                 for _ in range(2):
                     # 若ui太卡，点快了没跳转，再试一次
                     ui.click_bbox(challenge_text, delay=0.3, times=2, interval=0.1)
                     if ui.sleep(1).wait(3).until(
-                            lambda: not ui.snapshot().search(ctx.tr(I18nText.TacetDiscordNest), roiex.guidebook_menu)):
+                            lambda: ui.snapshot().click_text(ctx.tr(I18nText.StartChallenge), pk=PointKind.NEAR,
+                                                             delay=0.3, times=3, interval=0.2)):
+                        is_start_challenge = True
                         break
-
-                is_start_challenge = True
                 break
 
             # 进度已刷满，刷下一个
@@ -2721,242 +2734,86 @@ def doTacetDiscordNest(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
                 logger.warning(f"Dungeon not found: {dungeon_name.raw}")
                 return _fail()
 
-            # 点击快速旅行
-            if not ui.search(ctx.tr([I18nText.FastTravel, I18nText.EnableNavigation, I18nText.Track])):
-                if not ui.wait().until(
-                        lambda: ui.snapshot().search(
-                            ctx.tr([I18nText.FastTravel, I18nText.EnableNavigation, I18nText.Track]))):
-                    return _fail()
-
-            # 检查副本未解锁
-            if ui.search(ctx.tr([I18nText.EnableNavigation, I18nText.Track])):
-                logger.warning(f"Unlock dungeon: {dungeon_name.raw}")
-                fsm.complete()
-                return True
-
-            # 点击快速旅行
-            ui.click_text(ctx.tr(I18nText.FastTravel), delay=0.2, pk=PointKind.NEAR, times=2, interval=0.3)
-
             if ui.sleep(2).wait_back_home():
                 ui.sleep(1.0)
             else:
                 return False
 
-            # 前往战斗区域
+            # 开始战斗
             combat_system = CombatSystem(ctx.control_service, ctx.img_service)
             combat_system.set_resonators(local.members, is_print=False)
-            combat_system.exit_special_state(Morph.Forced)
-            ui.move(dungeon.routes).sleep(0.3)
+            combat_system.is_async = True
+            combat_system.check_boss_hp = False
+            combat_system.auto_pickup = False
 
-            if dungeon.id == I18nText.SimulacrumNexusTacetDiscordNest:
-                # 梦枢天罗
-                # 00 10
-                # 01 11
-                grid = TileGrid()
-                grid.add_tile(0, 0, img_util.read_img(
-                    Resource.Map.Huanglong.Mengzhou.SimulacrumNexusOfMengzhou / "912_0_1.png"))
-                grid.add_tile(1, 0, img_util.read_img(
-                    Resource.Map.Huanglong.Mengzhou.SimulacrumNexusOfMengzhou / "912_1_1.png"))
-                composite = grid.composite_region(min_x=0, min_y=0, max_x=1, max_y=0)
-                tmpl_name = str(int(time.monotonic()))
-                tmpl_img = composite.image
-                matcher = SIFTFeatureMatcher()
-                feature_data = matcher.build_feature_data(tmpl_name, tmpl_img)
-                point = Point(1024 + 7, 489)
-            elif dungeon.id == I18nText.SouthernYuanHillsTacetDiscordNest:
-                # 落渊南丘
-                tmpl_name = "8_-7_1.png"
-                tmpl_img = img_util.read_img(Resource.Map.Huanglong.Mengzhou.ROOT / "8_-7_1.png")
-                matcher = SIFTFeatureMatcher()
-                feature_data = matcher.build_feature_data(tmpl_name, tmpl_img)
-                point = Point(135, 900)
-            elif dungeon.id == I18nText.StarblindCrashsiteTacetDiscordNest:
-                # 盲望之塌
-                tmpl_name = "8_-2_8.png"
-                tmpl_img = img_util.read_img(Resource.Map.RoyaFrostlands.FrostlandsSurface / "8_-2_8.png")
-                matcher = SIFTFeatureMatcher()
-                feature_data = matcher.build_feature_data(tmpl_name, tmpl_img)
-                point = Point(301, 194)
-            elif dungeon.id == I18nText.RebirthUplandsTacetDiscordNest:
-                # 复生丘原
-                tmpl_name = "906_-1_7.png"
-                tmpl_img = img_util.read_img(Resource.Map.RoyaFrostlands.LahaiRoi / "906_-1_7.png")
-                matcher = SIFTFeatureMatcher()
-                feature_data = matcher.build_feature_data(tmpl_name, tmpl_img)
-                point = Point(38, 335)
-            elif dungeon.id == I18nText.StagnantRunTacetDiscordNest:
-                # 陷足流川
-                tmpl_name = "906_0_6.png"
-                tmpl_img = img_util.read_img(Resource.Map.RoyaFrostlands.LahaiRoi / "906_0_6.png")
-                matcher = SIFTFeatureMatcher()
-                feature_data = matcher.build_feature_data(tmpl_name, tmpl_img)
-                point = Point(240, 138)
+            timeout = 10 * 60
+            deadline = time.monotonic() + timeout
+            no_text_max = 3
+            no_text_count = no_text_max
+
+            while ui.is_set() or time.monotonic() < deadline:
+                logger.debug(f"no_text_count: {no_text_count}")
+                if no_text_count < 0:
+                    break
+                combat_system.start(3.5)
+                ui.sleep(1.5)
+                ui.snapshot()
+                if ui.is_on_homepage():
+                    # 残象聚落已清理
+                    logger.debug(f"result: {ui.bbox_result}")
+                    if ui.search(ctx.tr([
+                        I18nText.TacetDiscordNestCleared,
+                        I18nText.TacetDiscordNestClearedMengzhou,
+                        I18nText.RefreshesTomorrow])):
+                        break
+                    # 清理聚落中的残象
+                    if ui.search(ctx.tr(
+                            [I18nText.ClearTheTacetDiscordNest, I18nText.ClearTheTacetDiscordNestMengzhou])):
+                        logger.debug("战斗中")
+                        no_text_count = no_text_max
+                        continue
+                    else:
+                        logger.debug(f"Text not found: {ctx.tr(I18nText.ClearTheTacetDiscordNest).raw}")
+                    no_text_count -= 1
+
+                if page_key := GlobalPage(ctx).action(ui=ui):
+                    if page_key == GlobalPage.InternetDisconnecting:
+                        combat_system.stop(join=True)
+                        return False
+
+            combat_system.stop(join=True)
+            logger.info("Challenge Complete")
+
+            ui.sleep(0.5).snapshot()
+
+            # 检查弹窗
+            if (ui.search(ctx.tr(I18nText.LeaveNow)) and ui.search(ctx.tr(I18nText.Restart))
+                    and ui.click_text(ctx.tr(I18nText.Confirm))):
+                logger.debug(f"Found text: {ctx.tr(I18nText.LeaveNow).raw}")
+                ui.sleep(0.3)
+            elif ui.search(ctx.tr(I18nText.SelectARevivalItem)):
+                ui.esc().sleep(0.5)
             else:
-                raise NotImplementedError()
+                combat_system.exit_special_state(Morph.Prefer)
+                ui.sleep(0.3)
 
-            # TODO 封装
-            def _map_fast_travel() -> bool:
-                if not ui.is_on_homepage():
-                    return False
-                ctx.control_service.map()
-                if not ui.sleep(0.5).wait().until(lambda: ui.snapshot().search(ctx.tr(I18nText.SwitchMap))):
-                    ui.esc().sleep(1)
-                    return False
-                scene_img = ui.sleep(0.3).grap()
-                result = matcher.match(scene_img, feature_data)
-                if result is None:
-                    logger.warning("Feature match failed")
-                    ui.esc().sleep(1)
-                    return False
+                # 吸收声骸
+                absorbed = False
+                if ui.search(ctx.tr(I18nText.Absorb)):
+                    absorbed = ObjectDetector(ctx).try_pickup()
+                if not absorbed:
+                    absorbed = ObjectDetector(ctx).absorb_echoes(
+                        timeout=50, enemy=Enemy.ImpermanenceHeron, confidence=0.4, absorb_mode=AbsorbMode.OD)
+                    logger.debug(f"NightmarePurification absorbed: {absorbed}")
+                # 防漏
+                absorb_around_variant_blind(ctx)
 
-                scene_point = matcher.feature_to_scene(result, (float(point.x), float(point.y)))
-                x = int(scene_point[0])
-                y = int(scene_point[1])
-                logger.debug(f"模板点 {point} 映射到场景坐标: ({scene_point[0]:.1f}, {scene_point[1]:.1f})")
-                ui.click(x, y)
-                if not ui.sleep(0.5).wait().until(
-                        lambda: ui.snapshot().click_text(
-                            ctx.tr(I18nText.FastTravel), delay=0.3, times=2, interval=0.2)):
-                    scene_img = ui.sleep(0.3).grap()
-                    result = matcher.match(scene_img, feature_data)
-                    if result is None:
-                        logger.warning("Feature match failed")
-                        ui.esc().sleep(1)
-                        return False
-                    scene_point = matcher.feature_to_scene(result, (float(point.x), float(point.y)))
-                    logger.debug(f"模板点 {point} 映射到场景坐标: ({scene_point[0]:.1f}, {scene_point[1]:.1f})")
-                    ui.click(int(scene_point[0]), int(scene_point[1])).sleep(0.35)
-                    ctx.control_service.scroll_mouse(100, x, y)
-                    ui.sleep(0.3)
+                # 离开副本
+                ui.sleep(0.2).esc().sleep(0.4).wait().until(
+                    lambda: ui.snapshot().search(ctx.tr(I18nText.LeaveNow))
+                            and ui.search(ctx.tr(I18nText.Restart))
+                            and ui.click_text(ctx.tr(I18nText.Confirm), delay=0.3, times=3, interval=0.2))
 
-                    scene_img = ui.sleep(0.3).grap()
-                    result = matcher.match(scene_img, feature_data)
-                    if result is None:
-                        logger.warning("Feature match failed")
-                        ui.esc().sleep(1)
-                        return False
-                    scene_point = matcher.feature_to_scene(result, (float(point.x), float(point.y)))
-                    logger.debug(f"模板点 {point} 映射到场景坐标: ({scene_point[0]:.1f}, {scene_point[1]:.1f})")
-                    ui.click(int(scene_point[0]), int(scene_point[1]))
-                    if not ui.sleep(0.5).wait().until(
-                            lambda: ui.snapshot().click_text(
-                                ctx.tr(I18nText.FastTravel), delay=0.3, times=2, interval=0.2)):
-                        ui.esc().sleep(1)
-                        return False
-
-                if not ui.sleep(0.5).wait_back_home():
-                    return False
-                ui.sleep(0.7)
-                return True
-
-            cleared_keyword = ctx.tr([
-                I18nText.TacetDiscordNestCleared, I18nText.TacetDiscordNestClearedMengzhou, I18nText.RefreshesTomorrow])
-            is_combat = not ui.snapshot().search(cleared_keyword)
-            # 可能打着打着出了战斗区域，标识文本消失，误判已经打完，循环重置位置接着打
-            max_combat_range = 3
-            for k in range(max_combat_range):
-                if k > 0:
-                    logger.debug(f"k: {k}")
-                # 没刷就打
-                if is_combat:
-                    combat_system = CombatSystem(ctx.control_service, ctx.img_service)
-                    combat_system.set_resonators(local.members, is_print=False)
-                    combat_system.is_async = True
-                    combat_system.check_boss_hp = False
-                    combat_system.auto_pickup = False
-                    # combat_system.exit_special_state(Morph.Forced)
-
-                    timeout = 10 * 60
-                    deadline = time.monotonic() + timeout
-                    no_text_max = 3
-                    no_text_count = no_text_max
-
-                    while ui.is_set() or time.monotonic() < deadline:
-                        logger.debug(f"no_text_count: {no_text_count}")
-                        if no_text_count < 0:
-                            break
-                        combat_system.start(3.5)
-                        ui.sleep(1.5)
-                        ui.snapshot()
-                        if ui.is_on_homepage():
-                            # 残象聚落已清理
-                            logger.debug(f"result: {ui.bbox_result}")
-                            if ui.search(cleared_keyword):
-                                break
-                            # 清理聚落中的残象
-                            if ui.search(ctx.tr(
-                                    [I18nText.ClearTheTacetDiscordNest, I18nText.ClearTheTacetDiscordNestMengzhou])):
-                                logger.debug("战斗中")
-                                no_text_count = no_text_max
-                                continue
-                            else:
-                                logger.debug(f"Text not found: {ctx.tr(I18nText.ClearTheTacetDiscordNest).raw}")
-                            # boxes = img_util.detect_hp_bar(img, hp_roi)
-                            # if boxes:
-                            #     logger.debug("有血条，还在战斗中")
-                            #     no_text_count = no_text_max
-                            #     if logger.isEnabledFor(logging.DEBUG):
-                            #         img_draw = img_util.draw_detect_hp_bar(img, boxes)
-                            #         img_util.save_img_in_temp(img_draw)
-                            #     continue
-                            no_text_count -= 1
-
-                        if page_key := GlobalPage(ctx).action(ui=ui):
-                            if page_key == GlobalPage.InternetDisconnecting:
-                                combat_system.stop(join=True)
-                                return False
-
-                    combat_system.stop(join=True)
-                    # 检查复苏弹窗
-                    if ui.sleep(0.5).snapshot().search(ctx.tr(I18nText.SelectARevivalItem)):
-                        ui.esc().sleep(0.5)
-                    combat_system.exit_special_state(Morph.Prefer)
-                    ui.sleep(0.3)
-
-                    ctx.control_service.camera_reset()
-                    ui.sleep(0.5)
-
-                    # # 声骸刚好掉在脚下，直接吸收结束，不用后续操作
-                    # if ui.search(ctx.tr(I18nText.Absorb), RoiEx(ctx).dialogue):
-                    #     logger.info("Tacet Discord Nest Cleared")
-                    #     ui.pick_up(2, 0.2)
-                    #     cur_fsm.complete()
-                    #     return True
-                    ui.pick_up(2, 0.2).sleep(0.2)
-
-                    # 重置位置
-                    if not _map_fast_travel():
-                        # 原地传送失败就结束
-                        if fsm.count == 0:
-                            # 没找到吸收，再次来不管怎样都结束掉
-                            fsm.complete()
-                        return True
-                    # 前往战斗区域
-                    with AsyncPickup(ctx, delay=1.0):
-                        ui.move(dungeon.routes)
-                    ui.sleep(0.3)
-
-                    is_combat = not ui.snapshot().search(cleared_keyword)
-                    if k == max_combat_range - 1:
-                        # 打了几回都没打完，重新来
-                        if fsm.count == 0:
-                            break
-                        return True
-                    continue
-                # else:
-                #     ctx.control_service.camera_reset()
-                #     ui.sleep(0.5)
-                #     logger.info("Tacet Discord Nest Cleared")
-                #
-                #     # 声骸刚好掉在脚下，直接吸收结束，不用后续操作
-                #     if ui.search(ctx.tr(I18nText.Absorb), RoiEx(ctx).dialogue):
-                #         ui.pick_up(2, 0.2)
-                #         cur_fsm.complete()
-                #         return True
-                #     break
-
-            # 吸收
-            absorb_around_variant_blind(ctx)
             # 不管怎样都结束掉
             fsm.complete()
             return True
@@ -2989,7 +2846,18 @@ def doMail(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
     if ui.is_on_homepage():
         ctx.control_service.mail()
     elif GlobalPage(ctx).isTerminal(ui=ui.snapshot()):
-        ui.click_point(AnchorPoint(733, 691, Align.Right | Align.Bottom))
+        # 动态查找图标
+        icon_point = None
+        for _ in range(2):
+            if icon_point := search_icon_terminal_bottom_toolbar(ctx, icon=Icon.mail()):
+                break
+            ui.sleep(0.3)
+        # 找不到图标再点坐标
+        if icon_point:
+            ui.click_point(icon_point, delay=0.2)
+        else:
+            logger.warning(f"Mail icon not found")
+            ui.click_point(AnchorPoint(733, 691, Align.Right | Align.Bottom), delay=0.2)
     else:
         ctx.control_service.mail()
 
