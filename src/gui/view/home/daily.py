@@ -18,6 +18,7 @@ from qfluentwidgets import (FluentIcon as FIF, OptionsSettingCard, SwitchSetting
                             TransparentTogglePushButton, PrimarySplitToolButton, TransparentToggleToolButton,
                             TransparentToolButton, RoundMenu, TransparentDropDownToolButton,
                             TransparentDropDownPushButton)
+from qfluentwidgets.common.style_sheet import addStyleSheet
 
 from src.core.i18n import I18nText
 from src.core.resonator import Resonator
@@ -151,6 +152,20 @@ class FocusData:
     data: object
 
 
+class FocusDropDownButton(TransparentDropDownPushButton):
+    """培养目标用的下拉按钮。
+
+    DropDownButtonBase.paintEvent 把箭头固定画在 (width()-22, h/2-5, 10, 10)
+    的矩形里，QSS 的 padding 只影响文字区、挪不动箭头。这里把箭头框右移 5px，
+    让它在右侧 24px 的 padding 里居中（10px 框内实际字形只占 x=1..8）。
+    """
+
+    def _drawDropDownIcon(self, painter, rect):
+        # moveLeft（不是 setX）：setX 只改左边界会保持右边界不变，宽度就被压小了
+        rect.moveLeft(self.width() - 14)
+        super()._drawDropDownIcon(painter, rect)
+
+
 class FocusWidget(QWidget):
     """网格中的单元格，负责管理内部按钮。"""
 
@@ -161,7 +176,7 @@ class FocusWidget(QWidget):
 
         self.layout = QHBoxLayout(self)
         self.layout.setContentsMargins(0, 0, 0, 0)
-        self.layout.setSpacing(4)
+        self.layout.setSpacing(0)
 
         self.layout.setAlignment(Qt.AlignLeft)
 
@@ -175,7 +190,7 @@ class FocusWidget(QWidget):
             return
 
         for item in items:
-            action = QAction(FIF.UP.icon(), self.tr('选中'))
+            action = QAction(FIF.UP.icon(), self.tr('Select this'))
             action.triggered.connect(
                 lambda checked=False, data=item.data: self.itemClicked.emit(data)
             )
@@ -183,9 +198,16 @@ class FocusWidget(QWidget):
             menu = RoundMenu(parent=self)
             menu.addAction(action)
 
-            button = TransparentDropDownPushButton(item.text, self)
+            button = FocusDropDownButton(item.text, self)
+            button.setObjectName("focusButton")
+            # 紧凑样式定义在 home_interface.qss 的 #focusButton。
+            # qfluentwidgets 的按钮自带 widget 级样式表，父级规则盖不过它，
+            # 所以用 addStyleSheet 追加到按钮自身（不覆盖原有的透明/hover 样式，主题切换也会重放）。
+            addStyleSheet(button, StyleSheet.HOME_INTERFACE)
             button.setProperty("data", item.data)
             button.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+            button.installEventFilter(ToolTipFilter(button))
+            button.setToolTip(self.tr("Click to expand"))
             button.setMenu(menu)
 
             self.layout.addWidget(button)
@@ -2061,8 +2083,10 @@ class DailyWidget(MyScrollArea):
             self.nightmarePurificationNodes[item.id] = mi
 
         self.activityCheckBox = CheckBox(self.tr("Activity:"), self.container)
+        self.activityCheckBox.installEventFilter(ToolTipFilter(self.activityCheckBox))
+        self.activityCheckBox.setToolTip(self.tr("Supports farming Phantasma Dreamland: Rhapsody"))
         self.activityComboBox = ComboBox(self.container)
-        self.activityComboBox.addItem(self.tr(r"Daily / Weekly Activity, Phantasma Dreamland"), userData="Auto")
+        self.activityComboBox.addItem(self.tr(r"Daily / Weekly Activity, Phantasma Dreamland: Rhapsody"), userData="Auto")
 
         self.mailCheckBox = CheckBox(self.tr("Mail:"), self.container)
         self.mailComboBox = ComboBox(self.container)
@@ -2085,14 +2109,13 @@ class DailyWidget(MyScrollArea):
         self.unmuteGameCheckBox.setToolTip(self.tr("Unmute the game when the task end. Win+Ctrl+V Open the system volume mixer, click the game icon to restore sound."))
 
         # 培养目标
-        # self.focusWeeklyChallenge = FocusLabel(self.container)
         self.focusWeeklyChallenge = FocusWidget(self.container)
         self.focusTacetSuppression = FocusWidget(self.container)
         self.focusForgeryChallenge = FocusWidget(self.container)
         self.focusBossChallenge = FocusWidget(self.container)
         self.focusGather = FocusLabel(self.container)
         self.focusTacetDiscordNest = FocusWidget(self.container)
-        self.focusNightmarePurification = FocusLabel(self.container)
+        self.focusNightmarePurification = FocusWidget(self.container)
 
         self.focusResonatorLayout = QHBoxLayout()
         self.focusResonatorTitle = QLabel(self.tr("Resonator: "), self.container)
@@ -2383,7 +2406,7 @@ class DailyWidget(MyScrollArea):
         self.focusForgeryChallenge.itemClicked.connect(self.__applyFocusForgeryChallenge)
         self.focusBossChallenge.itemClicked.connect(self.__applyFocusBossChallenge)
         self.focusTacetDiscordNest.itemClicked.connect(self.__applyFocusTacetDiscordNest)
-
+        self.focusNightmarePurification.itemClicked.connect(self.__applyFocusNightmarePurification)
 
         globalSignal.doubleDropSignal.connect(self.__onDoubleDrop)
 
@@ -2555,34 +2578,34 @@ class DailyWidget(MyScrollArea):
         logger.debug(f"tacetDiscordNestMengzhou2: {saved}")
         paramConfig.set(paramConfig.tacetDiscordNest, saved)
 
-    def __applyResonatorChallenges(self, index: QModelIndex):
-        resonator = self.resonatorsById.get(index.data(Qt.ItemDataRole.UserRole))
-        if not resonator or not resonator.enable:
-            return
-
-        def selectChallenge(combo, challenge, configItem):
-            row = combo.findData(challenge.id) if challenge and challenge.enable else -1
-            combo.setCurrentIndex(row)
-            if row < 0:
-                # 列表控件清空时不会触发 currentIndexChanged。
-                paramConfig.set(configItem, None)
-
-        def selectFirstAvailable(combo, nodes, challenges):
-            first = next((nodes[item.id] for item in challenges if item.enable), QModelIndex())
-            combo.setCurrentModelIndex(first)
-
-        selectChallenge(self.weeklyChallengeComboBox, resonator.weeklyChallenge, paramConfig.weeklyChallenge)
-        selectChallenge(self.bossChallengeComboBox, resonator.bossChallenge, paramConfig.bossChallenge)
-        selectFirstAvailable(self.tacetSuppressionComboBox, self.tacetSuppressionNodes, resonator.tacetSuppression)
-        selectFirstAvailable(self.forgeryChallengeComboBox, self.forgeryChallengeNodes, resonator.forgeryChallenge)
-        self.tacetDiscordNestComboBox.setSelectedData([item.id for item in resonator.tacetDiscordNest if item.enable])
-        self.nightmarePurificationComboBox.setSelectedData(
-            [item.id for item in resonator.nightmarePurification if item.enable])
-
-        # 经验本通用，已有选择时保留。
-        if self.simulationChallengeComboBox.currentData() is None:
-            self.simulationChallengeComboBox.setCurrentIndex(
-                self.simulationChallengeComboBox.findData(I18nText.ResonancePotion))
+    # def __applyResonatorChallenges(self, index: QModelIndex):
+    #     resonator = self.resonatorsById.get(index.data(Qt.ItemDataRole.UserRole))
+    #     if not resonator or not resonator.enable:
+    #         return
+    #
+    #     def selectChallenge(combo, challenge, configItem):
+    #         row = combo.findData(challenge.id) if challenge and challenge.enable else -1
+    #         combo.setCurrentIndex(row)
+    #         if row < 0:
+    #             # 列表控件清空时不会触发 currentIndexChanged。
+    #             paramConfig.set(configItem, None)
+    #
+    #     def selectFirstAvailable(combo, nodes, challenges):
+    #         first = next((nodes[item.id] for item in challenges if item.enable), QModelIndex())
+    #         combo.setCurrentModelIndex(first)
+    #
+    #     selectChallenge(self.weeklyChallengeComboBox, resonator.weeklyChallenge, paramConfig.weeklyChallenge)
+    #     selectChallenge(self.bossChallengeComboBox, resonator.bossChallenge, paramConfig.bossChallenge)
+    #     selectFirstAvailable(self.tacetSuppressionComboBox, self.tacetSuppressionNodes, resonator.tacetSuppression)
+    #     selectFirstAvailable(self.forgeryChallengeComboBox, self.forgeryChallengeNodes, resonator.forgeryChallenge)
+    #     self.tacetDiscordNestComboBox.setSelectedData([item.id for item in resonator.tacetDiscordNest if item.enable])
+    #     self.nightmarePurificationComboBox.setSelectedData(
+    #         [item.id for item in resonator.nightmarePurification if item.enable])
+    #
+    #     # 经验本通用，已有选择时保留。
+    #     if self.simulationChallengeComboBox.currentData() is None:
+    #         self.simulationChallengeComboBox.setCurrentIndex(
+    #             self.simulationChallengeComboBox.findData(I18nText.ResonancePotion))
 
     def __applyFocusWeeklyChallenge(self, data):
         row = self.weeklyChallengeComboBox.findData(data.id) if data and data.enable else -1
@@ -2611,6 +2634,9 @@ class DailyWidget(MyScrollArea):
     def __applyFocusTacetDiscordNest(self, data):
         self.tacetDiscordNestComboBox.setSelectedData(data)
 
+    def __applyFocusNightmarePurification(self, data):
+        self.nightmarePurificationComboBox.setSelectedData(data.id)
+
     def __updateFocusResonatorInfo(self, resonator_id: str | None):
         for resonator in self.resonatorList:
             if resonator.id != resonator_id:
@@ -2621,6 +2647,7 @@ class DailyWidget(MyScrollArea):
             # self.focusBossChallenge.setText(resonator.bossChallenge.name if resonator.bossChallenge else "")
             # self.focusGather.setText(self.tr("Gather: {}").format(resonator.gather) if resonator.gather else "")
             # self.focusTacetDiscordNest.setText(resonator.tacetDiscordNest[0].region if resonator.tacetDiscordNest else "")
+            # self.focusNightmarePurification.setText(", ".join(x.name for x in resonator.nightmarePurification) if resonator.nightmarePurification else "")
 
             self.focusWeeklyChallenge.setItem(
                 [FocusData(resonator.weeklyChallenge.enemy, resonator.weeklyChallenge)] if resonator.weeklyChallenge else [])
@@ -2638,7 +2665,9 @@ class DailyWidget(MyScrollArea):
             self.focusTacetDiscordNest.setItem(
                 [FocusData(x[0], x[1]) for x in regionIds] if resonator.tacetDiscordNest else [])
 
-            self.focusNightmarePurification.setText(", ".join(x.name for x in resonator.nightmarePurification) if resonator.nightmarePurification else "")
+            self.focusNightmarePurification.setItem(
+                [FocusData(x.name, x) for x in resonator.nightmarePurification] if resonator.nightmarePurification else [])
+
             return
 
         self.focusWeeklyChallenge.clear()

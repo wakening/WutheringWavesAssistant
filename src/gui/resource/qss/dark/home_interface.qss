@@ -21,3 +21,11 @@ QLabel {
     font: 14px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';
     color: white;
 }
+
+DropDownPushButton#focusButton[hasIcon=false] {
+    padding: 5px 16px 6px 6px;
+}
+
+DropDownPushButton#focusButton[hasIcon=true] {
+    padding: 5px 31px 6px 36px;
+}

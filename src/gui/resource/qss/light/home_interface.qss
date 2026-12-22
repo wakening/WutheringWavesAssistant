@@ -24,6 +24,14 @@ QLabel {
     color: black;
 }
 
+DropDownPushButton#focusButton[hasIcon=false] {
+    padding: 5px 16px 6px 6px;
+}
+
+DropDownPushButton#focusButton[hasIcon=true] {
+    padding: 5px 31px 6px 36px;
+}
+
 /*CheckBox#titleCheckBox {*/
 /*    font: 40px 'Segoe UI', 'Microsoft YaHei', 'PingFang SC';*/
 /*    font-weight: 600;*/
