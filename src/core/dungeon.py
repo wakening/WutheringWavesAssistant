@@ -82,7 +82,7 @@ class DungeonForgeryChallenge:
         region=I18nText.GuidebookNewFederation,
         waveplate=40,
         enemy_id=None,
-        rewards=[I18nText.Polarizer],
+        rewards=[I18nText.BladeOfThePresent],
         camera_reset=False,
         weapon=I18nText.Sword,
     )
@@ -96,7 +96,7 @@ class DungeonForgeryChallenge:
         region=I18nText.GuidebookNewFederation,
         waveplate=40,
         enemy_id=None,
-        rewards=[I18nText.Polarizer],
+        rewards=[I18nText.StormEtchedStone],
         camera_reset=False,
         weapon=I18nText.Rectifier,
     )
@@ -110,7 +110,7 @@ class DungeonForgeryChallenge:
         region=I18nText.GuidebookNewFederation,
         waveplate=40,
         enemy_id=None,
-        rewards=[I18nText.Polarizer],
+        rewards=[I18nText.BlightedBonewings],
         camera_reset=False,
         weapon=I18nText.Broadblade,
     )
@@ -124,7 +124,7 @@ class DungeonForgeryChallenge:
         region=I18nText.GuidebookNewFederation,
         waveplate=40,
         enemy_id=None,
-        rewards=[I18nText.Polarizer],
+        rewards=[I18nText.AnnihilatingFire],
         camera_reset=False,
         weapon=I18nText.Gauntlets,
     )
@@ -138,7 +138,7 @@ class DungeonForgeryChallenge:
         region=I18nText.GuidebookNewFederation,
         waveplate=40,
         enemy_id=None,
-        rewards=[I18nText.Polarizer],
+        rewards=[I18nText.ReverbShell],
         camera_reset=False,
         weapon=I18nText.Pistols,
     )

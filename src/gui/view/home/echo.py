@@ -141,9 +141,9 @@ class BossRushWidget(QWidget):
                 iconMonsterHead=[],
                 elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V4_0,
-                desc="",
+                desc=self.tr("Just take a look at the boss to unlock it."),
                 background=False,
-                enable=False,
+                enable=True,
             ),
             QEnemy(
                 id=I18nText.EnemySuhsinTheInevitable,

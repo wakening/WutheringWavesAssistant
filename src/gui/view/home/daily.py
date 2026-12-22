@@ -464,7 +464,7 @@ class DailyWidget(MyScrollArea):
                 icons=[],
                 reward=self.tr("Storm-Etched Stone"),
                 weapon=self.sword,
-                enable=False,
+                enable=True,
             ),
             QForgeryChallenge(
                 id=I18nText.MidnightTempest,
@@ -473,7 +473,7 @@ class DailyWidget(MyScrollArea):
                 icons=[],
                 reward=self.tr("Blighted Bonewings"),
                 weapon=self.rectifier,
-                enable=False,
+                enable=True,
             ),
             QForgeryChallenge(
                 id=I18nText.MidnightPlume,
@@ -482,7 +482,7 @@ class DailyWidget(MyScrollArea):
                 icons=[],
                 reward=self.tr("Annihilating Fire"),
                 weapon=self.broadblade,
-                enable=False,
+                enable=True,
             ),
             QForgeryChallenge(
                 id=I18nText.MidnightDetonation,
@@ -491,7 +491,7 @@ class DailyWidget(MyScrollArea):
                 icons=[],
                 reward=self.tr("Blade of the Present"),
                 weapon=self.gauntlets,
-                enable=False,
+                enable=True,
             ),
             QForgeryChallenge(
                 id=I18nText.MidnightMurmur,
@@ -500,7 +500,7 @@ class DailyWidget(MyScrollArea):
                 icons=[],
                 reward=self.tr("Reverb Shell"),
                 weapon=self.pistols,
-                enable=False,
+                enable=True,
             ),
             QForgeryChallenge(
                 id=I18nText.WingfallChasm,
@@ -693,7 +693,7 @@ class DailyWidget(MyScrollArea):
                 iconMout=[],
                 iconMonsterHead=[],
                 reward=self.tr("Silent Iron Heart"),
-                enable=False,
+                enable=True,
             ),
             QBossChallenge(
                 id=I18nText.EnemyCeto,

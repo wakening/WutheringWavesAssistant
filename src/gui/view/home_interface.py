@@ -389,8 +389,9 @@ class BasicSettingWidget(QWidget):
 
     def __updateNotice(self):
 
-        for _ in range(3):
-            self.messageEdit.append(f"过完剧情才解锁的副本暂时都不支持")
+        # for _ in range(3):
+        #     self.messageEdit.append(f"过完剧情才解锁的副本暂时都不支持")
+        self.messageEdit.append(f"过完开头剧情就可以开隧铠解锁所有副本")
 
         deadline = date(2026, 12, 11) + timedelta(days=4)
         today = date.today()

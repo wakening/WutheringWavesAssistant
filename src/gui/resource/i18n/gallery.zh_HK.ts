@@ -40,6 +40,11 @@
         <translation>波萊莫斯</translation>
     </message>
     <message>
+        <location filename="../../view/home/echo.py" line="144"/>
+        <source>Just take a look at the boss to unlock it.</source>
+        <translation>去boss那看一眼即可解鎖</translation>
+    </message>
+    <message>
         <location filename="../../view/home/echo.py" line="150"/>
         <source>Suhsin the Inevitable</source>
         <translation>天演溯心</translation>

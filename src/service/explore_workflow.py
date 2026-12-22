@@ -454,6 +454,7 @@ class ExploreWorkflow(AbstractWorkflow):
             I18nText.PickBloodAndMarrow,
             I18nText.PickLuckyGold,
             I18nText.PickInverseCrystal,
+            I18nText.PickShellCreditX20,
             # 通用
             I18nText.PickSilverBandedLizard,
             I18nText.PickAzureLizard,

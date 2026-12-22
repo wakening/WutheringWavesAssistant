@@ -857,6 +857,7 @@ class I18nText:
     PickBloodAndMarrow = "PickBloodAndMarrow"
     PickLuckyGold = "PickLuckyGold"
     PickInverseCrystal = "PickInverseCrystal"
+    PickShellCreditX20 = "PickShellCreditX20"
     PickSilverBandedLizard = "PickSilverBandedLizard"
     PickAzureLizard = "PickAzureLizard"
     PickGreenPitLizard = "PickGreenPitLizard"
@@ -2581,6 +2582,23 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"Phlogiston$"), raw=r"Phlogiston"),
     },
     # 奖励细分
+    I18nText.BladeOfThePresent: {
+        Language.ZH: RegexStr(r"^此际的锋刃$", raw="此际的锋刃"),
+        Language.EN: RegexStr(flex_ws(r"^Blade of the Present$"), raw=r"Blade of the Present"),
+    },
+    I18nText.BygoneBullet: {
+        Language.ZH: RegexStr(r"^旧日的飞弹$", raw="旧日的飞弹"),
+        Language.EN: RegexStr(flex_ws(r"^Bygone Bullet$"), raw=r"Bygone Bullet"),
+    },
+    I18nText.AncientArrow: {
+        Language.ZH: RegexStr(r"^亘古的箭矢$", raw="亘古的箭矢"),
+        Language.EN: RegexStr(flex_ws(r"^Ancient Arrow$"), raw=r"Ancient Arrow"),
+    },
+    I18nText.PrimalFang: {
+        Language.ZH: RegexStr(r"^蛮荒的獠牙$", raw="蛮荒的獠牙"),
+        Language.EN: RegexStr(flex_ws(r"^Primal Fang$"), raw=r"Primal Fang"),
+    },
+
     I18nText.StormEtchedStone: {
         Language.ZH: RegexStr(r"^暴雨蚀岩$", raw="暴雨蚀岩"),
         Language.EN: RegexStr(flex_ws(r"^Storm-Etched Stone$"), raw=r"Storm-Etched Stone"),
@@ -2630,23 +2648,6 @@ I18N_TEXT = {
     I18nText.StilledMuzzleFlash: {
         Language.ZH: RegexStr(r"^凝滞的枪焰$", raw="凝滞的枪焰"),
         Language.EN: RegexStr(flex_ws(r"^Stilled Muzzle Flash$"), raw=r"Stilled Muzzle Flash"),
-    },
-
-    I18nText.BladeOfThePresent: {
-        Language.ZH: RegexStr(r"^此际的锋刃$", raw="此际的锋刃"),
-        Language.EN: RegexStr(flex_ws(r"^Blade of the Present$"), raw=r"Blade of the Present"),
-    },
-    I18nText.BygoneBullet: {
-        Language.ZH: RegexStr(r"^旧日的飞弹$", raw="旧日的飞弹"),
-        Language.EN: RegexStr(flex_ws(r"^Bygone Bullet$"), raw=r"Bygone Bullet"),
-    },
-    I18nText.AncientArrow: {
-        Language.ZH: RegexStr(r"^亘古的箭矢$", raw="亘古的箭矢"),
-        Language.EN: RegexStr(flex_ws(r"^Ancient Arrow$"), raw=r"Ancient Arrow"),
-    },
-    I18nText.PrimalFang: {
-        Language.ZH: RegexStr(r"^蛮荒的獠牙$", raw="蛮荒的獠牙"),
-        Language.EN: RegexStr(flex_ws(r"^Primal Fang$"), raw=r"Primal Fang"),
     },
 
     I18nText.ReverbShell: {
@@ -3796,6 +3797,10 @@ I18N_TEXT = {
     I18nText.PickInverseCrystal: {
         Language.ZH: RegexStr(r"相流晶$", raw="相流晶"),
         Language.EN: RegexStr(flex_ws(r"Inverse Crystal$"), raw="Inverse Crystal"),
+    },
+    I18nText.PickShellCreditX20: {
+        Language.ZH: RegexStr(r"^.?贝币x\d0$", raw="贝币x20"),
+        Language.EN: RegexStr(flex_ws(r"^.?Shell Creditx\d0$"), raw="Shell Creditx20"),
     },
     # 通用
     I18nText.PickSilverBandedLizard: {
