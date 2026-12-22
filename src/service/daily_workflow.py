@@ -2989,7 +2989,7 @@ def doMail(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
     if ui.is_on_homepage():
         ctx.control_service.mail()
     elif GlobalPage(ctx).isTerminal(ui=ui.snapshot()):
-        ui.click_point(AnchorPoint(822, 691, Align.Right | Align.Bottom))
+        ui.click_point(AnchorPoint(733, 691, Align.Right | Align.Bottom))
     else:
         ctx.control_service.mail()
 
