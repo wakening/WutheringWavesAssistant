@@ -2944,9 +2944,9 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"^Tacet Field.*?Central Plains"), raw=r"Tacet Field: Central Plains"),
     },
     I18nText.TacetFieldDesorockHighlandI: {
-        Language.ZH: RegexStr(r"^荒石高地无音区[Ⅰ1I]$", raw="荒石高地无音区Ⅰ"),
+        Language.ZH: RegexStr(r"^荒石高地无音区", raw="荒石高地无音区Ⅰ"),
         Language.EN: RegexStr(
-            flex_ws(r"^Tacet Field.*?Desorock Highland.?[Ⅰ1I]"), raw=r"Tacet Field: Desorock Highland I"),
+            flex_ws(r"^Tacet Field.*?Desorock Highland"), raw=r"Tacet Field: Desorock Highland I"),
     },
     I18nText.TacetFieldTigersMaw: {
         Language.ZH: RegexStr(r"^虎口山脉无音区$", raw="虎口山脉无音区"),
@@ -2961,9 +2961,9 @@ I18N_TEXT = {
         Language.EN: RegexStr(flex_ws(r"^Tacet Field.*?Port City of Guixu"), raw=r"Tacet Field: Port City of Guixu"),
     },
     I18nText.TacetFieldDesorockHighlandII: {
-        Language.ZH: RegexStr(r"^荒石高地无音区Ⅱ$", raw="荒石高地无音区Ⅱ"),
+        Language.ZH: RegexStr(r"^荒石高地无音区", raw="荒石高地无音区Ⅱ"),
         Language.EN: RegexStr(
-            flex_ws(r"^Tacet Field.*?Desorock Highland II"), raw=r"Tacet Field: Desorock Highland II"),
+            flex_ws(r"^Tacet Field.*?Desorock Highland"), raw=r"Tacet Field: Desorock Highland II"),
     },
     I18nText.TacetFieldDimForest: {
         Language.ZH: RegexStr(r"^无光之森无音区$", raw="无光之森无音区"),

@@ -1877,6 +1877,29 @@ def doTacetSuppression(ctx: NodeContext, local: TaskLocal, **kwargs) -> bool:
                     ui.snapshot()
                 if not (dungeon_text := ui.search(dungeon_name, roiex.guidebook_content)):
                     continue
+
+                # 荒石高地无音区I、II识别名字一样，特殊处理，用下一个无音区名字定位
+                if dungeon.id == I18nText.TacetFieldDesorockHighlandI:
+                    dungeon_text.sort(key=lambda x: x.y1)
+                    if len(dungeon_text) == 2:
+                        dungeon_text = [dungeon_text[0]]
+                    elif len(dungeon_text) > 2:
+                        continue
+                    _NextTacetField = ui.search(ctx.tr(I18nText.TacetFieldTigersMaw), roiex.guidebook_content)
+                    # 需要在虎口山脉无音区上面
+                    if not _NextTacetField or dungeon_text[0].y1 > _NextTacetField[0].y1:
+                        continue
+                elif dungeon.id == I18nText.TacetFieldDesorockHighlandII:
+                    dungeon_text.sort(key=lambda x: x.y1)
+                    if len(dungeon_text) == 2:
+                        dungeon_text = [dungeon_text[1]]
+                    elif len(dungeon_text) > 2:
+                        continue
+                    _NextTacetField = ui.search(ctx.tr(I18nText.TacetFieldDimForest), roiex.guidebook_content)
+                    # 需要在无光之森无音区上面
+                    if not _NextTacetField or dungeon_text[0].y1 > _NextTacetField[0].y1:
+                        continue
+
                 # 找直接挑战
                 challenge_list = ui.search(ctx.tr([I18nText.Challenge, I18nText.Go]), roiex.guidebook_content)
                 if not challenge_list:

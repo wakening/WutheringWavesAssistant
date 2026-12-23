@@ -118,7 +118,7 @@ class BossRushWidget(QWidget):
             QEnemy(
                 id=I18nText.EnemySatoris,
                 name=self.tr("Satoris"),
-                iconMonsterHead=[],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34036_UI.png")],
                 elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementFire.png")],
                 version=EnemyVersion.V4_0,
                 desc="",
@@ -128,7 +128,7 @@ class BossRushWidget(QWidget):
             QEnemy(
                 id=I18nText.EnemyCeto,
                 name=self.tr("Ceto"),
-                iconMonsterHead=[],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34034_UI.png")],
                 elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementLight.png")],
                 version=EnemyVersion.V4_0,
                 desc="",
@@ -138,7 +138,7 @@ class BossRushWidget(QWidget):
             QEnemy(
                 id=I18nText.EnemyPolemos,
                 name=self.tr("Polemos"),
-                iconMonsterHead=[],
+                iconMonsterHead=[ResourceIcon.qicon("Common/Image/IconMonsterHead/T_IconMonsterHead_34035_UI.png")],
                 elements=[ResourceIcon.qicon("Common/Image/IconElement128/T_IconElementDark.png")],
                 version=EnemyVersion.V4_0,
                 desc=self.tr("Just take a look at the boss to unlock it."),
