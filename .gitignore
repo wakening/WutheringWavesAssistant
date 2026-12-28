@@ -175,10 +175,7 @@ cython_debug/
 # Project
 .git/
 git/
-py313/
-py312/
-py311/
-py310/
+py31[0-9]/
 py/
 temp/
 logs/
@@ -191,3 +188,10 @@ WWA_updater.exe
 # Local development files
 local/
 CLAUDE.md
+
+# vuepress
+.vuepress/.cache
+.vuepress/.temp
+.vuepress/dist
+docs/node_modules
+

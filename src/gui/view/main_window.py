@@ -14,6 +14,7 @@ from qfluentwidgets import (NavigationAvatarWidget, NavigationItemPosition, Mess
                             SplashScreen, SystemThemeListener, isDarkTheme, InfoBarPosition, InfoBar,
                             FluentIcon as FIF, SystemTrayMenu, Action)
 
+from src.gui.view.document_interface import DocumentInterface
 from src.gui.view.notice_interface import NoticeInterface
 from src.gui.view.gallery_interface import GalleryInterface
 from src.gui.view.home_interface import HomeV2Interface
@@ -83,6 +84,7 @@ class MainWindow(FluentWindow):
         # create sub interface
         self.homeInterface = HomeV2Interface(self)
         self.paramInterface = ParamInterface(self)
+        # self.documentInterface = DocumentInterface(self)
         self.noticeInterface = NoticeInterface(self)
         self.terminalInterface = TerminalInterface(self)
 
@@ -120,6 +122,7 @@ class MainWindow(FluentWindow):
         self.addSubInterface(self.homeInterface, FIF.HOME, self.tr('Home'))
         self.addSubInterface(self.paramInterface, Icon.PARAM, self.tr('Param'))
         self.navigationInterface.addSeparator()
+        # self.addSubInterface(self.documentInterface, FIF.DOCUMENT, self.tr('Document'))
         self.addSubInterface(self.noticeInterface, FIF.MEGAPHONE, self.tr('Notice'))
         self.addSubInterface(self.terminalInterface, Icon.TERMINAL, self.tr('Terminal'))
 

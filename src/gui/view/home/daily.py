@@ -190,7 +190,7 @@ class FocusWidget(QWidget):
             return
 
         for item in items:
-            action = QAction(FIF.UP.icon(), self.tr('Select this'))
+            action = QAction(FIF.UP.qicon(), self.tr('Select this'))
             action.triggered.connect(
                 lambda checked=False, data=item.data: self.itemClicked.emit(data)
             )

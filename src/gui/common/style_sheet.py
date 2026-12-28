@@ -14,6 +14,7 @@ class StyleSheet(StyleSheetBase, Enum):
     # 项目自定义组件样式
     LINK_CARD = "link_card"
     SAMPLE_CARD = "sample_card"
+    DOCUMENT_INTERFACE = "document_interface"
     HOME_INTERFACE = "home_interface"
     ICON_INTERFACE = "icon_interface"
     VIEW_INTERFACE = "view_interface"
