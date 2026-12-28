@@ -393,8 +393,8 @@ class BasicSettingWidget(QWidget):
         for _ in range(3):
             self.messageEdit.append(f"有封号风险，请谨慎使用！")
 
-        for _ in range(3):
-            self.messageEdit.append(f"更新到4.0.6版本后，请务必点击右上角的关闭，再重新打开脚本")
+        # for _ in range(3):
+        #     self.messageEdit.append(f"更新到4.0.6版本后，请务必点击右上角的关闭，再重新打开脚本")
 
         deadline = date(2026, 12, 11) + timedelta(days=4)
         today = date.today()
