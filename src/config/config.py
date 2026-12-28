@@ -168,10 +168,11 @@ class Config(ConfigBase):
         return str(file_util.get_temp_config("param-config.json"))
 
     @classmethod
-    def load_user_config(cls) -> 'Config':
-        return cls.load(cls._conf_path())
+    def load_user_config(cls, * , config_path=None) -> 'Config':
+        path = config_path or cls._conf_path()
+        return cls.load(path)
 
     @classmethod
-    def snapshot(cls) -> ConfigSnapshot:
-        path = cls._conf_path()
+    def snapshot(cls, * , config_path=None) -> ConfigSnapshot:
+        path = config_path or cls._conf_path()
         return ConfigSnapshot(path, cls.read_text(path))

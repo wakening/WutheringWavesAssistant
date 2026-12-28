@@ -35,7 +35,7 @@ class MsgSource(Enum):
     WORKFLOW = auto()
 
     DAILY_TASK = auto()
-    BOSS_TASK = auto()
+    BOSS_RUSH_TASK = auto()
     EXPLORE_TASK = auto()
 
 

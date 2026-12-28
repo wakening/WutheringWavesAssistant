@@ -633,7 +633,7 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 def boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
     try:
 
-        ctx, container = task_init(event, spec, ipc, source=MsgSource.BOSS_TASK, **kwargs)
+        ctx, container = task_init(event, spec, ipc, source=MsgSource.BOSS_RUSH_TASK, **kwargs)
         logger.info(f"刷boss任务开始运行, task_id: {spec.task_id}")
         ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
 

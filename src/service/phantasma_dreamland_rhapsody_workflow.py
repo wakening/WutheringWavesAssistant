@@ -251,8 +251,8 @@ def doStart(ctx: NodeContext, local: TaskLocal, **kwargs) -> Optional[bool]:
             return None
     elif res_start := ui.search(ctx.tr(I18nText.PdrStart), start_roi):
         logger.info(f"{ctx.tr(I18nText.PdrStart).raw}")
-        # 新游戏，选择祝福
-        if ui.search(ctx.tr(I18nText.BlessingReset)):
+        # 新游戏，选择祝福；强制选择一个，避免新号未选祝福无法开始游戏
+        if not ui.search(ctx.tr(I18nText.BlessingAddOn)):
             ui.click_point(AnchorPoint(610, 575, Align.Center | Align.Bottom), delay=0.3)
             if ui.sleep(0.4).wait().until(
                     lambda: ui.snapshot()
@@ -538,8 +538,8 @@ class PhantasmaDreamlandRhapsodyWorkflow(AbstractWorkflow):
             logger.debug(f"task: {self.__class__.__name__}")
             self.ctx.runtime.taskFSM = self.fsm
             self.fsm.start()
-            if not self.embedding:
-                self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.SUCCESS)
+            # if not self.embedding:
+            #     self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
             self.ctx.control_service.activate()
             time.sleep(0.1)
             self.engine.run(self, local=self.local, **kwargs)

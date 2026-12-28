@@ -36,7 +36,7 @@ class TaskMonitor:
         self.gui_win_id = gui_win_id
 
         # 参数快照
-        self.rt_cfg = RuntimeConfig(Config.load_user_config())
+        self.rt_cfg = RuntimeConfig(Config.load_user_config(config_path=param_config_path))
 
         self.game_launch = self.get_game_launch()
         self.game_path = self.game_launch.executable
@@ -65,8 +65,8 @@ class TaskMonitor:
 
     def run(self):
         # TODO 多任务运行管理
-        if "EchoMergeProcessTask" in self.running_tasks:
-            self._run_EchoMergeProcessTask(task_name="EchoMergeProcessTask")
+        if "EchoMergeTask" in self.running_tasks:
+            self._run_EchoMergeProcessTask(task_name="EchoMergeTask")
             return
         if "DailyTask" in self.running_tasks:
             self._run_EchoMergeProcessTask(task_name="DailyTask")
@@ -133,7 +133,7 @@ class TaskMonitor:
         logger.info("任务监控线程开始运行")
         # notice = {
         #     "DailyTask": "Daily Task",
-        #     "EchoMergeProcessTask": "Data Merge",
+        #     "EchoMergeTask": "Data Merge",
         # }
         try:
             sleep_seconds = 3
@@ -176,7 +176,7 @@ class TaskMonitor:
         try:
             first_sleep_seconds = 25
             # 检查游戏存活状态(重启游戏)
-            if "AutoBossProcessTask" in self.running_tasks:
+            if "BossRushTask" in self.running_tasks:
                 is_alive = self._monitor_game()  # 重启游戏，等待直到完全启动
                 if not is_alive:  # 游戏不存在任务会失败，立马启动监控拉起失败的任务
                     first_sleep_seconds = 0
@@ -191,7 +191,7 @@ class TaskMonitor:
                 self._sleep(duration_before)
 
                 # 定时重启(仅关闭游戏)
-                if "AutoBossProcessTask" in self.running_tasks and self.game_restart_duration:
+                if "BossRushTask" in self.running_tasks and self.game_restart_duration:
                     if not self.game_restart_time:
                         self.game_restart_time = time.monotonic()
                     elif time.monotonic() - self.game_restart_time > self.game_restart_duration:
@@ -203,7 +203,7 @@ class TaskMonitor:
                     break
 
                 # 检查游戏存活状态(重启游戏)
-                if "AutoBossProcessTask" in self.running_tasks:
+                if "BossRushTask" in self.running_tasks:
                     self._monitor_game()
 
                 if not self._monitor_event.is_set():
@@ -435,8 +435,10 @@ class MainController:
         )
 
         self.tasks = {
-            "AutoBossProcessTask": AutoBossProcessTask,
-            "EchoMergeProcessTask": EchoMergeProcessTask,
+            "BossRushTask": AutoBossProcessTask,
+            "AutoBossProcessTask": AutoBossProcessTask,  # deprecated
+            "EchoMergeTask": EchoMergeProcessTask,
+            "EchoMergeProcessTask": EchoMergeProcessTask,  # deprecated
             "SoarToTheBeatMacroReplayTask": SoarToTheBeatMacroReplayTask,
             "SoarToTheBeatMacroRecordTask": SoarToTheBeatMacroRecordTask,
             "DailyTask": DailyTask,
@@ -447,7 +449,6 @@ class MainController:
 
         self.task_monitor = None
 
-        self.param_config_path = file_util.get_temp_config("param-config.json")
         self.gui_win_id = None
 
         self.msg_bus = MessageBus()
@@ -457,8 +458,16 @@ class MainController:
         # 注册订阅
         # self.msg_bus.subscribe(lambda _msg: logger.warning(_msg), source=MsgSource.DAILY_TASK)
 
-    def execute(self, task_name: str, task_ops: str):
+    def execute(self, task_name: str, task_ops: str, * , config_path=None):
         logger.debug("task_name: %s, task_ops: %s", task_name, task_ops)
+
+        if task_name == "AutoBossProcessTask":
+            task_name = "BossRushTask"
+        elif task_name == "EchoMergeProcessTask":
+            task_name = "EchoMergeTask"
+        if config_path:
+            logger.info("Config: %s", config_path)
+
         with self._lock:
             if task_ops == TaskOpsEnum.START.value:
                 logger.info("准备开启任务: %s", task_name)
@@ -466,7 +475,7 @@ class MainController:
                     logger.warning("任务已存在，请勿重复提交")
                     return False, "任务已存在，请勿重复提交"
 
-                self._run_task(task_name)
+                self._run_task(task_name, config_path=config_path)
 
                 logger.info(f"v{__version__}, 任务已提交: {task_name}")
                 return True, "任务已提交"
@@ -483,7 +492,7 @@ class MainController:
             else:
                 raise NotImplementedError(f"不支持的类型{task_ops}")
 
-    def _run_task(self, task_name: str):
+    def _run_task(self, task_name: str, * , config_path=None):
         spec = TaskSpec()
         ipc = IPCManager()
 
@@ -505,7 +514,7 @@ class MainController:
         kwargs = {}
         task = task_builder.build(args=(event, spec, ipc), kwargs=kwargs, daemon=True)
         self.running_tasks[task_name] = (task, event, spec, ipc)
-        self.task_monitor = TaskMonitor(self, self.running_tasks.copy(), self.param_config_path, self.gui_win_id)
+        self.task_monitor = TaskMonitor(self, self.running_tasks.copy(), config_path, self.gui_win_id)
 
         # logger.info(f"task_id: {spec.task_id}")
         spec.task_name = task_name
@@ -513,8 +522,8 @@ class MainController:
         spec.gui_win_id = self.gui_win_id
         spec.cli_args = sys.argv
         spec.game_launch = self.task_monitor.game_launch
-        spec.user_config = Config.snapshot()
-        if task_name in ["AutoBossProcessTask", "EchoMergeProcessTask", "DailyTask"]:
+        spec.user_config = Config.snapshot(config_path=config_path)
+        if task_name in ["BossRushTask", "EchoMergeTask", "DailyTask"]:
             spec.ocr_use_gpu = True
         else:
             spec.ocr_use_gpu = False

@@ -1196,7 +1196,7 @@ class BossWorkflow(AbstractWorkflow):
             logger.debug(f"task: {self.__class__.__name__}")
             self.ctx.runtime.taskFSM = self.fsm
             self.fsm.start()
-            self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.SUCCESS)
+            # self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
             self.ctx.control_service.activate()
             time.sleep(0.1)
             self.engine.run(self, local=self.local, **kwargs)

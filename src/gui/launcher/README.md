@@ -13,7 +13,7 @@ x64 Native Tools Command Prompt for VS 2022
 ```cmd
 rc wwa.rc
 
-cl wwa.c wwa.res /Fe:WWA.exe /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED /MANIFESTUAC:"level='requireAdministrator' uiAccess='false'"
+cl /utf-8 wwa.c wwa.res /Fe:WWA.exe /link /SUBSYSTEM:CONSOLE /MANIFEST:EMBED /MANIFESTUAC:"level='requireAdministrator' uiAccess='false'"
 ```
 
 
