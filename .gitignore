@@ -190,8 +190,7 @@ local/
 CLAUDE.md
 
 # vuepress
-.vuepress/.cache
-.vuepress/.temp
-.vuepress/dist
+docs/.vuepress/.cache
+docs/.vuepress/.temp
+docs/.vuepress/dist
 docs/node_modules
-
