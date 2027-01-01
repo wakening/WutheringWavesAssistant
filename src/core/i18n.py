@@ -1,6 +1,7 @@
 import ctypes
 import logging
 import re
+import sys
 from enum import Enum
 from functools import lru_cache
 
@@ -42,9 +43,21 @@ class Language(str, Enum):
     @staticmethod
     @lru_cache
     def sys_lang():
-        buf = ctypes.create_unicode_buffer(85)
-        ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, len(buf))
-        _locale = buf.value.lower()
+        if sys.platform == "win32":
+            buf = ctypes.create_unicode_buffer(85)
+            ctypes.windll.kernel32.GetUserDefaultLocaleName(buf, len(buf))
+            _locale = buf.value.lower()
+        else:
+            import locale
+
+            try:
+                _locale = (locale.getlocale()[0] or "").lower()
+            except Exception:
+                _locale = ""
+            if not _locale:
+                import os
+
+                _locale = (os.environ.get("LANG") or "en_US").lower()
 
         # if _locale in {"zh-tw", "zh-hk", "zh-mo"}:
         #     return Language.ZH_TW

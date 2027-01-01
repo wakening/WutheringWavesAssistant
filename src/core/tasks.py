@@ -1,6 +1,6 @@
 import logging
 import math
-import subprocess
+import sys
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -10,16 +10,15 @@ from multiprocessing import Process
 from typing import Iterable, Any, TypeVar, Callable, Mapping, Optional
 
 import psutil
-import win32gui
 
 from src.config import logging_config
-from src.core import message
+from src.core import message, environs
 from src.core.exceptions import ScreenshotError, StopError
 from src.core.geometry import AnchorPoint, Align
 from src.core.message import MsgSource, MsgTaskStatus, MsgType
 from src.core.runtime import RuntimeConfig
 from src.core.workflow import TaskSpec, IPCManager, NodeContext
-from src.util import hwnd_util, keymouse_util, file_util, audio_util
+from src.util import hwnd_util, keymouse_util, file_util, audio_util, process_util
 
 logger = logging.getLogger(__name__)
 
@@ -82,8 +81,8 @@ class ProcessTask(ABC):
         except Exception:
             logger.exception(f"任务[{self.name}]结束失败")
 
-    def join(self):
-        self._process.join()
+    def join(self, timeout=None):
+        self._process.join(timeout)
 
     def is_alive(self):
         return self._process.is_alive()
@@ -233,6 +232,9 @@ def create_parent_monitor(event, pid: int):
 
 
 def create_mouse_reset_monitor(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
+    if sys.platform != "win32":
+        return None
+
     def run(**run_kwargs):
         mouse_reset_task_run(event, spec, ipc, **run_kwargs)
         # from src.util import cursor_guard_util
@@ -245,6 +247,10 @@ def create_mouse_reset_monitor(event, spec: TaskSpec, ipc: IPCManager, **kwargs)
 
 
 def mouse_reset_task_run(event, spec, ipc, **kwargs):
+    if sys.platform != "win32":
+        return
+    import win32gui
+
     logging_config.setup_logging(ipc.log_queue)
     logger.info("鼠标重置任务开始运行")
     from pynput.mouse import Controller
@@ -312,6 +318,8 @@ def task_init(event, spec: TaskSpec, ipc: IPCManager, is_thread=False, source=No
 
 
 def release_press_key(ctx):
+    if sys.platform != "win32":
+        return
     try:
         keymouse_util.mouse_left_up(ctx.window_service.window, 0, 0)
         keymouse_util.mouse_right_up(ctx.window_service.window, 0, 0)
@@ -463,6 +471,8 @@ class PrepareTask:
 
     def start_game(self):
         """ 启动游戏 """
+        if sys.platform != "win32":
+            return True
         try:
             if hwnd_util.get_hwnd(self.spec.game_launch.executable, force=True):
                 return True
@@ -473,10 +483,7 @@ class PrepareTask:
                 popen_args.extend(self.spec.game_launch.cmdline[1:])
             logger.debug(f"subprocess: {popen_args}")
 
-            subprocess.Popen(
-                popen_args,
-                creationflags=subprocess.DETACHED_PROCESS
-            )
+            process_util.launch_game(popen_args)
 
             self._sleep(20)
             deadline = time.monotonic() + 4 * 60
@@ -504,6 +511,8 @@ class PrepareTask:
         return False
 
     def mute_game(self, *, mute=True, timeout: float = 15.0):
+        if sys.platform != "win32":
+            return
         if mute:
             self._mute_game(timeout)
             return
@@ -561,7 +570,7 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
         pre_task = PrepareTask(event, spec, ipc, **kwargs)
         # 启动游戏
-        if ctx.runtime.cfg.daily.startGame:
+        if environs.local_win() and ctx.runtime.cfg.daily.startGame:
             if not pre_task.start_game():
                 logger.warning(f"Failed to start the game")
                 ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.FAILED)
@@ -580,11 +589,12 @@ def daily_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
             pre_task.mute_game(mute=True)
 
         # 1. 先获取当前鼠标位置
-        original_x, original_y = keymouse_util.get_mouse_position()
+        if environs.local_win():
+            original_x, original_y = keymouse_util.get_mouse_position()
 
         ctx.control_service.activate()
 
-        if spec.gui_win_id is not None:
+        if environs.local_win() and spec.gui_win_id is not None:
             # 3. 取消游戏窗口的置顶状态
             hwnd_util.set_window_not_topmost(ctx.window_service.window)
             # 2. 释放鼠标限制（如果有）
@@ -640,7 +650,7 @@ def boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
         ctx.control_service.activate()
         time.sleep(0.2)
 
-        if spec.gui_win_id is not None:
+        if environs.local_win() and spec.gui_win_id is not None:
             # 1. 先获取当前鼠标位置
             original_x, original_y = keymouse_util.get_mouse_position()
             # 2. 释放鼠标限制（如果有）
@@ -665,10 +675,11 @@ def boss_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
             wf = BossWorkflow(ctx)
             wf.execute()
         except ScreenshotError as e:
-            try:
-                hwnd_util.force_close_process(ctx.window_service.window)
-            except Exception:
-                pass
+            if sys.platform == "win32":
+                try:
+                    hwnd_util.force_close_process(ctx.window_service.window)
+                except Exception:
+                    pass
             raise e
         except KeyboardInterrupt as e:
             logger.warning(f"KeyboardInterrupt: {e}")
@@ -693,6 +704,7 @@ def explore_task(event, spec: TaskSpec, ipc: IPCManager, **kwargs):
 
         ctx, container = task_init(event, spec, ipc, source=MsgSource.EXPLORE_TASK, **kwargs)
         logger.info(f"探索任务开始运行, task_id: {spec.task_id}")
+        ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
         create_parent_monitor(event, spec.leader_pid)
 
         try:

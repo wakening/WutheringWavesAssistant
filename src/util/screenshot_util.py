@@ -1,10 +1,15 @@
 import ctypes
 import logging
+import sys
 
 import numpy as np
-import win32con
-import win32gui
-import win32ui
+
+if sys.platform == "win32":
+    import win32con
+    import win32gui
+    import win32ui
+else:
+    win32con = win32gui = win32ui = None
 
 logger = logging.getLogger(__name__)
 

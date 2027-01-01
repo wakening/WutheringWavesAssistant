@@ -274,6 +274,7 @@ class Device(str, Enum):
     Auto = "Auto"
     CUDA = "CUDA"
     DML = "DML"
+    WebGPU = "WebGPU"
     CPU = "CPU"
 
     def is_gpu(self):

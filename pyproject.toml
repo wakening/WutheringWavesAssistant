@@ -1,36 +1,38 @@
 [project]
 name = "wuthering-waves-assistant"
-version = "3.0"
+version = "4.0"
 description = "Wuthering Waves Assistant"
 authors = [
     { name = "wakening", email = "MzUwODA3OTg5Mw==@qq.com" }
 ]
 license = { text = "AGPL-3.0" }
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     "numpy (==1.26.4)",
     "opencv-python (>=4.11.0.0)",
     "rapidocr (==3.5.0)",
-    "onnxruntime (==1.20.0) ; extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra == 'cpu' ",
-    "onnxruntime-directml (==1.20.0) ; extra == 'cu126' or extra == 'cu129' or extra == 'cu118' or extra == 'dml' ",
     "pyside6-fluent-widgets[full] (==1.7.6)",
     "pyside6 (>=6.8.0,<7.0.0)",
     "dependency-injector (>=4.45.0,<5.0.0)",
     "mss (>=10.0.0)",
-    "pywin32 (>=308)",
-    "pynput",
-    "pydirectinput",
+    "pywin32 (>=308) ; sys_platform == 'win32' ",
+    "pynput ; sys_platform == 'win32' ",
+    "pydirectinput ; sys_platform == 'win32' ",
     "pillow",
     "pydantic",
     "psutil (>=7.0.0,<8.0.0)",
     "colorlog",
-    "pycaw (==20240210)",
+    "pycaw (==20240210) ; sys_platform == 'win32' ",
     "omegaconf",
 ] # https://python-poetry.org/docs/dependency-specification/#extra-environment-marker
 
 
 [project.optional-dependencies]
+webgpu = [
+    "onnxruntime (>=1.32.0,<1.33.0)",
+    "onnxruntime-ep-webgpu (==0.6.0)",
+]
 cu129 = [
     "paddlepaddle-gpu (==3.2.2)",
     "onnxruntime-directml (==1.20.0)",
@@ -85,73 +87,74 @@ dev = [
 
 [tool.poetry.dependencies]
 onnxruntime = [
-    { markers = "extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra == 'cpu'" },
+    { markers = "extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'webgpu' and extra == 'cpu'" },
+    { markers = "extra != 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra == 'webgpu'" },
 ]
 onnxruntime-directml = [
-    { markers = "extra == 'cu126' or extra == 'cu129' or extra == 'cu118' or extra == 'dml'"},
+    { markers = "(extra == 'cu126' or extra == 'cu129' or extra == 'cu118' or extra == 'dml') and extra != 'webgpu' and sys_platform == 'win32'"},
 ]
 paddlepaddle-gpu = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 # cuda12
 nvidia-cublas-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-cuda-runtime-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-cudnn-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-cufft-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-curand-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-cusolver-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-cusparse-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu129"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu126"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu129"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu126"},
 ]
 nvidia-nvjitlink-cu12 = [
-    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "nvidia"},
-    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu'", source = "nvidia"},
+    { markers = "extra == 'cu129' and extra != 'cu126' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "nvidia"},
+    { markers = "extra == 'cu126' and extra != 'cu129' and extra != 'cu118' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "nvidia"},
 ]
 # cu118
 nvidia-cublas-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-cuda-nvrtc-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-cuda-runtime-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-cudnn-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "nvidia"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "nvidia"},
 ]
 nvidia-cufft-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-curand-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-cusolver-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 nvidia-cusparse-cu11 = [
-    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu'", source = "paddlepaddle-cu118"},
+    { markers = "extra == 'cu118' and extra != 'cu126' and extra != 'cu129' and extra != 'dml' and extra != 'cpu' and extra != 'webgpu'", source = "paddlepaddle-cu118"},
 ]
 
 

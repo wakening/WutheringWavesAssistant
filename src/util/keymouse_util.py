@@ -1,11 +1,15 @@
 import ctypes
 import logging
 import random
+import sys
 import time
 
-import win32api
-import win32con
-import win32gui
+if sys.platform == "win32":
+    import win32api
+    import win32con
+    import win32gui
+else:
+    win32api = win32con = win32gui = None
 
 logger = logging.getLogger(__name__)
 
@@ -46,22 +50,22 @@ KEYBOARD_VK_MAPPING: dict[str, int] = {
     "X": 88,
     "Y": 89,
     "Z": 90,
-    "LSHIFT": win32con.VK_LSHIFT,
-    "ESC": win32con.VK_ESCAPE,
-    "SPACE": win32con.VK_SPACE,
-    "F1": win32con.VK_F1,
-    "F2": win32con.VK_F2,
-    "F3": win32con.VK_F3,
-    "F4": win32con.VK_F4,
-    "F5": win32con.VK_F5,
-    "F6": win32con.VK_F6,
-    "F7": win32con.VK_F7,
-    "F8": win32con.VK_F8,
-    "F9": win32con.VK_F9,
-    "F10": win32con.VK_F10,
-    "F11": win32con.VK_F11,
-    "F12": win32con.VK_F12,
-    "ENTER": win32con.VK_RETURN,
+    "LSHIFT": 0xA0,
+    "ESC": 0x1B,
+    "SPACE": 0x20,
+    "F1": 0x70,
+    "F2": 0x71,
+    "F3": 0x72,
+    "F4": 0x73,
+    "F5": 0x74,
+    "F6": 0x75,
+    "F7": 0x76,
+    "F8": 0x77,
+    "F9": 0x78,
+    "F10": 0x79,
+    "F11": 0x7A,
+    "F12": 0x7B,
+    "ENTER": 0x0D,
 }
 
 VK_KEYBOARD_MAPPING: dict[int, str] = {v: k for k, v in KEYBOARD_VK_MAPPING.items()}
@@ -171,7 +175,7 @@ def middle_click(hwnd, x: int | float = 0, y: int | float = 0, seconds: float = 
     l_param = win32api.MAKELONG(x, y)
     win32gui.PostMessage(hwnd, win32con.WM_MBUTTONDOWN, win32con.MK_MBUTTON, l_param)
     __sleep(seconds)
-    win32gui.PostMessage(hwnd, win32con.WM_MBUTTONUP, win32con.MK_MBUTTON, l_param)
+    win32gui.PostMessage(hwnd, win32con.WM_MBUTTONUP, 0, l_param)
 
 
 # noinspection PyUnresolvedReferences
@@ -320,4 +324,3 @@ def input_text(hwnd, text: str, seconds: float = 0.0):
     for char in text:
         input_char(hwnd, char, 0.03)
     __sleep(seconds)
-

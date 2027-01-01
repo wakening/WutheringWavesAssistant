@@ -218,6 +218,7 @@ class AbstractOcrService(OCRService, ABC):
         # GPU模式
         is_cuda = None
         is_dml = None
+        is_webgpu = None
 
         # importlib.util.find_spec("onnxruntime")
         import onnxruntime
@@ -231,6 +232,8 @@ class AbstractOcrService(OCRService, ABC):
         # 检查dml，ort-dml
         elif "DmlExecutionProvider" in ort_providers:
             is_dml = True
+        elif "WebGpuExecutionProvider" in ort_providers:
+            is_webgpu = True
 
         # 没有GPU环境，降级
         if is_cuda is None and is_dml is None:
@@ -243,6 +246,9 @@ class AbstractOcrService(OCRService, ABC):
         elif is_dml:
             logger.info("OCR using DML ✅")
             return Device.DML
+        elif is_webgpu:
+            logger.info("OCR using WebGPU ✅")
+            return Device.WebGPU
 
         raise NotImplementedError()
 
@@ -254,7 +260,7 @@ class RapidOcrServiceImpl(AbstractOcrService):
         super().__init__(context, window_service, img_service)
 
         self._engine = rapidocr_util.create_ocr(
-            use_gpu=self._device == Device.CUDA, use_dml=self._device == Device.DML)
+            use_gpu=self._device == Device.CUDA, use_dml=self._device == Device.DML, use_web_gpu=self._device == Device.WebGPU)
         self._last_time = time.time()
 
     def search_text(self, results: list[TextPosition], target: str) -> TextPosition | None:
@@ -474,3 +480,111 @@ class PaddleOcrServiceImpl(AbstractOcrService):
 # SVTR
 # class SVTROcrServiceImpl(OCRService):
 #     pass
+
+
+class RemoteOcrServiceImpl(RapidOcrServiceImpl):
+    """通过 ocr-service 微服务识别；所有新增 import 均写在方法内部。"""
+
+    def __init__(self, context=None, window_service: WindowService | None = None,
+                 img_service: ImgService | None = None, base_url: str | None = None, timeout: float = 30.0):
+        import os
+
+        self._context = context
+        self._window_service = window_service
+        self._img_service = img_service
+        self._base_url = (
+            base_url or os.environ.get("WWA_OCR_SERVICE_URL", "http://127.0.0.1:8767")
+        ).rstrip("/")
+        self._timeout = float(timeout)
+
+    def _recognize_remote(self, image: np.ndarray) -> dict:
+        import base64
+        import json
+        import urllib.error
+        import urllib.request
+
+        import cv2
+        from src.core.exceptions import RemoteOcrError
+
+        success, encoded = cv2.imencode(".png", image)
+        if not success:
+            logger.error("Failed to encode OCR request image")
+            raise RemoteOcrError("Failed to encode OCR request image")
+        payload = json.dumps(
+            {"image": base64.b64encode(encoded.tobytes()).decode("ascii")}
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            self._base_url + "/recognize",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        error_type = "RuntimeError"
+        error_message = ""
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+                body = json.load(response)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            try:
+                error = json.loads(detail).get("error") or {}
+                error_type = str(error.get("type") or "HTTPError")
+                error_message = str(error.get("message") or detail)
+            except Exception:
+                error_message = f"HTTP {exc.code}: {detail}"
+        except urllib.error.URLError as exc:
+            error_message = f"Cannot connect to ocr-service {self._base_url}: {exc.reason}"
+        else:
+            if body.get("success") and "result" in body:
+                return body["result"]
+            error = body.get("error") or {}
+            error_type = str(error.get("type") or "RemoteError")
+            error_message = str(error.get("message") or "ocr-service returned failure")
+        logger.error("ocr-service error (%s): %s", error_type, error_message)
+        raise RemoteOcrError(f"{error_type}: {error_message}")
+
+    def ocr(self, img: np.ndarray, position: Position | DynamicPosition | None = None,
+            det=True, rec=True, cls=False) -> list[TextPosition]:
+        if not ((det is True and rec is True and cls is False)
+                or (det is False and rec is True and cls is False)):
+            raise NotImplementedError("不支持的识别方式")
+        if position is not None:
+            if isinstance(position, DynamicPosition):
+                w, h = self._window_service.get_client_wh()
+                position = position.to_position(h, w)
+            img = img[position.y1:position.y2, position.x1:position.x2]
+        result = self._recognize_remote(img)
+
+        from types import SimpleNamespace
+
+        from src.core.regions import RapidocrPosition
+
+        output = SimpleNamespace(
+            boxes=result.get("boxes"), scores=result.get("scores"), txts=result.get("txts")
+        )
+        return RapidocrPosition.format(output)
+
+    def query(
+            self,
+            img: np.ndarray,
+            roi: BBox | None = None,
+            det=True,
+            rec=True,
+            cls=False,
+            resize=True,
+    ) -> OcrResult:
+        if not (det is True and rec is True and cls is False):
+            raise NotImplementedError("远程 OCR 仅支持 det=True、rec=True、cls=False 的 query")
+
+        from types import SimpleNamespace
+
+        from src.core.geometry import RapidocrTextBox
+        from src.core.pages import OcrResult
+
+        itf = ImageTransform()
+        prepared = itf.prepare(img, roi=roi)
+        result = self._recognize_remote(prepared)
+        output = SimpleNamespace(
+            boxes=result.get("boxes"), scores=result.get("scores"), txts=result.get("txts")
+        )
+        return OcrResult(itf.restore_boxes(RapidocrTextBox.format(output)))

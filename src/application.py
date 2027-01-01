@@ -8,8 +8,14 @@ for risk in ["AhI="]:
 
 
 def gui_is_exist():
-    from src.util import windows_util
-    windows_util.show_windows_notification("同一路径下只能启动一个实例！多开可拷贝一份代码到其他目录启动")
+    import logging
+    import sys
+
+    logging.getLogger(__name__).error("同一路径下只能启动一个实例！多开可拷贝一份代码到其他目录启动")
+    if sys.platform == "win32":
+        from src.util import windows_util
+
+        windows_util.show_windows_notification("同一路径下只能启动一个实例！多开可拷贝一份代码到其他目录启动")
     sys.exit(1)
 
 
@@ -30,16 +36,20 @@ def _run_gui():
     environs.load_env()
 
     from src.config import logging_config
+    # 仅 GUI 模式启用供界面消费的日志队列
+    logging_config.set_log_queue_enabled(True)
     logging_config.setup_logging()
 
     import logging
     logger = logging.getLogger(__name__)
 
-    from src.util import windows_util
-    if not windows_util.is_admin():
-        logger.error("请以管理员身份运行！")
-        windows_util.show_windows_notification("请以管理员身份运行！")
-        sys.exit(1)
+    if sys.platform == "win32":
+        from src.util import windows_util
+
+        if not windows_util.is_admin():
+            logger.error("请以管理员身份运行！")
+            windows_util.show_windows_notification("请以管理员身份运行！")
+            sys.exit(1)
 
     logger.info("https://github.com/wakening/WutheringWavesAssistant")
 

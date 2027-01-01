@@ -61,3 +61,30 @@ class StopError(Exception):
     def __init__(self, message="Stopped intentionally"):
         super().__init__(message)
 
+
+class RemoteServiceError(Exception):
+    """Base error for failures reported by a remote microservice."""
+
+    def __init__(self, message="Remote service call failed"):
+        super().__init__(message)
+
+
+class RemoteOcrError(RemoteServiceError):
+    """Remote OCR service call failed."""
+
+    def __init__(self, message="Remote OCR service call failed"):
+        super().__init__(message)
+
+
+class RemoteOdError(RemoteServiceError):
+    """Remote object detection service call failed."""
+
+    def __init__(self, message="Remote object detection service call failed"):
+        super().__init__(message)
+
+
+class RemoteControlError(RemoteServiceError):
+    """Remote control service call failed."""
+
+    def __init__(self, message="Remote control service call failed"):
+        super().__init__(message)

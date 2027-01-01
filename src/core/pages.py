@@ -754,7 +754,7 @@ class UIOp:
 
         if close_window:
             # 卡在加载，强制关闭
-            self.ctx.control_service.close_window()
+            self.ctx.window_service.close_window()
             raise Exception("Return to overworld failed")
         return False
 

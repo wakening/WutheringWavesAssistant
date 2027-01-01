@@ -2,7 +2,6 @@ import logging
 import multiprocessing
 import os
 import queue
-import subprocess
 import sys
 import threading
 import time
@@ -12,12 +11,13 @@ from typing import Sequence, Dict
 
 from src import __version__
 from src.config.config import Config
+from src.core import environs
 from src.core.exceptions import StopError
 from src.core.message import ProcessBridge, MessageBus, MsgSource
 from src.core.runtime import RuntimeConfig, ResourceQuality
 from src.core.tasks import EchoMergeProcessTask
 from src.core.workflow import TaskSpec, IPCManager, GameLaunch
-from src.util import hwnd_util, file_util
+from src.util import hwnd_util, file_util, process_util
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,14 @@ class TaskMonitor:
         # 参数快照
         self.rt_cfg = RuntimeConfig(Config.load_user_config(config_path=param_config_path))
 
-        self.game_launch = self.get_game_launch()
+        if environs.local_win():
+            self.game_launch = self.get_game_launch()
+        else:
+            from src.core.workflow import GameLaunch
+            from src.util import winreg_util
+
+            placeholder = winreg_util.get_install_path() or "/game/Wuthering Waves Game/Wuthering Waves.exe"
+            self.game_launch = GameLaunch(placeholder, [placeholder])
         self.game_path = self.game_launch.executable
         logger.info("Path: %s", self.game_path)
 
@@ -54,16 +61,29 @@ class TaskMonitor:
         self._monitor_thread = threading.Thread(target=self.run)
         self._monitor_thread.daemon = True
 
+        # if environs.local_win():
+        #     self._monitor_thread = threading.Thread(target=self.run)
+        #     self._monitor_thread.daemon = True
+        # else:
+        #     self._monitor_thread = None
+
     def start(self):
+        if sys.platform != "win32":
+            return
         self._monitor_event.set()
         self._monitor_thread.start()
 
     def stop(self, need_join: bool = True):
+        if sys.platform != "win32":
+            self._monitor_event.clear()
+            return
         self._monitor_event.clear()
         if need_join:
             self._monitor_thread.join()
 
     def run(self):
+        if sys.platform != "win32":
+            return
         # TODO 多任务运行管理
         if "EchoMergeTask" in self.running_tasks:
             self._run_EchoMergeProcessTask(task_name="EchoMergeTask")
@@ -273,10 +293,7 @@ class TaskMonitor:
             if self.game_launch.cmdline and len(self.game_launch.cmdline) > 1:
                 popen_args.extend(self.game_launch.cmdline[1:])
             logger.debug(f"subprocess: {popen_args}")
-            subprocess.Popen(
-                popen_args,
-                creationflags=subprocess.DETACHED_PROCESS
-            )
+            process_util.launch_game(popen_args)
             self._sleep(20)
             deadline = time.monotonic() + 4 * 60
             while time.monotonic() < deadline:
@@ -307,10 +324,7 @@ class TaskMonitor:
             if self.game_launch.cmdline and len(self.game_launch.cmdline) > 1:
                 popen_args.extend(self.game_launch.cmdline[1:])
             logger.debug(f"subprocess: {popen_args}")
-            subprocess.Popen(
-                popen_args,
-                creationflags=subprocess.DETACHED_PROCESS
-            )
+            process_util.launch_game(popen_args)
         except Exception as e:
             logger.exception(e)
 

@@ -100,3 +100,103 @@ class ImgServiceImpl(ImgService):
         if ratio is None:
             ratio = self._window_service.get_ratio()
         return img_util.resize_by_ratio(img, ratio)
+
+
+class RemoteImgServiceImpl(ImgServiceImpl):
+    """Full-client screenshots via window-service; template matching and resizing stay local.
+
+    The handle is obtained through the injected WindowService. No cropping or
+    region handling is performed here; callers process the returned full image
+    with BBoxes. All added imports are inside methods.
+    """
+
+    def __init__(self, context=None, window_service: WindowService | None = None,
+                 base_url: str | None = None, timeout: float = 10.0,
+                 background_method: str = "printwindow"):
+        import os
+
+        if background_method not in ("printwindow", "wgc"):
+            raise ValueError("background_method must be printwindow or wgc")
+        self._context = context
+        self._window_service = window_service
+        self._template_img_cache: dict[str, np.ndarray] = {}
+        self._capture_mode: Enum = ImgService.CaptureEnum.BG
+        self._base_url = (
+            base_url or os.environ.get("WWA_WINDOW_SERVICE_URL", "http://127.0.0.1:8765")
+        ).rstrip("/")
+        self._timeout = float(timeout)
+        self._background_method = background_method
+
+    def _capture_remote(self, method: str, handle: int) -> np.ndarray:
+        import base64
+        import json
+        import urllib.error
+        import urllib.request
+
+        import cv2
+        import numpy as np
+
+        payload = {"method": method, "handle": int(handle)}
+        request = urllib.request.Request(
+            self._base_url + "/screenshot",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        error_type = "RuntimeError"
+        error_message = ""
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+                body = json.load(response)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            try:
+                error = json.loads(detail).get("error") or {}
+                error_type = str(error.get("type") or "HTTPError")
+                error_message = str(error.get("message") or detail)
+            except Exception:
+                error_message = f"HTTP {exc.code}: {detail}"
+        except urllib.error.URLError as exc:
+            error_message = f"Cannot connect to window-service {self._base_url}: {exc.reason}"
+        else:
+            if body.get("success"):
+                error_message = ""
+            else:
+                error = body.get("error") or {}
+                error_type = str(error.get("type") or "RemoteError")
+                error_message = str(error.get("message") or "window-service returned failure")
+        if error_message:
+            logger.error("window-service screenshot error (%s): %s", error_type, error_message)
+            raise RuntimeError(f"{error_type}: {error_message}")
+        image = cv2.imdecode(
+            np.frombuffer(base64.b64decode(body["result"]["image"]), np.uint8),
+            cv2.IMREAD_COLOR,
+        )
+        if image is None:
+            raise RuntimeError("Failed to decode PNG returned by window-service")
+        return image
+
+    def _background_capture(self) -> np.ndarray:
+        import time
+
+        try:
+            return self._capture_remote(self._background_method, self._window_service.window)
+        except Exception:
+            time.sleep(0.05)
+            return self._capture_remote(self._background_method, self._window_service.window)
+
+    def screenshot(self, region: tuple[float, float, float, float] | DynamicPosition | None = None) -> np.ndarray:
+        from src.core.exceptions import BackgroundScreenshotError
+
+        try:
+            return self._background_capture()
+        except Exception as exc:
+            raise BackgroundScreenshotError() from exc
+
+    def screenshot_window(self, window) -> np.ndarray:
+        from src.core.exceptions import BackgroundScreenshotError
+
+        try:
+            return self._capture_remote("printwindow", window)
+        except Exception as exc:
+            raise BackgroundScreenshotError() from exc

@@ -9,15 +9,22 @@ window窗口工具
 import ctypes
 import logging
 import re
+import sys
 import time
-from ctypes import windll
 from pathlib import Path
 
 import psutil
-import win32api
-import win32con
-import win32gui
-import win32process
+
+if sys.platform == "win32":
+    from ctypes import windll
+
+    import win32api
+    import win32con
+    import win32gui
+    import win32process
+else:
+    windll = None
+    win32api = win32con = win32gui = win32process = None
 
 logger = logging.getLogger(__name__)
 
@@ -140,6 +147,8 @@ def get_hwnd_by_class_and_title(class_name: str, titles: list[str] | str) -> lis
 
 
 def get_hwnds() -> list:
+    if sys.platform != "win32":
+        return []
     return get_hwnd_by_class_and_title(WUWA_HWND_CLASS_NAME, WUWA_HWND_TITLE)
 
 
@@ -151,6 +160,8 @@ def get_hwnd(filter_path: str | None = None, force: bool = False) -> int | None:
     :param force: 默认False宽松模式，没有匹配到就返回随机第一个；为True 则强制窗口路径必须为指定路径的程序，否则返回None
     :return:
     """
+    if sys.platform != "win32":
+        return None
     if filter_path is not None:
         logger.debug(f"get_hwnd入参: {filter_path}")
     hwnds = get_hwnds()
@@ -298,6 +309,8 @@ def enable_dpi_awareness():
     """
     启用全局DPI感知，支持每显示器DPI感知
     """
+    if sys.platform != "win32":
+        return
     logger.debug("Enable global DPI awareness")
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE)
@@ -544,4 +557,3 @@ def is_foreground_window(hwnd):
     foreground_hwnd = win32gui.GetForegroundWindow()
     # 判断目标窗口句柄是否与前台窗口句柄相同
     return hwnd == foreground_hwnd
-

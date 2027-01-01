@@ -1,7 +1,12 @@
 import logging
+import sys
 
-import comtypes
-from pycaw.pycaw import AudioUtilities, ISimpleAudioVolume
+if sys.platform == "win32":
+    import comtypes
+    from pycaw.pycaw import AudioUtilities, ISimpleAudioVolume
+else:
+    comtypes = None
+    AudioUtilities = ISimpleAudioVolume = None
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +19,8 @@ def mute_program(exe_name: str, mute: bool = True) -> bool:
     :param mute: True = 静音, False = 取消静音
     :return 是否设置成功
     """
+    if sys.platform != "win32":
+        return False
     # 初始化COM
     comtypes.CoInitialize()
     try:
@@ -42,6 +49,8 @@ def is_muted(exe_name: str) -> bool | None:
     :param exe_name: 程序的 exe 名称（例如 'chrome.exe'）
     :return True 静音了 False 没静音 None 目标进程不存在
     """
+    if sys.platform != "win32":
+        return None
     # 初始化COM
     comtypes.CoInitialize()
     try:

@@ -1,8 +1,15 @@
 import logging
-import winreg
+import sys
 from pathlib import Path
 
+if sys.platform == "win32":
+    import winreg
+else:
+    winreg = None
+
 logger = logging.getLogger(__name__)
+
+LINUX_GAME_PATH = "/game/Wuthering Waves Game/Wuthering Waves.exe"
 
 WINREG_GAME_KEYS = [
     r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\KRInstall Wuthering Waves",
@@ -11,6 +18,8 @@ WINREG_GAME_KEYS = [
 
 
 def get_install_path() -> str | None:
+    if sys.platform != "win32":
+        return LINUX_GAME_PATH
     for key_str in WINREG_GAME_KEYS:
         try:
             with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_str) as key:

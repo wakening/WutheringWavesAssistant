@@ -2,24 +2,31 @@ import ctypes
 import logging
 import random
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
-import win32con
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
+
+if sys.platform == "win32":
+    import win32con
+else:
+    win32con = None
 
 from src.core.color import ColorRule, Color, RuleMode
 from src.core.combat.combat_system import CombatSystem
 from src.core.exceptions import StopError
 from src.core.geometry import AnchorBBox, Align, AnchorPoint, Scaler
 from src.core.i18n import I18nText
+from src.core.message import MsgType, MsgTaskStatus
 from src.core.pages import UIOp
 from src.core.resonator import TeamMember
 from src.core.resource import Icon
+from src.core.task import TaskFSM
 from src.core.workflow import NodeContext, AbstractWorkflow
 from src.service.common_workflow import RateLimiter
 from src.util import img_util, img_template_util
@@ -35,10 +42,10 @@ MOD_ALT   = 1 << 2
 MOD_WIN   = 1 << 3
 
 MOD_DEFS = {
-    "ctrl":  (MOD_CTRL,  [win32con.VK_LCONTROL, win32con.VK_RCONTROL]),
-    "shift": (MOD_SHIFT, [win32con.VK_LSHIFT,   win32con.VK_RSHIFT]),
-    "alt":   (MOD_ALT,   [win32con.VK_LMENU,    win32con.VK_RMENU]),
-    "win":   (MOD_WIN,   [win32con.VK_LWIN,     win32con.VK_RWIN]),
+    "ctrl":  (MOD_CTRL,  [0xA2, 0xA3]),
+    "shift": (MOD_SHIFT, [0xA0, 0xA1]),
+    "alt":   (MOD_ALT,   [0xA4, 0xA5]),
+    "win":   (MOD_WIN,   [0x5B, 0x5C]),
 }
 
 
@@ -345,6 +352,8 @@ class ExploreWorkflow(AbstractWorkflow):
     def __init__(self, ctx: NodeContext):
         super().__init__(ctx)
 
+        self.fsm = TaskFSM(name="ExploreWorkflow")
+
         self.combat_system = None
         self.click_cooldown = 0.5  # 防止重复点击间隔时间，秒
         self.last_time = time.monotonic() - self.click_cooldown
@@ -499,7 +508,25 @@ class ExploreWorkflow(AbstractWorkflow):
         self.__async_init()
 
     def execute(self, **kwargs):
-        logger.debug(f"task: {self.__class__.__name__}")
+        try:
+            logger.debug(f"task: {self.__class__.__name__}")
+            self.ctx.runtime.taskFSM = self.fsm
+            self.fsm.start()
+            # self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.RUNNING)
+
+            self._execute(**kwargs)
+        finally:
+            try:
+                self.ctx.runtime.taskFSM.complete()
+                self.ctx.runtime.send(MsgType.TASK_STATUS, status=MsgTaskStatus.SUCCESS)
+                # self.ctx.ipc.event_queue.put({
+                #     "task": {"ExploreTask": "finished"}
+                # }, block=True)
+            except Exception:
+                pass
+
+    def _execute(self, **kwargs):
+        # logger.debug(f"task: {self.__class__.__name__}")
 
         cfg = self.ctx.runtime.cfg.explore
         logger.debug(f"{cfg}")

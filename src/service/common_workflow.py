@@ -948,11 +948,11 @@ class Slider:
         start_indices = np.flatnonzero(is_white)
         if not start_indices.size:
             return None, None
-        start = start_indices[0]
+        start = int(start_indices[0])
         # 从白色起点开始，找第一个非白色点
         end_indices = np.flatnonzero(~is_white[start:])
         if end_indices.size:
-            end = start + end_indices[0] - 1
+            end = int(start + end_indices[0] - 1)
         else:
             end = img.shape[0] - 1
         return (

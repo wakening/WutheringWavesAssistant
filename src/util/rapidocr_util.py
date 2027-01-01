@@ -83,12 +83,14 @@ else:
     }
 
 
-def create_ocr(*, use_gpu: bool = False, use_dml=False) -> RapidOCR:
+def create_ocr(*, use_gpu: bool = False, use_dml=False, use_web_gpu=False) -> RapidOCR:
     # https://rapidai.github.io/RapidOCRDocs/main/install_usage/rapidocr/API/RapidOCR/#_1
     if use_gpu:
         params = _GPU_PADDLEPADDLE_PARAMS
     elif use_dml:
         params = _DML_PARAMS
+    # elif use_web_gpu:
+    #     params = _CPU_PARAMS  # TODO rapidocr
     else:
         params = _CPU_PARAMS
     engine = RapidOCR(

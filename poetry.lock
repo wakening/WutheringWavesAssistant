@@ -50,14 +50,13 @@ description = "High level compatibility layer for multiple asynchronous event lo
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "anyio-4.9.0-py3-none-any.whl", hash = "sha256:9f76d541cad6e36af7beb62e978876f3b41e3e04f2c1fbf0884604c0a9c4d93c"},
     {file = "anyio-4.9.0.tar.gz", hash = "sha256:673c0c244e15788651a4ff38710fea9675823028a6f08a5eda409e0c9840a028"},
 ]
 
 [package.dependencies]
-exceptiongroup = {version = ">=1.0.2", markers = "python_version < \"3.11\""}
 idna = ">=2.8"
 sniffio = ">=1.1"
 typing_extensions = {version = ">=4.5", markers = "python_version < \"3.13\""}
@@ -248,7 +247,7 @@ description = "Colored terminal output for Python's logging module"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "coloredlogs-15.0.1-py2.py3-none-any.whl", hash = "sha256:612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934"},
     {file = "coloredlogs-15.0.1.tar.gz", hash = "sha256:7c991aa71a4577af2f82600d8f8f3a89f936baeaf9b50a9c197da014e5bf16b0"},
@@ -300,6 +299,7 @@ description = "Pure Python COM package"
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
+markers = "sys_platform == \"win32\""
 files = [
     {file = "comtypes-1.4.10-py3-none-any.whl", hash = "sha256:e078555721ee7ab40648a3363697d420b845b323e5944b55846e96aff97d2534"},
     {file = "comtypes-1.4.10.zip", hash = "sha256:b92372e76299836177b41aeda784225e18c5071c6bacdab88a7433224a4dc912"},
@@ -512,34 +512,6 @@ pydantic2 = ["pydantic-settings"]
 yaml = ["pyyaml"]
 
 [[package]]
-name = "evdev"
-version = "1.9.1"
-description = "Bindings to the Linux input handling subsystem"
-optional = false
-python-versions = ">=3.8"
-groups = ["main"]
-markers = "\"linux\" in sys_platform"
-files = [
-    {file = "evdev-1.9.1.tar.gz", hash = "sha256:dc640a064cb1c9fe1f8b970dc2039945a2a275d7b7ee62284bf427238abe45ee"},
-]
-
-[[package]]
-name = "exceptiongroup"
-version = "1.2.2"
-description = "Backport of PEP 654 (exception groups)"
-optional = true
-python-versions = ">=3.7"
-groups = ["main"]
-markers = "(extra == \"paddleocr\" or extra == \"dev\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\") and python_version == \"3.10\""
-files = [
-    {file = "exceptiongroup-1.2.2-py3-none-any.whl", hash = "sha256:3111b9d131c238bec2f8f516e123e14ba243563fb135d3fe885990585aa7795b"},
-    {file = "exceptiongroup-1.2.2.tar.gz", hash = "sha256:47c2edf7c6738fafb49fd34290706d1a1a2f4d1c6df275526b62cbb4aa5393cc"},
-]
-
-[package.extras]
-test = ["pytest (>=6)"]
-
-[[package]]
 name = "filelock"
 version = "3.20.3"
 description = "A platform independent file lock."
@@ -559,7 +531,7 @@ description = "The FlatBuffers serialization format for Python"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra == \"webgpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "flatbuffers-25.2.10-py2.py3-none-any.whl", hash = "sha256:ebba5f4d5ea615af3f7fd70fc310636fbb2bbd1f566ac0a23d98dd412de50051"},
     {file = "flatbuffers-25.2.10.tar.gz", hash = "sha256:97e451377a41262f8d9bd4295cc836133415cc03d8cb966410a4af92eb00d26e"},
@@ -701,7 +673,7 @@ description = "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "h11-0.14.0-py3-none-any.whl", hash = "sha256:e3fe4ac4b851c468cc8363d500db52c2ead036020723024a109d37346efaa761"},
     {file = "h11-0.14.0.tar.gz", hash = "sha256:8f19fbbe99e72420ff35c00b27a34cb9937e902a8b810e2c88300c6f0a3b699d"},
@@ -750,7 +722,7 @@ description = "A minimal low-level HTTP client."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "httpcore-1.0.7-py3-none-any.whl", hash = "sha256:a3fff8f43dc260d5bd363d9f9cf1830fa3a458b332856f34282de498ed420edd"},
     {file = "httpcore-1.0.7.tar.gz", hash = "sha256:8551cb62a169ec7162ac7be8d4817d561f60e08eaa485234898414bb5a8a0b4c"},
@@ -773,7 +745,7 @@ description = "The next generation HTTP client."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "httpx-0.28.1-py3-none-any.whl", hash = "sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"},
     {file = "httpx-0.28.1.tar.gz", hash = "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc"},
@@ -836,7 +808,7 @@ description = "Human friendly output for text interfaces using Python"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "humanfriendly-10.0-py2.py3-none-any.whl", hash = "sha256:1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477"},
     {file = "humanfriendly-10.0.tar.gz", hash = "sha256:6b0b831ce8f15f7300721aa49829fc4e83921a9a301cc7f606be6686a2288ddc"},
@@ -1082,7 +1054,7 @@ description = "Python library for arbitrary-precision floating-point arithmetic"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "mpmath-1.3.0-py3-none-any.whl", hash = "sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"},
     {file = "mpmath-1.3.0.tar.gz", hash = "sha256:7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f"},
@@ -1118,7 +1090,7 @@ description = "Python package for creating and manipulating graphs and networks"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "networkx-3.4.2-py3-none-any.whl", hash = "sha256:df5d4365b724cf81b8c6a7312509d0c22386097011ad1abe274afd5e9d3bbc5f"},
     {file = "networkx-3.4.2.tar.gz", hash = "sha256:307c3669428c5362aab27c8a1260aa8f47c4e91d3891f48be0141738d8d053e1"},
@@ -1185,7 +1157,7 @@ description = "CUBLAS native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cublas_cu11-11.11.3.6-py3-none-manylinux1_x86_64.whl", hash = "sha256:39fb40e8f486dd8a2ddb8fdeefe1d5b28f5b99df01c87ab3676f057a74a5a6f3"},
     {file = "nvidia_cublas_cu11-11.11.3.6-py3-none-manylinux2014_x86_64.whl", hash = "sha256:60252822adea5d0b10cd990a7dc7bedf7435f30ae40083c7a624a85a43225abc"},
@@ -1204,7 +1176,7 @@ description = "CUBLAS native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cublas_cu12-12.6.4.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:08ed2686e9875d01b58e3cb379c6896df8e76c75e0d4a7f7dace3d7b6d9ef8eb"},
     {file = "nvidia_cublas_cu12-12.6.4.1-py3-none-win_amd64.whl", hash = "sha256:9e4fa264f4d8a4eb0cdbd34beadc029f453b3bafae02401e999cf3d5a5af75f8"},
@@ -1222,7 +1194,7 @@ description = "CUBLAS native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cublas_cu12-12.9.0.13-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:1a2ca56324acaccb0c9ca8fb40647f04a8c4defd076c6230182805324204765c"},
     {file = "nvidia_cublas_cu12-12.9.0.13-py3-none-win_amd64.whl", hash = "sha256:a525014e22b8adb79d04b70f69fd53d09c7b851002b3d332cd601da3a37276fd"},
@@ -1240,7 +1212,7 @@ description = "CUDA CCCL"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cccl_cu12-12.6.77-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0d1349cce618a701640006374e06ecfbb19196103f2927275668f0ec1e5787d8"},
     {file = "nvidia_cuda_cccl_cu12-12.6.77-py3-none-manylinux2014_aarch64.whl", hash = "sha256:7fb3d534bcf23208335162f295abaf0a92b4924705d043d4687750b8e7f43459"},
@@ -1256,7 +1228,7 @@ description = "CUDA CCCL"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cccl_cu12-12.9.27-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d7898b38aa68beaa234d48f0868273702342a196d6e2e9d0ef058dca2390ebea"},
     {file = "nvidia_cuda_cccl_cu12-12.9.27-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:37869e17ce2e1ecec6eddf1927cca0f8c34e64fd848d40453df559091e2d7117"},
@@ -1270,7 +1242,7 @@ description = "CUDA profiling tools runtime libs."
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cupti_cu11-11.8.87-py3-none-manylinux1_x86_64.whl", hash = "sha256:0e50c707df56c75a2c0703dc6b886f3c97a22f37d6f63839f75b7418ba672a8d"},
     {file = "nvidia_cuda_cupti_cu11-11.8.87-py3-none-manylinux2014_aarch64.whl", hash = "sha256:9aaa638963a8271df26b6ee0d93b781730b7acc6581ff700bd023d7934e4385e"},
@@ -1285,7 +1257,7 @@ description = "CUDA profiling tools runtime libs."
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:166ee35a3ff1587f2490364f90eeeb8da06cd867bd5b701bf7f9a02b78bc63fc"},
     {file = "nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_aarch64.whl", hash = "sha256:358b4a1d35370353d52e12f0a7d1769fc01ff74a191689d3870b2123156184c4"},
@@ -1301,7 +1273,7 @@ description = "CUDA profiling tools runtime libs."
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cupti_cu12-12.9.19-py3-none-manylinux_2_25_aarch64.whl", hash = "sha256:811ec3a3d7013c72b0a490c9ba48cfc67603a5ffb16a3364aa0c1e12e2d2114f"},
     {file = "nvidia_cuda_cupti_cu12-12.9.19-py3-none-manylinux_2_25_x86_64.whl", hash = "sha256:300a5087166edc80693ce4291b44dbd03cbf3bbabfeee3456bfb79b355456ad1"},
@@ -1315,7 +1287,7 @@ description = "NVRTC native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cuda_nvrtc_cu11-11.8.89-py3-none-manylinux1_x86_64.whl", hash = "sha256:1f27d67b0f72902e9065ae568b4f6268dfe49ba3ed269c9a3da99bb86d1d2008"},
     {file = "nvidia_cuda_nvrtc_cu11-11.8.89-py3-none-manylinux2014_x86_64.whl", hash = "sha256:a8d02f3cba345be56b1ffc3e74d8f61f02bb758dd31b0f20e12277a5a244f756"},
@@ -1334,7 +1306,7 @@ description = "NVRTC native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_nvrtc_cu12-12.6.77-py3-none-manylinux2014_aarch64.whl", hash = "sha256:5847f1d6e5b757f1d2b3991a01082a44aad6f10ab3c5c0213fa3e25bddc25a13"},
     {file = "nvidia_cuda_nvrtc_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl", hash = "sha256:35b0cc6ee3a9636d5409133e79273ce1f3fd087abb0532d2d2e8fff1fe9efc53"},
@@ -1348,7 +1320,7 @@ description = "NVRTC native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_nvrtc_cu12-12.9.41-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:4b9ae8f5cbdbc35b2f90b0493fe4e03163be8f95cbcfb976d4ea5ee7dd097220"},
     {file = "nvidia_cuda_nvrtc_cu12-12.9.41-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:02d34dc088dab9ed7c4e65d3a21297585817faad52885391cb32de22b7cc55d4"},
@@ -1362,7 +1334,7 @@ description = "CUDA Runtime native Libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cuda_runtime_cu11-11.8.89-py3-none-manylinux1_x86_64.whl", hash = "sha256:f587bd726eb2f7612cf77ce38a2c1e65cf23251ff49437f6161ce0d647f64f7c"},
     {file = "nvidia_cuda_runtime_cu11-11.8.89-py3-none-manylinux2014_x86_64.whl", hash = "sha256:92d04069a987e1fbc9213f8376d265df0f7bb42617d44f5eda1f496acea7f2d1"},
@@ -1381,7 +1353,7 @@ description = "CUDA Runtime native Libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cuda_runtime_cu12-12.6.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ba3b56a4f896141e25e19ab287cd71e52a6a0f4b29d0d31609f60e3b4d5219b7"},
     {file = "nvidia_cuda_runtime_cu12-12.6.77-py3-none-win_amd64.whl", hash = "sha256:86c58044c824bf3c173c49a2dbc7a6c8b53cb4e4dca50068be0bf64e9dab3f7f"},
@@ -1399,7 +1371,7 @@ description = "CUDA Runtime native Libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cuda_runtime_cu12-12.9.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:60a3ee8b71b2bf8af594e67d2e8e3b0228713cd99be77209a662f1f35c08f105"},
     {file = "nvidia_cuda_runtime_cu12-12.9.37-py3-none-win_amd64.whl", hash = "sha256:84a750e4d46a32e0b8adc4efdd4021fe49741b1cbbee72421c5400ff9865dd83"},
@@ -1417,7 +1389,7 @@ description = "cuDNN runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cudnn_cu11-8.9.6.50-py3-none-manylinux1_x86_64.whl", hash = "sha256:319a8f7ca3d65139f1b69998595c7076ae0e4271a325e5dfde50a3ca31f55584"},
     {file = "nvidia_cudnn_cu11-8.9.6.50-py3-none-win_amd64.whl", hash = "sha256:d8bf273696edfa647a5bfdc1d44247f5a67fd65658fb7630a193b09f3d0e641f"},
@@ -1439,7 +1411,7 @@ description = "cuDNN runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cudnn_cu12-9.5.1.17-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:30ac3869f6db17d170e0e556dd6cc5eee02647abc31ca856634d5a40f82c15b2"},
     {file = "nvidia_cudnn_cu12-9.5.1.17-py3-none-win_amd64.whl", hash = "sha256:d7af0f8a4f3b4b9dbb3122f2ef553b45694ed9c384d5a75bab197b8eefb79ab8"},
@@ -1460,7 +1432,7 @@ description = "cuDNN runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cudnn_cu12-9.9.0.52-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:bdfc5081008c3f94ef237cffa6a79b6f7cd709e6018d6dfacf5a7fc7b4434b88"},
     {file = "nvidia_cudnn_cu12-9.9.0.52-py3-none-win_amd64.whl", hash = "sha256:d53036b7edad1a85b5d59580defc91e30326746fde21ffc701eb8b4d4695eca1"},
@@ -1481,7 +1453,7 @@ description = "CUFFT native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cufft_cu11-10.9.0.58-py3-none-manylinux1_x86_64.whl", hash = "sha256:222f9da70c80384632fd6035e4c3f16762d64ea7a843829cb278f98b3cb7dd81"},
     {file = "nvidia_cufft_cu11-10.9.0.58-py3-none-manylinux2014_x86_64.whl", hash = "sha256:e21037259995243cc370dd63c430d77ae9280bedb68d5b5a18226bfc92e5d748"},
@@ -1500,7 +1472,7 @@ description = "CUFFT native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cufft_cu12-11.3.0.4-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ccba62eb9cef5559abd5e0d54ceed2d9934030f51163df018532142a8ec533e5"},
     {file = "nvidia_cufft_cu12-11.3.0.4-py3-none-win_amd64.whl", hash = "sha256:6048ebddfb90d09d2707efb1fd78d4e3a77cb3ae4dc60e19aab6be0ece2ae464"},
@@ -1521,7 +1493,7 @@ description = "CUFFT native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cufft_cu12-11.4.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:0edd879bf82d587f24f9e282735fbfbf101335c085f30d7613b032f3325e8abb"},
     {file = "nvidia_cufft_cu12-11.4.0.6-py3-none-win_amd64.whl", hash = "sha256:26cd694ef8472efac5e73466d05d5b356f80eafe849095eb6bf4d7f93390557d"},
@@ -1542,7 +1514,7 @@ description = "cuFile GPUDirect libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufile_cu12-1.11.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:cc23469d1c7e52ce6c1d55253273d32c565dd22068647f3aa59b3c6b005bf159"},
     {file = "nvidia_cufile_cu12-1.11.1.6-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8f57a0051dcf2543f6dc2b98a98cb2719c37d3cee1baba8965d57f3bbc90d4db"},
@@ -1555,7 +1527,7 @@ description = "cuFile GPUDirect libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufile_cu12-1.14.0.30-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:76f42fcd461c773cf87c0cd9b944c23db9a3c284213f59b6c1b130c6c382ccc1"},
     {file = "nvidia_cufile_cu12-1.14.0.30-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:a12aa9a70b1aa6d1cb2f96bc13c69a81317d4556ab677a78525beaa8b948a00d"},
@@ -1568,7 +1540,7 @@ description = "CURAND native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_curand_cu11-10.3.0.86-py3-none-manylinux1_x86_64.whl", hash = "sha256:ac439548c88580269a1eb6aeb602a5aed32f0dbb20809a31d9ed7d01d77f6bf5"},
     {file = "nvidia_curand_cu11-10.3.0.86-py3-none-manylinux2014_x86_64.whl", hash = "sha256:cd4cffbf78bb06580206b4814d5dc696d1161c902aae37b2bba00056832379e6"},
@@ -1587,7 +1559,7 @@ description = "CURAND native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a42cd1344297f70b9e39a1e4f467a4e1c10f1da54ff7a85c12197f6c652c8bdf"},
     {file = "nvidia_curand_cu12-10.3.7.77-py3-none-win_amd64.whl", hash = "sha256:6d6d935ffba0f3d439b7cd968192ff068fafd9018dbf1b85b37261b13cfc9905"},
@@ -1605,7 +1577,7 @@ description = "CURAND native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_curand_cu12-10.3.10.19-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:49b274db4780d421bd2ccd362e1415c13887c53c214f0d4b761752b8f9f6aa1e"},
     {file = "nvidia_curand_cu12-10.3.10.19-py3-none-win_amd64.whl", hash = "sha256:e8129e6ac40dc123bd948e33d3e11b4aa617d87a583fa2f21b3210e90c743cde"},
@@ -1623,7 +1595,7 @@ description = "CUDA solver native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusolver_cu11-11.4.1.48-py3-none-manylinux1_x86_64.whl", hash = "sha256:ca538f545645b7e6629140786d3127fe067b3d5a085bd794cde5bfe877c8926f"},
     {file = "nvidia_cusolver_cu11-11.4.1.48-py3-none-manylinux2014_x86_64.whl", hash = "sha256:ea9fb1ad8c644ca9ed55af13cc39af3b7ba4c3eb5aef18471fe1fe77d94383cb"},
@@ -1645,7 +1617,7 @@ description = "CUDA solver native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusolver_cu12-11.7.1.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e9e49843a7707e42022babb9bcfa33c29857a93b88020c4e4434656a655b698c"},
     {file = "nvidia_cusolver_cu12-11.7.1.2-py3-none-win_amd64.whl", hash = "sha256:6813f9d8073f555444a8705f3ab0296d3e1cb37a16d694c5fc8b862a0d8706d7"},
@@ -1668,7 +1640,7 @@ description = "CUDA solver native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusolver_cu12-11.7.4.40-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:7fb531b95d46f71ca9c296d49a59212ded0a8349560e1664e1b3ce4b35ec0bd7"},
     {file = "nvidia_cusolver_cu12-11.7.4.40-py3-none-win_amd64.whl", hash = "sha256:288993d2c3bd8167baa3f7b581e219175db576a54d2c36ad62b163a07de923c5"},
@@ -1691,7 +1663,7 @@ description = "CUSPARSE native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusparse_cu11-11.7.5.86-py3-none-manylinux1_x86_64.whl", hash = "sha256:4ae709fe78d3f23f60acaba8c54b8ad556cf16ca486e0cc1aa92dca7555d2d2b"},
     {file = "nvidia_cusparse_cu11-11.7.5.86-py3-none-manylinux2014_x86_64.whl", hash = "sha256:8d7cf1628fd8d462b5d2ba6678fae34733a48ecb80495b9c68672ec6a6dde5ef"},
@@ -1710,7 +1682,7 @@ description = "CUSPARSE native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusparse_cu12-12.5.4.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7556d9eca156e18184b94947ade0fba5bb47d69cec46bf8660fd2c71a4b48b73"},
     {file = "nvidia_cusparse_cu12-12.5.4.2-py3-none-win_amd64.whl", hash = "sha256:4acb8c08855a26d737398cba8fb6f8f5045d93f82612b4cfd84645a2332ccf20"},
@@ -1731,7 +1703,7 @@ description = "CUSPARSE native runtime libraries"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_cusparse_cu12-12.5.9.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b2f816d34a7bceab4cb00f0eaadb6a99fc9c285204da6401b42b952e4d61b77b"},
     {file = "nvidia_cusparse_cu12-12.5.9.5-py3-none-win_amd64.whl", hash = "sha256:228d7ee34c8e3622fa58aa7a53c6f5d05f5d0c6980173c46e308129b66910c88"},
@@ -1752,7 +1724,7 @@ description = "NVIDIA cuSPARSELt"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusparselt_cu12-0.6.3-py3-none-manylinux2014_aarch64.whl", hash = "sha256:8371549623ba601a06322af2133c4a44350575f5a3108fb75f3ef20b822ad5f1"},
     {file = "nvidia_cusparselt_cu12-0.6.3-py3-none-manylinux2014_x86_64.whl", hash = "sha256:e5c8a26c36445dd2e6812f1177978a24e2d37cacce7e090f297a688d1ec44f46"},
@@ -1766,7 +1738,7 @@ description = "NVIDIA cuSPARSELt"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_aarch64.whl", hash = "sha256:8878dce784d0fac90131b6817b607e803c36e629ba34dc5b433471382196b6a5"},
     {file = "nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl", hash = "sha256:f1bb701d6b930d5a7cea44c19ceb973311500847f81b634d802b7b539dc55623"},
@@ -1780,7 +1752,7 @@ description = "NVIDIA Collective Communication Library (NCCL) Runtime"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nccl_cu11-2.19.3-py3-none-manylinux1_x86_64.whl", hash = "sha256:7c58afbeddf7f7c6b7dd7d84a7f4e85462610ee0c656287388b96d89dcf046d5"},
 ]
@@ -1792,7 +1764,7 @@ description = "NVIDIA Collective Communication Library (NCCL) Runtime"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nccl_cu12-2.25.1-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:4ab428bc915785cc66e8c57cb34c7a64cf739c46702b8db748b6ad6cc7180cf8"},
     {file = "nvidia_nccl_cu12-2.25.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:362aed5963fb9ea2ed2f264409baae30143498fd0e5c503aeaa1badd88cdc54a"},
@@ -1805,7 +1777,7 @@ description = "NVIDIA Collective Communication Library (NCCL) Runtime"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nccl_cu12-2.27.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:9ddf1a245abc36c550870f26d537a9b6087fb2e2e3d6e0ef03374c6fd19d984f"},
     {file = "nvidia_nccl_cu12-2.27.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:adf27ccf4238253e0b826bce3ff5fa532d65fc42322c8bfdfaf28024c0fbe039"},
@@ -1818,7 +1790,7 @@ description = "Nvidia JIT LTO Library"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_nvjitlink_cu12-12.6.85-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:eedc36df9e88b682efe4309aa16b5b4e78c2407eac59e8c10a6a47535164369a"},
     {file = "nvidia_nvjitlink_cu12-12.6.85-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:cf4eaa7d4b6b543ffd69d6abfb11efdeb2db48270d94dfd3a452c24150829e41"},
@@ -1837,7 +1809,7 @@ description = "Nvidia JIT LTO Library"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "nvidia_nvjitlink_cu12-12.9.41-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:c3a2cd87cecf3f0ca5e5df97115ede3a81efec1d4b7e2ec89d13f66834042930"},
     {file = "nvidia_nvjitlink_cu12-12.9.41-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:631270891e78de08ebc669bb9ba4418b7899da9efb927fcf6fdff85c9507f54f"},
@@ -1856,7 +1828,7 @@ description = "NVIDIA Tools Extension"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvtx_cu11-11.8.86-py3-none-manylinux1_x86_64.whl", hash = "sha256:890656d8bd9b4e280231c832e1f0d03459200ba4824ddda3dcb59b1e1989b9f5"},
     {file = "nvidia_nvtx_cu11-11.8.86-py3-none-manylinux2014_aarch64.whl", hash = "sha256:5e84b97062eb102b45a8a9172a06cfe28b239b1635075a13d6474e91295e0468"},
@@ -1871,7 +1843,7 @@ description = "NVIDIA Tools Extension"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f44f8d86bb7d5629988d61c8d3ae61dddb2015dee142740536bc7481b022fe4b"},
     {file = "nvidia_nvtx_cu12-12.6.77-py3-none-manylinux2014_aarch64.whl", hash = "sha256:adcaabb9d436c9761fca2b13959a2d237c5f9fd406c8e4b723c695409ff88059"},
@@ -1887,7 +1859,7 @@ description = "NVIDIA Tools Extension"
 optional = true
 python-versions = ">=3"
 groups = ["main"]
-markers = "platform_system == \"Linux\" and platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "platform_machine == \"x86_64\" and extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvtx_cu12-12.9.19-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:c0a29ed9c3a2cd09d6f82cba0dac030e67cde3d65738ab12671cb8676f0ed83b"},
     {file = "nvidia_nvtx_cu12-12.9.19-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:b8cc79cbc6be66f29b187151c4d67e0e8481eca993cbc82ad785f9b2ca72d8b8"},
@@ -1917,7 +1889,7 @@ description = "ONNX Runtime is a runtime accelerator for Machine Learning models
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\""
 files = [
     {file = "onnxruntime-1.20.0-cp310-cp310-macosx_13_0_universal2.whl", hash = "sha256:2ac38bc6cbf7bb8527ded58711af6ef2c8c59d070f0fde58f83824422526922a"},
     {file = "onnxruntime-1.20.0-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5cfd5a22abc11b273ec76fa773e22db19b749e27bf1ed05dd50d207f1817aae1"},
@@ -1951,13 +1923,58 @@ protobuf = "*"
 sympy = "*"
 
 [[package]]
+name = "onnxruntime"
+version = "1.32.0"
+description = "ONNX Runtime is a runtime accelerator for Machine Learning models"
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra == \"webgpu\""
+files = [
+    {file = "onnxruntime-1.32.0-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:366b9e53d07812cc5c92822cecf7563b76a8a0f32ba3bb8dd232a206ac3bcb6c"},
+    {file = "onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:2303372a85299b6757b0e11e1cbf13e410ddf7e10c37f4b37e99d1c90e7daf7c"},
+    {file = "onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:5a34fc4dfeb5a7b4a74c95dcba1e773d722abda720b474edf1b0c419dc6d163d"},
+    {file = "onnxruntime-1.32.0-cp311-cp311-win_amd64.whl", hash = "sha256:d7e0c45cc5f456ad7805e6dd256a7662736cda9c2fd17becae194eb3c2f6df72"},
+    {file = "onnxruntime-1.32.0-cp311-cp311-win_arm64.whl", hash = "sha256:23361cdf98afac352d10aa7d9e0a10ceaeb02d38430fb693c6eff370196db62d"},
+    {file = "onnxruntime-1.32.0-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:d52510bbbcc880c13b826f7d75cdf33ac5cf0bb864d960000fc29ce73f0cb83e"},
+    {file = "onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:e36c187006e7a7c8b8d6d57f1a209dd63f52430dca6c282b177718ad6b841054"},
+    {file = "onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8"},
+    {file = "onnxruntime-1.32.0-cp312-cp312-win_amd64.whl", hash = "sha256:efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40"},
+    {file = "onnxruntime-1.32.0-cp312-cp312-win_arm64.whl", hash = "sha256:64d394c69d561af3efd4d4f49dcac8f11d0ce135a20701c16d53b74056cd4cf8"},
+    {file = "onnxruntime-1.32.0-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:27bf5dad46355a8a435c9c4e1556464d99ca834ea44e0f452909712068b8821b"},
+    {file = "onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:54d02baff2df38777b4c3cc7af326406fe8b8a48f54720f4c446d2d327920a79"},
+    {file = "onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba"},
+    {file = "onnxruntime-1.32.0-cp313-cp313-win_amd64.whl", hash = "sha256:c7f9aa98036ba2a47aa041a4a8c6d0a1f7bfe1bde44c131dcd15ce334f2f148d"},
+    {file = "onnxruntime-1.32.0-cp313-cp313-win_arm64.whl", hash = "sha256:29e4b0fdd3bea834ace358bd8c48641266ec327f730363ab0ab5d0ca574d38fe"},
+    {file = "onnxruntime-1.32.0-cp313-cp313t-manylinux_2_28_aarch64.whl", hash = "sha256:b01314ab8aa8176919818b19b899cd1cd72b5e4fc33e1127396f043206b6ceed"},
+    {file = "onnxruntime-1.32.0-cp313-cp313t-manylinux_2_28_x86_64.whl", hash = "sha256:926b6a87ffdcef56805b213807c28b97ae53763a630795baee1dfb420c2a5b68"},
+    {file = "onnxruntime-1.32.0-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:ab327b736552324af8d2a38bef5a65ed773f67184a36ff642beec7f5b4e9b03f"},
+    {file = "onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:4135431395c1f37de0811f452c20a8b774f51812fda6c49611ed9899bbdbeeb4"},
+    {file = "onnxruntime-1.32.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:48b878f9551d465aa79ee94ecaf49a1f6b5d27f2975efa775ded374db14d0af1"},
+    {file = "onnxruntime-1.32.0-cp314-cp314-win_amd64.whl", hash = "sha256:2b08ee990d00ab2ee129c5e039f7339963335a4d76f5bd22bfb4f896ae1cec0a"},
+    {file = "onnxruntime-1.32.0-cp314-cp314-win_arm64.whl", hash = "sha256:b33d822c19d036944bd969491d20095fc8def8ad0f32a969f6376df7568c0344"},
+    {file = "onnxruntime-1.32.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:2c4338c899144fd055a86c1d89424001db60e48a474e198c0fd0d1d577e4b663"},
+    {file = "onnxruntime-1.32.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:b224d11cfaecc95b85bdbd69f1673a984c7879af5823bb3ff377b9cb90b176fc"},
+]
+
+[package.dependencies]
+flatbuffers = "*"
+numpy = ">=1.21.6"
+packaging = "*"
+protobuf = ">=4.25.8"
+
+[package.extras]
+quantization = ["ml_dtypes"]
+symbolic = ["sympy"]
+
+[[package]]
 name = "onnxruntime-directml"
 version = "1.20.0"
 description = "ONNX Runtime is a runtime accelerator for Machine Learning models"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "(extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "onnxruntime_directml-1.20.0-cp310-cp310-win_amd64.whl", hash = "sha256:c1d107d099c75a371d72ec0fd068a5692603f3780f943d23cd5888d850e8671d"},
     {file = "onnxruntime_directml-1.20.0-cp311-cp311-win_amd64.whl", hash = "sha256:3639912c3c7584824f210c24e744fc1e206a568692970119265ddad51e0252ab"},
@@ -1972,6 +1989,22 @@ numpy = ">=1.21.6"
 packaging = "*"
 protobuf = "*"
 sympy = "*"
+
+[[package]]
+name = "onnxruntime-ep-webgpu"
+version = "0.6.0"
+description = "ONNX Runtime WebGPU Plugin Execution Provider"
+optional = true
+python-versions = ">=3.11"
+groups = ["main"]
+markers = "extra == \"webgpu\""
+files = [
+    {file = "onnxruntime_ep_webgpu-0.6.0-py3-none-macosx_14_0_universal2.whl", hash = "sha256:a4cb7f57f74dcebf6b420413dbc6c7624fa8153ff546dbff2a21109935274cc5"},
+    {file = "onnxruntime_ep_webgpu-0.6.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:974d8d2cdc280bdb962ef19a306e5bd98ed17bfdfd40c8f540010fb48283740a"},
+    {file = "onnxruntime_ep_webgpu-0.6.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:791d991f2779ae23cdd273d4689413e798080cfa4b736012ec53da8cd14a7c79"},
+    {file = "onnxruntime_ep_webgpu-0.6.0-py3-none-win_amd64.whl", hash = "sha256:00853e242f74f4b9072e1620bce9222547c2f988265eb674b5749680c8d62fb9"},
+    {file = "onnxruntime_ep_webgpu-0.6.0-py3-none-win_arm64.whl", hash = "sha256:f7a32f04edd5cb9d2b43f60f64d6f186ac93f32029b066f243c04b6e4bac24a3"},
+]
 
 [[package]]
 name = "opencv-contrib-python"
@@ -1995,8 +2028,6 @@ files = [
 numpy = [
     {version = ">=1.26.0", markers = "python_version >= \"3.12\""},
     {version = ">=1.23.5", markers = "python_version >= \"3.11\""},
-    {version = ">=1.21.4", markers = "python_version >= \"3.10\" and platform_system == \"Darwin\""},
-    {version = ">=1.21.2", markers = "platform_system != \"Darwin\" and python_version >= \"3.10\""},
 ]
 
 [[package]]
@@ -2020,8 +2051,6 @@ files = [
 numpy = [
     {version = ">=1.26.0", markers = "python_version >= \"3.12\""},
     {version = ">=1.23.5", markers = "python_version == \"3.11\""},
-    {version = ">=1.21.4", markers = "python_version == \"3.10\" and platform_system == \"Darwin\""},
-    {version = ">=1.21.2", markers = "platform_system != \"Darwin\" and python_version == \"3.10\""},
 ]
 
 [[package]]
@@ -2031,7 +2060,7 @@ description = "Optimizing numpys einsum function"
 optional = true
 python-versions = ">=3.5"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "opt_einsum-3.3.0-py3-none-any.whl", hash = "sha256:2455e59e3947d3c275477df7f5205b30635e266fe6dc300e3d9f9646bfcea147"},
     {file = "opt_einsum-3.3.0.tar.gz", hash = "sha256:59f6475f77bbc37dcf7cd748519c0ec60722e91e63ca114e68821c0c54a46549"},
@@ -2051,7 +2080,7 @@ description = "Core utilities for Python packages"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"paddleocr\" or extra == \"dev\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra == \"webgpu\" or extra == \"paddleocr\" or extra == \"dev\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\" or extra == \"paddleocr\" or extra == \"dev\") and (sys_platform == \"win32\" or extra == \"paddleocr\" or extra == \"dev\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\" or extra == \"paddleocr\" or extra == \"dev\")"
 files = [
     {file = "packaging-24.2-py3-none-any.whl", hash = "sha256:09abb1bccd265c01f4a3aa3f7a7db064b36514d2cba19a2f694fe6150451a759"},
     {file = "packaging-24.2.tar.gz", hash = "sha256:c228a6dc5e932d346bc5739379109d49e8853dd8223571c7c5b55260edc0b97f"},
@@ -2089,7 +2118,7 @@ description = "Parallel Distributed Deep Learning"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-linux_x86_64.whl", hash = "sha256:e5144d97d78cc0a77abfd4b8f58f5c3722f30fd484400617616a29ef4a739dd0"},
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-win_amd64.whl", hash = "sha256:c31971cd253194f6dff37b4aa4e9de179e55986bb168d07d6ef304afcead1f29"},
@@ -2136,7 +2165,7 @@ description = "Parallel Distributed Deep Learning"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-linux_x86_64.whl", hash = "sha256:4c123fe7b19459c6cdede115ffecbdeb973a7fcddb292c5a3cfbc84f833287ef"},
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-win_amd64.whl", hash = "sha256:b9a55f6a668e03ee721a4084d076c3a11c94714920641ee395443d7f6e35d6e6"},
@@ -2187,7 +2216,7 @@ description = "Parallel Distributed Deep Learning"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-linux_x86_64.whl", hash = "sha256:c4bbad8f02b5c9beb9455e3034c5444b11b9c68d9d09588646baf074c886ddf2"},
     {file = "paddlepaddle_gpu-3.2.2-cp310-cp310-win_amd64.whl", hash = "sha256:e48803d0fc6399eb8110f5eed2f6ce88916474da4fe7bef7816bcf73dfb5647e"},
@@ -2357,7 +2386,6 @@ files = [
 numpy = [
     {version = ">=1.26.0", markers = "python_version >= \"3.12\""},
     {version = ">=1.23.2", markers = "python_version == \"3.11\""},
-    {version = ">=1.22.4", markers = "python_version < \"3.11\""},
 ]
 python-dateutil = ">=2.8.2"
 pytz = ">=2020.1"
@@ -2520,7 +2548,7 @@ description = ""
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra == \"webgpu\" or extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or extra == \"cu129\" and extra != \"webgpu\" and sys_platform == \"win32\" and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") or extra == \"cu129\" and extra != \"webgpu\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"webgpu\" and sys_platform == \"win32\" and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") or extra == \"cu126\" and extra != \"webgpu\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"webgpu\" and sys_platform == \"win32\" and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") or extra == \"cu118\" and extra != \"webgpu\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" or extra == \"dml\" and extra != \"webgpu\" and sys_platform == \"win32\" and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\")"
 files = [
     {file = "protobuf-6.30.1-cp310-abi3-win32.whl", hash = "sha256:ba0706f948d0195f5cac504da156d88174e03218d9364ab40d903788c1903d7e"},
     {file = "protobuf-6.30.1-cp310-abi3-win_amd64.whl", hash = "sha256:ed484f9ddd47f0f1bf0648806cccdb4fe2fb6b19820f9b79a5adf5dcfd1b8c5f"},
@@ -2577,6 +2605,7 @@ description = "Python Core Audio Windows Library"
 optional = false
 python-versions = "*"
 groups = ["main"]
+markers = "sys_platform == \"win32\""
 files = [
     {file = "pycaw-20240210-py3-none-any.whl", hash = "sha256:fbbe0ee67a7d32714240e26913266a386ae4375778c417a7e8ad6076eca62f1e"},
     {file = "pycaw-20240210.tar.gz", hash = "sha256:55e49359e9f227053f4fa15817a02d4a7bc52fc3db32e123894719a123c41d06"},
@@ -2852,6 +2881,7 @@ description = "Python mouse and keyboard input automation for Windows using Dire
 optional = false
 python-versions = ">=3.4"
 groups = ["main"]
+markers = "sys_platform == \"win32\""
 files = [
     {file = "PyDirectInput-1.0.4-py3-none-any.whl", hash = "sha256:238bbe97f505f9c8728a47ea6a787750dbe834ec1fb42b98b3d703d827eda83e"},
     {file = "PyDirectInput-1.0.4.tar.gz", hash = "sha256:bebe65102c69208688402f9f4cbd2ae7afc174fd2123e156e178b1304e7f80a2"},
@@ -2880,16 +2910,13 @@ description = "Monitor and control user input devices"
 optional = false
 python-versions = "*"
 groups = ["main"]
+markers = "sys_platform == \"win32\""
 files = [
     {file = "pynput-1.8.1-py2.py3-none-any.whl", hash = "sha256:42dfcf27404459ca16ca889c8fb8ffe42a9fe54f722fd1a3e130728e59e768d2"},
     {file = "pynput-1.8.1.tar.gz", hash = "sha256:70d7c8373ee98911004a7c938742242840a5628c004573d84ba849d4601df81e"},
 ]
 
 [package.dependencies]
-evdev = {version = ">=1.3", markers = "\"linux\" in sys_platform"}
-pyobjc-framework-ApplicationServices = {version = ">=8.0", markers = "sys_platform == \"darwin\""}
-pyobjc-framework-Quartz = {version = ">=8.0", markers = "sys_platform == \"darwin\""}
-python-xlib = {version = ">=0.17", markers = "\"linux\" in sys_platform"}
 six = "*"
 
 [[package]]
@@ -3074,7 +3101,7 @@ description = "Python<->ObjC Interoperability Module"
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "platform_system == \"Darwin\" or sys_platform == \"darwin\""
+markers = "platform_system == \"Darwin\""
 files = [
     {file = "pyobjc_core-11.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:10866b3a734d47caf48e456eea0d4815c2c9b21856157db5917b61dee06893a1"},
     {file = "pyobjc_core-11.0-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:50675c0bb8696fe960a28466f9baf6943df2928a1fd85625d678fa2f428bd0bd"},
@@ -3227,7 +3254,7 @@ description = "Wrappers for the framework ApplicationServices on macOS"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_system == \"Darwin\" or sys_platform == \"darwin\""
+markers = "platform_system == \"Darwin\""
 files = [
     {file = "pyobjc_framework_ApplicationServices-11.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:bc8f34b5b59ffd3c210ae883d794345c1197558ff3da0f5800669cf16435271e"},
     {file = "pyobjc_framework_ApplicationServices-11.0-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:61a99eef23abb704257310db4f5271137707e184768f6407030c01de4731b67b"},
@@ -3632,7 +3659,7 @@ description = "Wrappers for the Cocoa frameworks on macOS"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_system == \"Darwin\" or sys_platform == \"darwin\""
+markers = "platform_system == \"Darwin\""
 files = [
     {file = "pyobjc_framework_Cocoa-11.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:fbc65f260d617d5463c7fb9dbaaffc23c9a4fabfe3b1a50b039b61870b8daefd"},
     {file = "pyobjc_framework_Cocoa-11.0-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:3ea7be6e6dd801b297440de02d312ba3fa7fd3c322db747ae1cb237e975f5d33"},
@@ -4018,7 +4045,7 @@ description = "Wrappers for the framework CoreText on macOS"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_system == \"Darwin\" or sys_platform == \"darwin\""
+markers = "platform_system == \"Darwin\""
 files = [
     {file = "pyobjc_framework_CoreText-11.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:6939b4ea745b349b5c964823a2071f155f5defdc9b9fc3a13f036d859d7d0439"},
     {file = "pyobjc_framework_CoreText-11.0-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:56a4889858308b0d9f147d568b4d91c441cc0ffd332497cb4f709bb1990450c1"},
@@ -5501,7 +5528,7 @@ description = "Wrappers for the framework PubSub on macOS"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_release >= \"9.0\" and platform_release < \"18.0\" and platform_system == \"Darwin\""
+markers = "platform_release >= \"9.0\" and platform_system == \"Darwin\" and platform_release < \"18.0\""
 files = [
     {file = "pyobjc_framework_PubSub-11.0-py2.py3-none-any.whl", hash = "sha256:bac16085127fe4c08ad6d6a47dd96e8e30440b3cf6bb0a5cf220de01587b79e7"},
     {file = "pyobjc_framework_PubSub-11.0-py3-none-any.whl", hash = "sha256:20bd0db73de3a7299d1a0bbd47fdff5bd193169c4bdfe57acfe0d5fc6619867c"},
@@ -5541,7 +5568,7 @@ description = "Wrappers for the Quartz frameworks on macOS"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "platform_system == \"Darwin\" or sys_platform == \"darwin\""
+markers = "platform_system == \"Darwin\""
 files = [
     {file = "pyobjc_framework_Quartz-11.0-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:da3ab13c9f92361959b41b0ad4cdd41ae872f90a6d8c58a9ed699bc08ab1c45c"},
     {file = "pyobjc_framework_Quartz-11.0-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:d251696bfd8e8ef72fbc90eb29fec95cb9d1cc409008a183d5cc3246130ae8c2"},
@@ -6366,7 +6393,7 @@ description = "A python implementation of GNU readline."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "sys_platform == \"win32\" and (extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\")"
+markers = "sys_platform == \"win32\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "pyreadline3-3.5.4-py3-none-any.whl", hash = "sha256:eaf8e6cc3c49bcccf145fc6067ba8643d1df34d604a1ec0eccbf7a18e6d3fae6"},
     {file = "pyreadline3-3.5.4.tar.gz", hash = "sha256:8d57d53039a1c75adba8e50dd3d992b28143480816187ea5efbd5c78e6c885b7"},
@@ -6484,12 +6511,10 @@ files = [
 
 [package.dependencies]
 colorama = {version = ">=0.4", markers = "sys_platform == \"win32\""}
-exceptiongroup = {version = ">=1", markers = "python_version < \"3.11\""}
 iniconfig = ">=1.0.1"
 packaging = ">=22"
 pluggy = ">=1.5,<2"
 pygments = ">=2.7.2"
-tomli = {version = ">=1", markers = "python_version < \"3.11\""}
 
 [package.extras]
 dev = ["argcomplete", "attrs (>=19.2)", "hypothesis (>=3.56)", "mock", "requests", "setuptools", "xmlschema"]
@@ -6646,22 +6671,6 @@ files = [
 cli = ["click (>=5.0)"]
 
 [[package]]
-name = "python-xlib"
-version = "0.33"
-description = "Python X Library"
-optional = false
-python-versions = "*"
-groups = ["main"]
-markers = "\"linux\" in sys_platform"
-files = [
-    {file = "python-xlib-0.33.tar.gz", hash = "sha256:55af7906a2c75ce6cb280a584776080602444f75815a7aff4d287bb2d7018b32"},
-    {file = "python_xlib-0.33-py2.py3-none-any.whl", hash = "sha256:c3534038d42e0df2f1392a1b30a15a4ff5fdc2b86cfa94f072bf11b10a164398"},
-]
-
-[package.dependencies]
-six = ">=1.10.0"
-
-[[package]]
 name = "pytz"
 version = "2025.2"
 description = "World timezone definitions, modern and historical"
@@ -6681,6 +6690,7 @@ description = "Python for Window Extensions"
 optional = false
 python-versions = "*"
 groups = ["main"]
+markers = "platform_system == \"Windows\" or sys_platform == \"win32\""
 files = [
     {file = "pywin32-310-cp310-cp310-win32.whl", hash = "sha256:6dd97011efc8bf51d6793a82292419eba2c71cf8e7250cfac03bba284454abc1"},
     {file = "pywin32-310-cp310-cp310-win_amd64.whl", hash = "sha256:c3e78706e4229b915a0821941a84e7ef420bf2b77e08c9dae3c76fd03fd2ae3d"},
@@ -6835,7 +6845,7 @@ description = ""
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "safetensors-0.7.0-cp38-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c82f4d474cf725255d9e6acf17252991c3c8aac038d6ef363a4bf8be2f6db517"},
     {file = "safetensors-0.7.0-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:94fd4858284736bb67a897a41608b5b0c2496c9bdb3bf2af1fa3409127f20d57"},
@@ -7067,7 +7077,7 @@ description = "Sniff out which async library your code is running under"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\""
+markers = "extra == \"paddleocr\" or extra == \"cu129\" and extra != \"cu126\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"cu126\" and extra != \"cu129\" and extra != \"dml\" and extra != \"cpu\" and extra != \"webgpu\""
 files = [
     {file = "sniffio-1.3.1-py3-none-any.whl", hash = "sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2"},
     {file = "sniffio-1.3.1.tar.gz", hash = "sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc"},
@@ -7080,7 +7090,7 @@ description = "Computer algebra system (CAS) in Python"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra == \"cpu\" or extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\""
+markers = "extra != \"cu126\" and extra != \"cu129\" and extra != \"cu118\" and extra != \"dml\" and extra != \"webgpu\" and extra == \"cpu\" or (extra == \"cu129\" and extra != \"webgpu\" or extra == \"cu126\" and extra != \"webgpu\" or extra == \"cu118\" and extra != \"webgpu\" or extra == \"dml\" and extra != \"webgpu\") and (extra == \"cu126\" or extra == \"cu129\" or extra == \"cu118\" or extra == \"dml\") and sys_platform == \"win32\""
 files = [
     {file = "sympy-1.13.3-py3-none-any.whl", hash = "sha256:54612cf55a62755ee71824ce692986f23c88ffa77207b30c1368eda4a7060f73"},
     {file = "sympy-1.13.3.tar.gz", hash = "sha256:b27fd2c6530e0ab39e275fc9b683895367e51d5da91baa8d3d64db2565fec4d9"},
@@ -7091,49 +7101,6 @@ mpmath = ">=1.1.0,<1.4"
 
 [package.extras]
 dev = ["hypothesis (>=6.70.0)", "pytest (>=7.1.0)"]
-
-[[package]]
-name = "tomli"
-version = "2.2.1"
-description = "A lil' TOML parser"
-optional = true
-python-versions = ">=3.8"
-groups = ["main"]
-markers = "extra == \"dev\" and python_version == \"3.10\""
-files = [
-    {file = "tomli-2.2.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:678e4fa69e4575eb77d103de3df8a895e1591b48e740211bd1067378c69e8249"},
-    {file = "tomli-2.2.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:023aa114dd824ade0100497eb2318602af309e5a55595f76b626d6d9f3b7b0a6"},
-    {file = "tomli-2.2.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ece47d672db52ac607a3d9599a9d48dcb2f2f735c6c2d1f34130085bb12b112a"},
-    {file = "tomli-2.2.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:6972ca9c9cc9f0acaa56a8ca1ff51e7af152a9f87fb64623e31d5c83700080ee"},
-    {file = "tomli-2.2.1-cp311-cp311-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:c954d2250168d28797dd4e3ac5cf812a406cd5a92674ee4c8f123c889786aa8e"},
-    {file = "tomli-2.2.1-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:8dd28b3e155b80f4d54beb40a441d366adcfe740969820caf156c019fb5c7ec4"},
-    {file = "tomli-2.2.1-cp311-cp311-musllinux_1_2_i686.whl", hash = "sha256:e59e304978767a54663af13c07b3d1af22ddee3bb2fb0618ca1593e4f593a106"},
-    {file = "tomli-2.2.1-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:33580bccab0338d00994d7f16f4c4ec25b776af3ffaac1ed74e0b3fc95e885a8"},
-    {file = "tomli-2.2.1-cp311-cp311-win32.whl", hash = "sha256:465af0e0875402f1d226519c9904f37254b3045fc5084697cefb9bdde1ff99ff"},
-    {file = "tomli-2.2.1-cp311-cp311-win_amd64.whl", hash = "sha256:2d0f2fdd22b02c6d81637a3c95f8cd77f995846af7414c5c4b8d0545afa1bc4b"},
-    {file = "tomli-2.2.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:4a8f6e44de52d5e6c657c9fe83b562f5f4256d8ebbfe4ff922c495620a7f6cea"},
-    {file = "tomli-2.2.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:8d57ca8095a641b8237d5b079147646153d22552f1c637fd3ba7f4b0b29167a8"},
-    {file = "tomli-2.2.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:4e340144ad7ae1533cb897d406382b4b6fede8890a03738ff1683af800d54192"},
-    {file = "tomli-2.2.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:db2b95f9de79181805df90bedc5a5ab4c165e6ec3fe99f970d0e302f384ad222"},
-    {file = "tomli-2.2.1-cp312-cp312-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:40741994320b232529c802f8bc86da4e1aa9f413db394617b9a256ae0f9a7f77"},
-    {file = "tomli-2.2.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:400e720fe168c0f8521520190686ef8ef033fb19fc493da09779e592861b78c6"},
-    {file = "tomli-2.2.1-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:02abe224de6ae62c19f090f68da4e27b10af2b93213d36cf44e6e1c5abd19fdd"},
-    {file = "tomli-2.2.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:b82ebccc8c8a36f2094e969560a1b836758481f3dc360ce9a3277c65f374285e"},
-    {file = "tomli-2.2.1-cp312-cp312-win32.whl", hash = "sha256:889f80ef92701b9dbb224e49ec87c645ce5df3fa2cc548664eb8a25e03127a98"},
-    {file = "tomli-2.2.1-cp312-cp312-win_amd64.whl", hash = "sha256:7fc04e92e1d624a4a63c76474610238576942d6b8950a2d7f908a340494e67e4"},
-    {file = "tomli-2.2.1-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:f4039b9cbc3048b2416cc57ab3bda989a6fcf9b36cf8937f01a6e731b64f80d7"},
-    {file = "tomli-2.2.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:286f0ca2ffeeb5b9bd4fcc8d6c330534323ec51b2f52da063b11c502da16f30c"},
-    {file = "tomli-2.2.1-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:a92ef1a44547e894e2a17d24e7557a5e85a9e1d0048b0b5e7541f76c5032cb13"},
-    {file = "tomli-2.2.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:9316dc65bed1684c9a98ee68759ceaed29d229e985297003e494aa825ebb0281"},
-    {file = "tomli-2.2.1-cp313-cp313-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:e85e99945e688e32d5a35c1ff38ed0b3f41f43fad8df0bdf79f72b2ba7bc5272"},
-    {file = "tomli-2.2.1-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:ac065718db92ca818f8d6141b5f66369833d4a80a9d74435a268c52bdfa73140"},
-    {file = "tomli-2.2.1-cp313-cp313-musllinux_1_2_i686.whl", hash = "sha256:d920f33822747519673ee656a4b6ac33e382eca9d331c87770faa3eef562aeb2"},
-    {file = "tomli-2.2.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:a198f10c4d1b1375d7687bc25294306e551bf1abfa4eace6650070a5c1ae2744"},
-    {file = "tomli-2.2.1-cp313-cp313-win32.whl", hash = "sha256:d3f5614314d758649ab2ab3a62d4f2004c825922f9e370b29416484086b264ec"},
-    {file = "tomli-2.2.1-cp313-cp313-win_amd64.whl", hash = "sha256:a38aa0308e754b0e3c67e344754dff64999ff9b513e691d0e786265c93583c69"},
-    {file = "tomli-2.2.1-py3-none-any.whl", hash = "sha256:cb55c73c5f4408779d0cf3eef9f762b9c9f147a77de7b258bef0a5628adc85cc"},
-    {file = "tomli-2.2.1.tar.gz", hash = "sha256:cd45e1dc79c835ce60f7404ec8119f2eb06d38b1deba146f07ced3bbc44505ff"},
-]
 
 [[package]]
 name = "tqdm"
@@ -7336,8 +7303,9 @@ cu129 = ["nvidia-cublas-cu12", "nvidia-cuda-runtime-cu12", "nvidia-cudnn-cu12", 
 dev = ["matplotlib", "pytest", "python-dotenv"]
 dml = ["onnxruntime-directml"]
 paddleocr = ["paddleocr"]
+webgpu = ["onnxruntime", "onnxruntime-ep-webgpu"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.10,<3.13"
-content-hash = "274102b421c5669095714a89c596f96161041c512a26cefd77c4fe8f8210979f"
+python-versions = ">=3.11,<3.13"
+content-hash = "7eeae62e4f497e0a7ee77e392df87c3e52fd34744c941a39b31e9b104ddd1de5"

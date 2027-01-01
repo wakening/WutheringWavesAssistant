@@ -1,10 +1,14 @@
 import ctypes
 import logging
+import sys
 import time
 
-import win32api
-import win32con
-import win32gui
+if sys.platform == "win32":
+    import win32api
+    import win32con
+    import win32gui
+else:
+    win32api = win32con = win32gui = None
 
 from src.util import file_util
 
@@ -16,6 +20,8 @@ logger = logging.getLogger(__name__)
 #################### 管理员权限 ####################
 
 def is_admin():
+    if sys.platform != "win32":
+        return False
     try:
         # 检查是否有管理员权限
         return ctypes.windll.shell32.IsUserAnAdmin() != 0
@@ -86,6 +92,9 @@ def show_windows_notification(msg: str, wait_time: int = 2, title: str = "WWA"):
     :param wait_time: 通知显示时间（秒）
     :param title: 通知的标题
     """
+    if sys.platform != "win32":
+        logger.info("%s: %s", title, msg)
+        return
     try:
         icon_path = file_util.get_ico()
         # logger.debug(f"icon_path: {icon_path}")

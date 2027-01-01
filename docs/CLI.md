@@ -19,6 +19,7 @@
 ```cmd
 .\WWA.exe run DailyTask
 ```
+运行中的任务可点击 **ctrl+c** 停止  
 有多个账号时，可以指定配置文件，配置文件位于脚本目录内：temp/config/param-config.json  
 可在页面上逐个配好复制一份，不要手动修改，若改出问题，请直接删除配置文件  
 ```cmd
@@ -34,4 +35,3 @@
 ```cmd
 .\WWA.exe -v
 ```
-
