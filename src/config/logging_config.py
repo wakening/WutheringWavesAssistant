@@ -52,10 +52,20 @@ class CustomColoredFormatter(ColoredFormatter):
 
 # 日志队列，收集所有进程的日志，用于ui上展示
 _LOG_QUEUE = multiprocessing.Queue(maxsize=1000)
+_LOG_QUEUE_ENABLED = False
+
+# 区分“调用方没有传参数”和“调用方明确传 None（不使用队列）”
+_UNSET = object()
+
+
+def set_log_queue_enabled(enabled: bool):
+    """GUI 模式需要队列给界面展示日志；CLI 模式没有消费者，需要关闭。"""
+    global _LOG_QUEUE_ENABLED
+    _LOG_QUEUE_ENABLED = enabled
 
 
 def get_log_queue():
-    return _LOG_QUEUE
+    return _LOG_QUEUE if _LOG_QUEUE_ENABLED else None
 
 
 class QueueFileHandler(logging.FileHandler):
@@ -302,8 +312,8 @@ def build_logging_config_test():
     }
 
 
-def setup_logging(log_queue = None):
-    QueueFileHandler.LOG_QUEUE = get_log_queue() if log_queue is None else log_queue
+def setup_logging(log_queue = _UNSET):
+    QueueFileHandler.LOG_QUEUE = get_log_queue() if log_queue is _UNSET else log_queue
     logging.addLevelName(logging.WARNING, "WARN")
     file_util.get_logs().mkdir(exist_ok=True, parents=True)
     dict_config = build_logging_config()
@@ -311,8 +321,8 @@ def setup_logging(log_queue = None):
     logger.debug(f"logging_config: {pprint.pformat(dict_config, indent=4)}")
 
 
-def setup_logging_test(log_queue = None):
-    QueueFileHandler.LOG_QUEUE = get_log_queue() if log_queue is None else log_queue
+def setup_logging_test(log_queue = _UNSET):
+    QueueFileHandler.LOG_QUEUE = get_log_queue() if log_queue is _UNSET else log_queue
     logging.addLevelName(logging.WARNING, "WARN")
     file_util.get_logs().mkdir(exist_ok=True, parents=True)
     dict_config = build_logging_config_test()
