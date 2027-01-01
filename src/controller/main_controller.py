@@ -61,11 +61,11 @@ class TaskMonitor:
         self._monitor_thread = threading.Thread(target=self.run)
         self._monitor_thread.daemon = True
 
-        # if environs.local_win():
-        #     self._monitor_thread = threading.Thread(target=self.run)
-        #     self._monitor_thread.daemon = True
-        # else:
-        #     self._monitor_thread = None
+        if environs.local_win():
+            self._monitor_thread = threading.Thread(target=self.run)
+            self._monitor_thread.daemon = True
+        else:
+            self._monitor_thread = None
 
     def start(self):
         if sys.platform != "win32":
