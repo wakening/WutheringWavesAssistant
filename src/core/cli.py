@@ -93,16 +93,14 @@ class CLI:
             "--host",
             metavar="HOST",
             help=(
-                "hostname or IP of the machine running the microservices; "
-                "uses ports 8765-8768 and overrides WWA_*_SERVICE_URL"
+                ""
             ),
         )
         run_parser.add_argument(
             "--remote",
             action="store_true",
             help=(
-                "use the HTTP microservices instead of local implementations "
-                "(also enabled automatically when --host is provided)"
+                ""
             ),
         )
         run_parser.add_argument(
